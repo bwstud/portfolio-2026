@@ -8,7 +8,7 @@
 //     (after the cursor and the pulses have pushed it about), px the point on the screen. plate(q) gives the plate's
 //     movement there and its slope; line(r) the distance in px to the nearest still line, where sand would lie.
 //
-// To add one: add an entry to LIST. The choice is kept in the browser; ?material=<id> picks one for a screenshot.
+// To add one: add an entry to LIST. The first entry (iron filings) is the default. The choice is kept in the browser; ?material=<id> picks one for a screenshot.
 (() => {
   // the figure, the same sum the cover's simulation uses: x is how far the plate moves, yz its slope per px
   const PLATE = `
@@ -75,10 +75,10 @@
     // ---- grains ---------------------------------------------------------------------------------
     // per: one grain for this many square px. size: [smallest, extra] in px. shape: 0 round, 1 square crystal, 2 sliver.
     // wander: how much the plate tosses them. pull: how hard the slope moves them. tints: two body colours and a rare third.
-    { id: 'sand', name: 'Sand', grains: { per: 11, size: [1.2, 1.3], shape: 0, wander: 1, pull: 1,
-      tints: [[0.78, 0.718, 0.6], [0.855, 0.894, 0.89], [0.875, 0.753, 0.424]] } },
     { id: 'iron', name: 'Iron filings', grains: { per: 12, size: [2.4, 2.2], shape: 2, wander: 0.7, pull: 0.85,
       tints: [[0.27, 0.285, 0.31], [0.4, 0.42, 0.46], [0.68, 0.7, 0.75]] } },
+    { id: 'sand', name: 'Sand', grains: { per: 11, size: [1.2, 1.3], shape: 0, wander: 1, pull: 1,
+      tints: [[0.78, 0.718, 0.6], [0.855, 0.894, 0.89], [0.875, 0.753, 0.424]] } },
 
     // ---- fields ---------------------------------------------------------------------------------
     // dpr: the most device pixels per px it is drawn at (soft ones don't need a sharp screen's full count).
@@ -160,7 +160,7 @@
   const KEY = 'cover-material';
   const byId = (id) => LIST.find((m) => m.id === id);
   let current = LIST[0];
-  try { current = byId(new URLSearchParams(location.search).get('material')) || byId(localStorage.getItem(KEY)) || LIST[0]; } catch (err) { /* sand */ }
+  try { current = byId(new URLSearchParams(location.search).get('material')) || byId(localStorage.getItem(KEY)) || LIST[0]; } catch (err) { /* the first: iron filings */ }
 
   // ---- the Materials menu, bottom left: a Matte key that opens a list of the materials ---------------
   // Built from Matte's menu: a head on the rows' text edge, a seam between rows, a lamp at the left of each, lit on

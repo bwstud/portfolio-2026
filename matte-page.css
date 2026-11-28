@@ -82,6 +82,7 @@
   background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo));
   box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-edge), var(--m-drop); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .nav.matte .dropdown__menu a { padding: 10px; border-radius: 4px; color: var(--m-print); font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; }
+.nav.matte .dropdown__seam { height: 2px; margin: 4px 0; background: linear-gradient(180deg, var(--m-well) 50%, rgb(255 255 255 / calc(0.055 * var(--m-gloss, 1))) 50%); }   /* a recessed seam, as between a Matte menu's groups */
 .nav.matte .dropdown__menu a:hover { background: color-mix(in srgb, var(--m-print) 12%, transparent); color: var(--m-print-hi); }
 
 /* the page itself, in the dark theme: off-black with the same fine speckle as a Matte body, in place of Night.

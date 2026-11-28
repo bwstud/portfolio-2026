@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../matte.css?v=16">   <!-- for the type scale (--step-*) -->
   <style>
-    /* An alternative cover, reached from the Covers menu. The Cymascope from Experiments fills the page and slowly breathes; the
+    /* An alternative cover, reached from the Work page's Controls menu. The Cymascope from Experiments fills the page and slowly breathes; the
        sentence and Recent Work sit on a pane of blurred glass. "Tune" opens the Cymascope's own
        control panel so the look can be dialled in; the result is remembered in this browser. */
     html, body { height: 100%; margin: 0; overflow: hidden; background: var(--c-night); touch-action: none; }   /* a tap is a tap, never the start of a scroll */
@@ -111,7 +111,6 @@
     </div>
   </div>
 
-  <script src="covers.js"></script>
   <script src="boom.js"></script>
   <script>
   (() => {
@@ -245,7 +244,7 @@
     };
     addEventListener('pointermove', onMove);
     // a click anywhere on the page (not on a button or link) sends a ring out from that spot
-    const plain = (e) => !e.target.closest?.('a, button, input, .tune, .covers');
+    const plain = (e) => !e.target.closest?.('a, button, input, .tune');
     addEventListener('pointerdown', (e) => { if (plain(e)) cy?.pulseAt?.(e.clientX, e.clientY); });
     window.boomOn?.(window, plain);
     document.documentElement.addEventListener('pointerleave', () => { if (cy?.touch && !tuning) cy.touch.on = false; });

@@ -9,11 +9,11 @@
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text version for agents">
   <link rel="stylesheet" href="styles.css">
   <link rel="prefetch" href="work.html">   <!-- so the work page is ready when the sand has gone -->
-  <link rel="stylesheet" href="matte.css?v=16">   <!-- the Matte system: the Recent Work key and the Covers menu -->
+  <link rel="stylesheet" href="matte.css?v=16">   <!-- the Matte system: the Recent Work key -->
   <style>
     /* The front page. Sand on a vibrating plate fills the page, the pattern drifts from one figure to
        the next, and the sentence arrives over it. Recent Work opens the site (work.html).
-       The Covers menu, bottom right, switches to the other covers in cover/. */
+       The other covers in cover/ are listed in the Work page's Controls menu. */
     html, body { height: 100%; margin: 0; overflow: hidden; background: #070708; }
     /* The ground behind the plate: the Work page's and the project sheet's off-black with the same fine speckle
        (matte-page.css, --ground and --page-speckle), a step darker here. The plate's canvas is clear where nothing is
@@ -26,9 +26,6 @@
       transition: opacity calc(var(--leave-out, 320) * 0.875ms) var(--ease-out), transform calc(var(--leave-out, 320) * 1ms) var(--ease-out); }   /* ease-out, so they answer the press at once; the numbers come from the Dissolve Lab's active version */
     html.is-leaving .hook__text { transition-delay: calc(var(--leave-text-delay, 0) * 1ms); }
     html.is-leaving .hook__go { transition-delay: calc(var(--leave-key-delay, 60) * 1ms); }
-    .is-lab .covers { display: none; }   /* inside the Dissolve Lab's preview */
-    .covers { transition: opacity 200ms ease; }
-    html.is-leaving .covers { opacity: 0; pointer-events: none; }
     #plate { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }   /* a tap is a tap, never the start of a scroll */
     .hook { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center;
       padding: max(24px, env(safe-area-inset-top)) max(20px, 5vw, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, 5vw, env(safe-area-inset-left));
@@ -188,7 +185,6 @@
     hz.spinTiming = { duration: 360, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
     hz.opacityTiming = { duration: 200, easing: 'ease-out' };
   </script>
-  <script src="cover/covers.js" data-skin="matte" data-lab="experiments/dissolve-lab/" data-lab-name="Dissolve Lab"></script>
   <script src="cover/dissolve-versions.js"></script>
   <script src="cover/dissolve.js"></script>
   <script src="cover/boom.js"></script>
@@ -197,12 +193,12 @@
   <script src="filings-versions.js"></script>
   <script src="filings.js"></script>
   <script>
-    // Iron filings on the cover's keys (Recent Work, the two figure hops, the Covers menu key), the Sound switch's thumb
+    // Iron filings on the cover's keys (Recent Work and the two figure hops), the Sound switch's thumb
     // and the tuning knob's cap, as Matte's own switch and knob have them (matte.js). The knob takes no press pulse.
     // They take the version the Button Lab put on the site, or the effect's defaults when that is off.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const filings = Filings.activeConfig();
-      for (const el of document.querySelectorAll('.hook__cta, .dock .hop, .covers__toggle')) Filings.attach(el, filings);
+      for (const el of document.querySelectorAll('.hook__cta, .dock .hop')) Filings.attach(el, filings);
       const power = document.getElementById('power'), knob = document.getElementById('knob');
       Filings.attach(power, filings, { z: 1, face: () => ({ x: power.getAttribute('aria-checked') === 'true' ? power.offsetWidth - 25 : 3, y: 3, w: 22, h: 22, round: true }) });
       Filings.attach(knob, filings, { z: 1, pulse: false, face: () => ({ x: 5, y: 5, w: knob.offsetWidth - 10, h: knob.offsetHeight - 10, round: true }) });   // above the cap, under the grip's mark
@@ -274,6 +270,7 @@
 
     function resize() {
       const oldW = W, oldH = H;
+      mustDraw = true;                                           // a resized canvas is blank: draw it again, even while frozen
       W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, mat.field ? mat.field.dpr : 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -334,13 +331,13 @@
     const pulses = [];
     addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; } });
     document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; });
-    window.boomOn?.(window, (e) => !e.target.closest?.('a, button, .covers, .mats, .dock'));   // the same presses that send a pulse
+    window.boomOn?.(window, (e) => !e.target.closest?.('a, button, .mats, .dock'));   // the same presses that send a pulse
     const pulse = (x, y) => { pulses.push({ x, y, t: performance.now() }); if (pulses.length > 4) pulses.shift(); };
     // A mouse sends its pulse on the press. A finger parts the sand as it drags, like the cursor does,
     // and sends the pulse only if it lifts close to where it landed: a tap, the same moment its boom plays.
     let finger = null;
     addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a, button, .covers, .mats, .dock')) return;
+      if (e.target.closest('a, button, .mats, .dock')) return;
       if (e.pointerType === 'mouse') { pulse(e.clientX, e.clientY); return; }
       if (finger) return;                                        // one finger at a time
       finger = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -359,8 +356,21 @@
     addEventListener('pointerup', (e) => lift(e, true));
     addEventListener('pointercancel', (e) => lift(e, false));
 
-    // ---- Recent Work: hover it and every grain rushes in under the key, which lights --------------------
+    // ---- Recent Work: hover it and the plate freezes where it is, and goes silent, while the key lights --------
+    //      HOVER = 'gather' brings back the earlier version, where every grain rushed in under the key.
+    const HOVER = 'freeze';
     const cta = document.querySelector('.hook__cta');
+    // frozen: the grains stop, a field stops drawing (its last frame stays on screen) and the pitch holds.
+    // Leaving the key puts every clock forward by the time it was held, so the plate carries on from where it stopped.
+    let frozen = false, frozenAt = 0, mustDraw = false;
+    function freeze() { if (!frozen) { frozen = true; frozenAt = performance.now(); } }
+    function thaw() {
+      if (!frozen) return;
+      frozen = false;
+      const d = performance.now() - frozenAt;
+      t0 += d; for (const p of pulses) p.t += d; if (rushUntil > frozenAt) rushUntil += d;
+    }
+    const hold = HOVER === 'freeze' ? freeze : startGather, release = HOVER === 'freeze' ? thaw : endGather;
     let gather = false, tgt = null, from = null, gatherAt = 0, rushUntil = 0;
     let hushed = false, hush = () => {};                           // filled in where the sound is set up
     const GATHER_MS = 300;                                         // every grain is under the key this soon after the pointer arrives
@@ -374,10 +384,10 @@
     function endGather() { if (gather) { gather = false; rushUntil = performance.now() + 1600; } }
     if (!reduced) {
       document.documentElement.classList.add('has-sand');
-      cta.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') startGather(); });
-      cta.addEventListener('pointerleave', endGather);
-      cta.addEventListener('focus', () => { if (cta.matches(':focus-visible')) startGather(); });
-      cta.addEventListener('blur', endGather);
+      cta.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(); });
+      cta.addEventListener('pointerleave', () => release());
+      cta.addEventListener('focus', () => { if (cta.matches(':focus-visible')) hold(); });
+      cta.addEventListener('blur', () => release());
       // and the page goes silent while the pointer is on the key: the tone is cut and so is any boom still ringing.
       // The tone comes back when the pointer leaves, if the Sound switch is still on.
       cta.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hush(true); });
@@ -410,7 +420,7 @@
     }
     function endLeave() {                                           // back from the work page, or the lab replaying: put everything back
       if (!leaving) return;
-      leaving.fx && leaving.fx.restore(); leaving = null;
+      leaving.fx && leaving.fx.restore(); leaving = null; thaw();
       document.documentElement.classList.remove('is-leaving');
       off.fill(0); ovel.fill(0);
     }
@@ -603,11 +613,11 @@
     }
     let advancedAt = null;
     function advance(now) {
-      // while the pointer is on Recent Work (the sand gathered under it) or the cover is leaving, the pitch holds still:
+      // while the pointer is on Recent Work (the plate frozen, or the sand gathered under it) or the cover is leaving, the pitch holds still:
       // the drift's clock stops, so the readout and the knob freeze and pick up where they were afterwards
       // The same goes for a long gap between frames (the tab was in the background): without it the drift would
       // run through every hop it missed, one a frame, and the knob would thrash.
-      if (advancedAt !== null) { const dt = now - advancedAt; if (gather || leaving || dt > 250) { if (auto) auto.start += dt; touched += dt; } }
+      if (advancedAt !== null) { const dt = now - advancedAt; if (gather || frozen || leaving || dt > 250) { if (auto) auto.start += dt; touched += dt; } }
       advancedAt = now;
       if (!reduced) {
         if (!auto && !drag && now - touched > IDLE) {
@@ -826,12 +836,15 @@
       const k = Math.max(0.2, Math.min(2.5, (now - last) / 16.667)); last = now;
       advance(now);
       readout(); updateAudio(k);
-      if (!mat.field) step(k, now);
+      if (!mat.field && !frozen) step(k, now);
       let fade = 1;
       if (leaving) fade = 0;                                        // the sand winks out the instant the key is pressed
       // a field has no grains to send under the key, so the whole plate is drawn in under it: quickly in, slower back out
       pulled += ((gather ? 1 : 0) - pulled) * (1 - Math.exp(-k * 16.667 / (gather ? GATHER_MS / 4 : 220)));
       simMs += k * 16.667; intro(simMs);
+      if (frozen && !leaving && !mustDraw) { requestAnimationFrame(frame); return; }   // frozen: the last frame stays on the canvas
+      mustDraw = false;
+      if (frozen) now = frozenAt;                                    // a redraw while frozen shows the moment it froze
       const dim = Math.max(0, Math.min(1, (simMs - TEXT_AT + 300) / 900));
 
       gl.clear(gl.COLOR_BUFFER_BIT);

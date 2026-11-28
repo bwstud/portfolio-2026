@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reveal Lab</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../matte.css?v=16">
+  <style>
+    /* Reveal Lab: tune how a project's sections change ground as they scroll (section-reveal.js). The sections alternate
+       between light and coloured, and each change is a soft, shaped gradient pushed up through the view. The stage is a
+       project sheet's sections (Groom Lake's), scrolled by hand or by Play; the faders are the effect's settings
+       (CONFIG in section-reveal.js). A saved version marked "on the site" is what the project sheets use.
+       Saving needs the local server (dvs). */
+    body { margin: 0; min-height: 100vh; background: var(--c-night); color: var(--c-mist); font: 400 var(--step-0)/1.5 var(--font-sans); }
+    .lab { display: grid; grid-template-columns: minmax(0, 1fr) 372px; min-height: 100vh; }
+    .stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+    .stage__head { display: flex; align-items: baseline; gap: 20px; padding: 20px 28px; }
+    .stage__head h1 { margin: 0; font: 600 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; }
+    .stage__well { min-height: 0; padding: 0 28px; display: grid; }
+    .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 20px 28px; }
+
+    /* the sheet: its own scroller, with the ground painted on a canvas behind it (section-reveal.js puts it in .sheet) */
+    .sheet { position: relative; min-height: 0; border-radius: var(--radius-sm); overflow: hidden; isolation: isolate; }
+    .sheet__scroll { position: relative; z-index: 1; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; container-type: size; }
+    .sheet__scroll::-webkit-scrollbar { display: none; }
+    .part { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); align-content: start;
+      min-height: 100cqh; box-sizing: border-box; padding: 34cqh var(--space-7) 22cqh; transition: color 300ms ease; }
+    .part:first-child { padding-top: var(--space-8); }
+    .part h2 { grid-column: 1 / span 4; margin: 0; font: 600 var(--step-3)/1.1 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+    .part h2 .num { display: block; margin-bottom: var(--space-3); font: 400 var(--step--1)/1 var(--font-mono); letter-spacing: 0.1em; }
+    .part__body { grid-column: 5 / -1; display: grid; gap: var(--space-4); }
+    .part__body p { margin: 0; max-width: 62ch; line-height: 1.55; text-wrap: pretty; }
+    .part__body img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); margin-bottom: var(--space-3); }
+    .part[data-tone="light"] { color: #1a1b1a; }
+    .part[data-tone="light"] .num, .part[data-tone="light"] p { color: #55575a; }
+    .part[data-tone="colour"] { color: #f2f1ec; }
+    .part[data-tone="colour"] .num, .part[data-tone="colour"] p { color: #a3a8a6; }
+    @media (max-width: 700px) { .part h2, .part__body { grid-column: 1 / -1; } .part h2 { margin-bottom: var(--space-5); } .part { padding-inline: var(--space-5); } }
+
+    .side { display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #08090b; border-left: 1px solid rgb(255 255 255 / 0.06); overflow-y: auto; max-height: 100vh; box-sizing: border-box; }
+    .side .m-panel { display: flex; }
+    .side .m-seg { display: flex; }
+    .side .m-seg button { flex: 1; }
+    .group { display: grid; gap: 14px; justify-items: stretch; }
+    .group h2 { margin: 0; }
+    .row { display: grid; grid-template-columns: 1fr 68px; align-items: center; gap: 4px 10px; }
+    .row label { grid-area: 1 / 1; align-self: end; }
+    .row .m-fader { grid-area: 2 / 1; width: 100%; }
+    /* every fader has a number field beside it: type a value in place of dragging */
+    .matte .row__num { grid-area: 2 / 2; width: 100%; height: 24px; padding: 0 6px; text-align: right; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+    .matte .row__reset { grid-area: 1 / 2; justify-self: end; align-self: end; height: 16px; margin-right: -5px; padding: 0 5px; border-radius: 3px; color: var(--m-signal); font: 400 var(--step--2)/16px var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; }
+    .matte .row__reset:hover { color: var(--m-print-hi); background: color-mix(in srgb, var(--m-print) 12%, transparent); }
+    .matte .row__reset[hidden] { display: none; }
+    .row.is-changed .row__num { color: var(--m-signal); }
+    /* a colour: its swatch, which opens the picker, and its hex, typed */
+    .hue { display: grid; grid-template-columns: 1fr 36px 92px; align-items: center; gap: 10px; }
+    .hue input[type="color"] { width: 36px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+    .hue input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .hue input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 4px; box-shadow: var(--m-well-shadow); }
+    .matte .hue .m-input { width: 100%; height: 24px; padding: 0 6px; font: 400 var(--step--1)/1 var(--m-font); }
+    .saved { display: grid; gap: 10px; }
+    .saved__row { display: flex; gap: 8px; align-items: center; }
+    .saved__row .m-input { flex: 1; min-width: 0; }
+    #status { min-height: 1.4em; }
+    @media (max-width: 900px) { .lab { grid-template-columns: 1fr; } .stage { position: static; height: 82vh; } .side { max-height: none; border-left: 0; } }
+  </style>
+</head>
+<body class="matte matte--dark">
+  <div class="lab">
+    <section class="stage" aria-label="Preview">
+      <header class="stage__head">
+        <a class="m-legend" href="../../work.html">← Work</a>
+        <h1>Reveal Lab</h1>
+        <span class="m-legend m-legend--dim">Scroll the sheet, or press Play</span>
+      </header>
+      <div class="stage__well">
+        <div class="sheet" id="sheet">
+          <div class="sheet__scroll" id="scroll">
+            <section class="part">
+              <h2>Groom Lake</h2>
+              <div class="part__body">
+                <p>EHS Enterprise is Ideagen’s flagship product for large organizations, delivering safety, quality, and risk solutions across a spectrum of regulated industries.</p>
+                <p>The product was powerful, but stiff, awkward, and cumbersome for users. It was not built for the AI era, and needed to be reconsidered in light of it.</p>
+                <p>Momentum had been building for over a year to overhaul the UX and the time had come. With revenue on the line I was asked to lead the redesign.</p>
+              </div>
+            </section>
+            <section class="part">
+              <h2><span class="num">01</span>Custom Workspaces</h2>
+              <div class="part__body">
+                <img src="../../images/groom-lake-workspaces-poster.webp" width="1512" height="950" alt="">
+                <p>EHS Enterprise had taken a one-size-fits-all approach out of necessity. The interface was intentionally standardized after a long history of bespoke customizations had led to projects running late and over budget.</p>
+                <p>AI promised to let us deliver on our early dreams of personalization. What if the first thing a user sees when they log in felt like walking into their own garage, with all their tools laid out in the right place?</p>
+              </div>
+            </section>
+            <section class="part">
+              <h2><span class="num">02</span>Agentic Workflow</h2>
+              <div class="part__body">
+                <img src="../../images/groom-lake-agentic-poster.webp" width="1512" height="950" alt="">
+                <p>The bread and butter of the application is workers creating records. Someone gets burned; file an injury report. A shipment fails purity testing; log a non-conformance.</p>
+                <p>AI has proven a fantastic triage partner. Users describe the events surrounding them, or the problem they’re trying to solve, and Mazlan directs them to the right workflow.</p>
+              </div>
+            </section>
+            <section class="part">
+              <h2><span class="num">03</span>Praxis</h2>
+              <div class="part__body">
+                <img src="../../images/groom-lake-praxis-1200.webp" width="1200" height="547" alt="">
+                <p>When I began this project, Ideagen was at an inflection point. The old, Figma-based design system had been retired, and a new AI-first design system initiative had been announced.</p>
+                <p>Praxis was immediately used to revamp 4 other products and, over the following months, served as the foundation for Nexus, which became Ideagen’s official product design system.</p>
+              </div>
+            </section>
+            <section class="part">
+              <h2><span class="num">04</span>Filters</h2>
+              <div class="part__body">
+                <img src="../../images/groom-lake-filters-poster.webp" width="1512" height="950" alt="">
+                <p>This project wasn’t just about AI. My mandate was to make the product the best it could be, which included a close look at existing features. I chose filters as a top candidate for redesign.</p>
+                <p>I had to find a middle path: natural language for new users, and a traditional filter panel for legacy customers.</p>
+              </div>
+            </section>
+            <section class="part">
+              <h2><span class="num">05</span>Impact</h2>
+              <div class="part__body">
+                <p>A working product delivered to pilot customers in two months. An agentic design system that was adopted immediately by four other products. SUS increased 18 points.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <footer class="transport">
+        <button class="m-key m-key--lg m-key--primary" id="play" type="button">Play</button>
+        <button class="m-key" id="top" type="button">Back to the top</button>
+        <span class="m-legend m-legend--dim">Slow motion</span>
+        <button class="m-switch" id="slow" type="button" role="switch" aria-checked="false" aria-label="Slow motion, a quarter speed"></button>
+      </footer>
+    </section>
+
+    <aside class="side" aria-label="Settings">
+      <div class="m-panel m-panel--col m-panel--flat"><div class="m-cell group saved">
+        <h2 class="m-legend m-legend--lg">Saved versions</h2>
+        <select class="m-input" id="versions" aria-label="Saved version"></select>
+        <div class="saved__row">
+          <button class="m-key" id="use" type="button">Use on the site</button>
+          <button class="m-key" id="remove" type="button">Delete</button>
+        </div>
+        <div class="saved__row">
+          <input class="m-input" id="name" type="text" placeholder="Name for a new version" aria-label="Name for a new version">
+          <button class="m-key" id="save" type="button">Save</button>
+        </div>
+        <button class="m-key m-key--quiet" id="reset" type="button">Reset everything to the original</button>
+        <p class="m-legend m-legend--dim" id="status" role="status"></p>
+      </div></div>
+      <div id="groups"></div>
+    </aside>
+  </div>
+
+  <script src="../../matte.js?v=8"></script>
+  <script src="../../section-reveal-versions.js?t=1"></script>
+  <script src="../../section-reveal.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    Matte.init();
+    // The settings and their starting values: CONFIG in section-reveal.js, before any saved version is laid over it.
+    // A version stores only what differs from these.
+    const DEFAULTS = { ...SectionReveal.CONFIG };
+    // rows: ['fader', key, label, min, max, step] · ['colour', key, label] · ['choice', key, label, [[value, name], …]]
+    const GROUPS = [
+      ['Grounds', [
+        ['choice', 'first', 'The first section is', [['colour', 'Coloured'], ['light', 'Light']]],
+        ['colour', 'light', 'Light'],
+        ['colour', 'colour', 'Coloured'],
+      ]],
+      ['The edge', [
+        ['fader', 'soft', 'Depth, view heights', 0.02, 1.2, 0.01],
+        ['colour', 'tint', 'Tint'],
+        ['fader', 'tintStrength', 'Tint strength', 0, 1, 0.01],
+        ['fader', 'tintAt', 'Tint sits, from the coloured side (0) to the light (1)', 0, 1, 0.01],
+        ['fader', 'grain', 'Grain, against banding', 0, 6, 0.1],
+      ]],
+      ['The shape', [
+        ['choice', 'shape', 'Shape', [['alternate', 'Alternate'], ['hill', 'Hill'], ['bowl', 'Bowl'], ['flat', 'Flat']]],
+        ['fader', 'amp', 'Height, view heights', 0, 1.2, 0.01],
+        ['fader', 'width', 'Hill width, view widths', 0.05, 1.2, 0.01],
+        ['fader', 'bowlWidth', 'Bowl width, view widths', 0.05, 1.2, 0.01],
+        ['fader', 'swell', 'Stays flat at the ends', 0.2, 4, 0.05],
+        ['fader', 'lead', 'Runs ahead of the section, view heights', -0.6, 0.6, 0.01],
+      ]],
+      ['The words', [
+        ['choice', 'words', 'Words come in', [[1, 'Out of a blur'], [0, 'Always there']]],
+        ['fader', 'wordsAt', 'Once the section is this far up the view', 0, 1, 0.01],
+        ['fader', 'wordsBlur', 'From a blur of, px', 0, 40, 1],
+        ['fader', 'wordsMs', 'Taking, ms', 0, 2000, 10],
+      ]],
+    ];
+    const ROWS = GROUPS.flatMap(([, rows]) => rows);
+    const KEYS = ROWS.map((r) => r[1]);
+    const KIND = Object.fromEntries(ROWS.map((r) => [r[1], r[0]]));
+    const RANGE = Object.fromEntries(ROWS.filter((r) => r[0] === 'fader').map((r) => [r[1], [r[3], r[4]]]));
+    let store = JSON.parse(JSON.stringify(window.SECTION_REVEAL_VERSIONS || { active: 'original', versions: [{ id: 'original', name: 'Original', savedAt: null, config: {} }] }));
+    let config = { ...DEFAULTS, ...(store.versions.find((v) => v.id === store.active) || {}).config };
+
+    const reset = (key, label) => `<button class="row__reset" id="x-${key}" type="button" hidden aria-label="Reset ${label}">Reset</button>`;
+    $('groups').innerHTML = GROUPS.map(([title, rows]) => `
+      <div class="m-panel m-panel--col m-panel--flat" style="margin-bottom: 16px"><div class="m-cell group">
+        <h2 class="m-legend m-legend--lg">${title}</h2>
+        ${rows.map((r) => {
+          const [kind, key, label] = r;
+          if (kind === 'fader') return `
+            <div class="row" id="r-${key}"><label class="m-legend m-legend--dim" for="f-${key}">${label}</label>${reset(key, label)}
+              <input class="m-fader" type="range" id="f-${key}" min="${r[3]}" max="${r[4]}" step="${r[5]}">
+              <input class="m-input row__num" type="number" id="o-${key}" min="${r[3]}" max="${r[4]}" step="${r[5]}" aria-label="${label}, typed"></div>`;
+          if (kind === 'colour') return `
+            <div class="hue" id="r-${key}"><label class="m-legend m-legend--dim" for="h-${key}">${label}</label>
+              <input type="color" id="c-${key}" aria-label="${label}, picker">
+              <input class="m-input" type="text" id="h-${key}" spellcheck="false" maxlength="7" aria-label="${label}, hex"></div>`;
+          return `<div class="m-seg" id="s-${key}" role="radiogroup" aria-label="${label}">${r[3].map(([v, name]) => `<button type="button" role="radio" aria-checked="false" data-v="${v}">${name}</button>`).join('')}</div>`;
+        }).join('')}
+      </div></div>`).join('');
+
+    // ---- the sheet ----
+    const scroll = $('scroll');
+    const reveal = SectionReveal.mount(scroll, { layer: $('sheet'), sections: scroll.querySelectorAll('.part'), config });
+    const push = () => reveal.apply(config);
+
+    let base = { ...config };
+    function mark(k) {
+      if (KIND[k] !== 'fader') return;
+      const off = config[k] !== base[k];
+      $('x-' + k).hidden = !off; $('x-' + k).title = off ? `Back to ${base[k]}` : '';
+      $('r-' + k).classList.toggle('is-changed', off);
+    }
+    const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
+    function put(k, v, from) {
+      config[k] = v;
+      if (KIND[k] === 'fader') { if (from !== 'fader') $('f-' + k).value = v; if (from !== 'number') $('o-' + k).value = v; }
+      else if (KIND[k] === 'colour') { if (from !== 'picker') $('c-' + k).value = v; if (from !== 'hex') $('h-' + k).value = v; }
+      else $('s-' + k).querySelectorAll('[role="radio"]').forEach((b) => { const on = String(b.dataset.v) === String(v); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      mark(k);
+    }
+    function show() { for (const k of KEYS) put(k, config[k]); push(); }
+    const rebase = () => { base = { ...config }; show(); };
+    for (const k of KEYS) {
+      if (KIND[k] === 'fader') {
+        $('f-' + k).addEventListener('input', (e) => { put(k, Number(e.target.value), 'fader'); push(); });
+        // typed: a number inside the fader's range takes effect as it is typed; leaving the field (or Enter) tidies it
+        $('o-' + k).addEventListener('input', (e) => { const v = e.target.valueAsNumber; if (Number.isFinite(v) && v >= RANGE[k][0] && v <= RANGE[k][1]) { put(k, v, 'number'); push(); } });
+        $('o-' + k).addEventListener('change', (e) => { const v = e.target.valueAsNumber; put(k, Number.isFinite(v) ? Math.min(RANGE[k][1], Math.max(RANGE[k][0], v)) : config[k]); push(); });
+        $('x-' + k).addEventListener('click', () => { put(k, base[k]); push(); $('f-' + k).focus(); });
+      } else if (KIND[k] === 'colour') {
+        $('c-' + k).addEventListener('input', (e) => { put(k, e.target.value, 'picker'); push(); });
+        $('h-' + k).addEventListener('input', (e) => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (isHex(v)) { put(k, v.toLowerCase(), 'hex'); push(); } });
+        $('h-' + k).addEventListener('change', () => put(k, config[k]));
+      } else {
+        // the segmented keys flip themselves (matte.js); read the one now checked
+        $('s-' + k).addEventListener('change', () => { const b = $('s-' + k).querySelector('[aria-checked="true"]'); const v = b.dataset.v; put(k, /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v); push(); });
+        $('s-' + k).addEventListener('click', (e) => { const b = e.target.closest('[role="radio"]'); if (!b) return; const v = b.dataset.v; put(k, /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v); push(); });
+      }
+    }
+
+    // ---- the transport: Play scrolls the sheet from where it is to the end at a steady pace; slow motion takes four times as long ----
+    let slow = false, playing = null;
+    const PACE = 0.42;   // view heights a second
+    function stop() { if (playing) cancelAnimationFrame(playing.raf); playing = null; $('play').textContent = 'Play'; }
+    $('play').addEventListener('click', () => {
+      if (playing) return stop();
+      if (scroll.scrollTop >= scroll.scrollHeight - scroll.clientHeight - 2) scroll.scrollTop = 0;
+      let last = performance.now(), y = scroll.scrollTop;
+      const tick = (now) => {
+        y += (now - last) / 1000 * PACE * scroll.clientHeight / (slow ? 4 : 1); last = now;
+        scroll.scrollTop = y;
+        if (y >= scroll.scrollHeight - scroll.clientHeight) return stop();
+        playing.raf = requestAnimationFrame(tick);
+      };
+      playing = { raf: requestAnimationFrame(tick) };
+      $('play').textContent = 'Stop';
+    });
+    scroll.addEventListener('wheel', stop, { passive: true });
+    scroll.addEventListener('pointerdown', stop);
+    $('top').addEventListener('click', () => { stop(); scroll.scrollTop = 0; });
+    $('slow').addEventListener('click', () => setTimeout(() => { slow = $('slow').getAttribute('aria-checked') === 'true'; }));
+    show();
+
+    // ---- saved versions: kept in section-reveal-versions.js, written by the local server ----
+    const say = (text) => { $('status').textContent = text; };
+    const changed = (c) => Object.fromEntries(KEYS.filter((k) => c[k] !== DEFAULTS[k]).map((k) => [k, c[k]]));
+    function list(selected) {
+      $('versions').innerHTML = store.versions.map((v) => `<option value="${v.id}">${v.name.replace(/[<&]/g, '')}${v.id === store.active ? ' · on the site' : ''}</option>`).join('');
+      $('versions').value = selected || store.active;
+    }
+    async function write(message) {
+      try {
+        const res = await fetch('/__lab/reveal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(store) });
+        say(res.ok ? message : `Not saved: ${await res.text()}`);
+        return res.ok;
+      } catch (err) { say('Not saved: this only works on the local server (dvs).'); return false; }
+    }
+    $('versions').addEventListener('change', () => {
+      const v = store.versions.find((x) => x.id === $('versions').value);
+      config = { ...DEFAULTS, ...v.config }; rebase(); say(`Loaded “${v.name}”.`);
+    });
+    $('save').addEventListener('click', async () => {
+      const name = $('name').value.trim() || `Version ${store.versions.length}`;
+      const at = store.versions.find((v) => v.name === name && v.id !== 'original');
+      const v = at || { id: Date.now().toString(36), name };
+      v.savedAt = new Date().toISOString(); v.config = changed(config);
+      if (!at) store.versions.push(v);
+      list(v.id); $('name').value = ''; rebase();
+      await write(`Saved “${name}”. Press “Use on the site” to make it the one the project sheets use.`);
+    });
+    $('use').addEventListener('click', async () => {
+      store.active = $('versions').value; list(store.active);
+      await write(`The project sheets now use “${store.versions.find((v) => v.id === store.active).name}”.`);
+    });
+    $('remove').addEventListener('click', async () => {
+      const id = $('versions').value;
+      if (id === 'original') return say('The original stays.');
+      if (id === store.active) return say('That version is on the site. Put another on the site first.');
+      store.versions = store.versions.filter((v) => v.id !== id); list();
+      await write('Deleted.');
+    });
+    $('reset').addEventListener('click', () => { config = { ...DEFAULTS }; show(); say('Everything reset. Nothing is saved until you press Save.'); });
+    list();
+  </script>
+</body>
+</html>

@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- A project has its own address (/work/groom-lake), which serves this page, so paths are read from the site's root
+       whatever the address. A link within the page names the page (work.html#…), since a bare #… would now mean /#…. -->
+  <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brian Studwell</title>
   <meta name="description" content="Brian Studwell designs human-in-the-loop agentic systems for high-stakes, regulated industries.">
@@ -421,7 +424,7 @@
 <body>
   <header class="nav matte">
     <div class="nav__start">
-      <a class="chip" href="#top" aria-current="page"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Work</a>
+      <a class="chip" href="work.html#top" aria-current="page"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Work</a>
     </div>
     <nav class="nav__links">
       <a class="chip" href="bio.html"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Bio</a>
@@ -458,9 +461,9 @@
     <main>
       <section id="work" aria-label="Work">
         <ul class="rows">
-          <li><a href="#groom-lake"><span>Groom Lake</span><span>1014</span></a></li>
-          <li><a href="#blackbird"><span>Blackbird</span><span>0120</span></a></li>
-          <li><a href="#mazlan-builder"><span>Mazlan Builder</span><span>1002</span></a></li>
+          <li><a href="work.html#groom-lake"><span>Groom Lake</span><span>1014</span></a></li>
+          <li><a href="work.html#blackbird"><span>Blackbird</span><span>0120</span></a></li>
+          <li><a href="work.html#mazlan-builder"><span>Mazlan Builder</span><span>1002</span></a></li>
         </ul>
         <div class="board matte">
           <div class="board__head mono" aria-hidden="true"><span>Project</span><span>Released</span></div>
@@ -494,7 +497,7 @@
         <dl class="fields">
           <div class="matte m-panel m-panel--col"><dt class="mono">Problem</dt><dd>Legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.</dd></div>
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a down-to-the-studs redesign of our flagship EHS application: an agent-first design system, overhauled core features, and a carefully constructed interface. Embracing AI tooling made it all possible.</dd></div>
-          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Deal loss related to UX reduced from 14% to 2%</li><li>NPS increased from −53 to +71</li><li>WAUs increased from ~3,200 to ~11,000</li></ul></dd></div>
+          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>A working product delivered to pilot customers in two months</li><li>An agentic design system that was adopted immediately by four other products</li><li>SUS increased 18 points</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section: each template's title names it in the sheet's index; the film
              (data-film above) opens the first, untitled one -->
@@ -1114,7 +1117,7 @@
       function jump(i, { instant = false } = {}) {
         const bay = bays[i];
         shut(true);   // close, so the row is seen turning as the page goes
-        if (location.hash !== '#' + rows[i].id) history.replaceState(null, '', '#' + rows[i].id);
+        if (location.hash !== '#' + rows[i].id) history.replaceState(null, '', location.pathname + location.search + '#' + rows[i].id);   // the page's address with the hash: a bare #… would read from <base>
         const offset = -parseFloat(getComputedStyle(bay).scrollMarginTop || 0);
         if (window.siteLenis) siteLenis.scrollTo(bay, { offset, immediate: instant });
         else bay.scrollIntoView({ behavior: still || instant ? 'auto' : 'smooth' });
@@ -1445,7 +1448,7 @@
         body.querySelectorAll('.sheet__clip video').forEach(v => { if (reduce) { v.controls = true; v.preload = 'metadata'; } clips.observe(v); });
         index.replaceChildren(...parts.map(([heading], i) => {
           const a = make('a');
-          a.href = '#sheet-' + i;
+          a.href = location.pathname + '#sheet-' + i;
           a.append(make('span', 'm-led'), make('span', 'sheet__num', number(i)), heading);   // numbered 01, 02…
           a.firstChild.setAttribute('aria-hidden', 'true'); a.children[1].setAttribute('aria-hidden', 'true');
           a.addEventListener('click', e => {
@@ -1459,6 +1462,29 @@
         glide?.resize();
         lightIndex();
       }
+      /* Each project has its own address: opening its sheet puts /work/<its id> in the address bar (a new history entry, so
+         Back puts the sheet away and Forward brings it back), and putting it away goes back to where the page was. The
+         address works on its own too: vercel.json serves this page for it, and the page opens with that project's sheet. */
+      const PROJECT = /^\/work\/([^/]+)\/?$/;
+      const projectId = () => (location.pathname.match(PROJECT) || [])[1];
+      let pushed = false, goingBack = false, stay = false;   // stay: leaving for another page, so don't step back first
+      function toProject(id) {
+        if (lab || projectId() === id) return;
+        history.pushState({ sheet: id }, '', '/work/' + id + location.search);
+        pushed = true;
+      }
+      function fromProject() {
+        if (lab || !projectId() || goingBack) return;   // goingBack: the dialog's close event, after hide() has already stepped back
+        if (pushed && history.state && history.state.sheet && !stay) { goingBack = true; history.back(); }
+        else history.replaceState(null, '', '/work.html' + location.search);   // arrived at the project's address: back to the page's own
+        pushed = false;
+      }
+      addEventListener('popstate', () => {
+        goingBack = false;
+        const id = projectId(), bay = id && document.getElementById(id);
+        if (bay && bay.querySelector('.bay__open')) { if (!sheet.open) { fill(bay); show(); } pushed = !!(history.state && history.state.sheet); }
+        else { pushed = false; if (sheet.open) hide(); }
+      });
       document.querySelectorAll('.bay').forEach(bay => {
         const media = bay.querySelector('.bay__media[data-wall]') || (bay.querySelector('template.bay__section') && bay.querySelector('.bay__media'));   // a wall, or a record with its own sections
         if (!media) return;
@@ -1467,7 +1493,7 @@
         open.setAttribute('aria-haspopup', 'dialog');
         open.setAttribute('aria-label', 'Open the ' + (bay.querySelector('.bay__name .vh') || bay.querySelector('.bay__name')).textContent.trim() + ' project');
         open.append(make('span', '', 'Open project'));
-        open.addEventListener('click', () => { fill(bay); show(); });
+        open.addEventListener('click', () => { fill(bay); show(); toProject(bay.id); });
         media.append(open);
       });
       /* The peek. While the pointer is over the page showing beside the sheet, the sheet scoots over to show more of it
@@ -1677,6 +1703,7 @@
         sheet.classList.remove('is-peek', 'is-over-nav', 'is-settled');   // it leaves at the pace it arrived
         if (canCue) { cue.classList.remove('is-on'); try { cue.hidePopover(); } catch (e) { /* not showing */ } }
         if (sheet.open) sheet.close();
+        fromProject();
         sheet.querySelectorAll('video').forEach(v => v.pause());
         clearTimeout(gone);
         gone = setTimeout(() => document.documentElement.classList.remove('has-sheet'), tune.leaveMs + 80);   // once it has left
@@ -1689,7 +1716,9 @@
       sheet.addEventListener('click', e => {      // a press on the page beside the sheet
         if (e.target !== sheet || !beside(e)) return;
         const chip = chipAt(e.clientX, e.clientY);
+        stay = !!(chip && !lab);
         hide();
+        stay = false;
         if (chip && !lab) chip.click();
       });
 
@@ -1707,6 +1736,12 @@
           hold(on) { held = on; if (sheet.classList.contains('is-settled')) sheet.classList.toggle('is-peek', want || held); },
         };
         addEventListener('load', () => { try { parent.peekLab && parent.peekLab.ready(); } catch (e) { /* opened on its own */ } });
+      }
+      // arriving at a project's address: open its sheet; an address for a project that isn't here becomes the page's own
+      if (projectId() && !lab) {
+        const bay = document.getElementById(projectId());
+        if (bay && bay.querySelector('.bay__open')) { fill(bay); show(); }
+        else history.replaceState(null, '', '/work.html' + location.search);
       }
     })();
 
@@ -1756,8 +1791,10 @@
       if (!note || !note.showModal) return;
       try { if (sessionStorage.getItem('wip-closed') === '1') return; } catch (e) { /* show it every time */ }
       let wired = false;
+      const sheet = document.getElementById('sheet');
       const show = () => {
         if (note.open) return;
+        if (sheet && sheet.open) { sheet.addEventListener('close', show, { once: true }); return; }   // arrived at a project's address: it waits until the sheet is put away
         note.showModal(); note.focus();
         if (!wired && window.Matte) { wired = true; Matte.init(note); }   // once it has a size: its key's iron filings, as on any Matte key
       };   // focus on the dialog, not its key: no ring until the reader tabs

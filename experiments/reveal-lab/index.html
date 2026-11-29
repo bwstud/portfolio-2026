@@ -38,6 +38,9 @@
     .part[data-tone="light"] .num, .part[data-tone="light"] p { color: #55575a; }
     .part[data-tone="colour"] { color: #f2f1ec; }
     .part[data-tone="colour"] .num, .part[data-tone="colour"] p { color: #a3a8a6; }
+    /* section by section: each section's words sit in the middle of one view, so a step is one whole change of ground */
+    .sheet.is-stepped .part { align-content: center; padding-block: var(--space-7); }
+    .sheet__scroll:focus-visible { outline: none; }
     @media (max-width: 700px) { .part h2, .part__body { grid-column: 1 / -1; } .part h2 { margin-bottom: var(--space-5); } .part { padding-inline: var(--space-5); } }
 
     .side { display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #08090b; border-left: 1px solid rgb(255 255 255 / 0.06); overflow-y: auto; max-height: 100vh; box-sizing: border-box; }
@@ -78,7 +81,7 @@
       </header>
       <div class="stage__well">
         <div class="sheet" id="sheet">
-          <div class="sheet__scroll" id="scroll">
+          <div class="sheet__scroll" id="scroll" tabindex="0" aria-label="Groom Lake, the sheet">
             <section class="part">
               <h2>Groom Lake</h2>
               <div class="part__body">
@@ -122,7 +125,7 @@
             <section class="part">
               <h2><span class="num">05</span>Impact</h2>
               <div class="part__body">
-                <p>A working product delivered to pilot customers in two months. An agentic design system that was adopted immediately by four other products. SUS increased 18 points.</p>
+                <p>A working prototype in two months, in pilot customers’ hands two months later. An agentic design system that was adopted immediately by four other products. SUS increased 18 points.</p>
               </div>
             </section>
           </div>
@@ -157,7 +160,7 @@
 
   <script src="../../matte.js?v=8"></script>
   <script src="../../section-reveal-versions.js?t=1"></script>
-  <script src="../../section-reveal.js"></script>
+  <script src="../../section-reveal.js?v=2"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     Matte.init();
@@ -185,6 +188,11 @@
         ['fader', 'bowlWidth', 'Bowl width, view widths', 0.05, 1.2, 0.01],
         ['fader', 'swell', 'Stays flat at the ends', 0.2, 4, 0.05],
         ['fader', 'lead', 'Runs ahead of the section, view heights', -0.6, 0.6, 0.01],
+      ]],
+      ['The scroll', [
+        ['choice', 'step', 'Scrolling', [[1, 'Section by section'], [0, 'Free']]],
+        ['fader', 'stepMs', 'Each step takes, ms', 200, 4000, 10],
+        ['choice', 'stepEase', 'Easing', [['inOut', 'In and out'], ['out', 'Out']]],
       ]],
       ['The words', [
         ['choice', 'words', 'Words come in', [[1, 'Out of a blur'], [0, 'Always there']]],
@@ -221,7 +229,12 @@
     // ---- the sheet ----
     const scroll = $('scroll');
     const reveal = SectionReveal.mount(scroll, { layer: $('sheet'), sections: scroll.querySelectorAll('.part'), config });
-    const push = () => reveal.apply(config);
+    function push() {
+      const stepped = !!config.step, was = $('sheet').classList.contains('is-stepped');
+      $('sheet').classList.toggle('is-stepped', stepped);
+      reveal.apply(config);
+      if (stepped && !was) reveal.settle();   // the sections re-form around their words: land on the nearest one
+    }
 
     let base = { ...config };
     function mark(k) {
@@ -261,10 +274,17 @@
     // ---- the transport: Play scrolls the sheet from where it is to the end at a steady pace; slow motion takes four times as long ----
     let slow = false, playing = null;
     const PACE = 0.42;   // view heights a second
-    function stop() { if (playing) cancelAnimationFrame(playing.raf); playing = null; $('play').textContent = 'Play'; }
+    const HOLD = 900;    // section by section, Play rests this long on each section, ms
+    function stop() { if (playing) { cancelAnimationFrame(playing.raf); clearTimeout(playing.timer); } playing = null; $('play').textContent = 'Play'; }
     $('play').addEventListener('click', () => {
       if (playing) return stop();
       if (scroll.scrollTop >= scroll.scrollHeight - scroll.clientHeight - 2) scroll.scrollTop = 0;
+      if (config.step) {   // one step, a rest, the next step, to the end
+        const me = playing = { raf: 0, timer: 0 };
+        const next = () => { if (playing !== me) return; const trip = reveal.go(1); if (!trip) return stop(); trip.then(() => { if (playing === me) me.timer = setTimeout(next, HOLD * (slow ? 4 : 1)); }); };
+        $('play').textContent = 'Stop';
+        return next();
+      }
       let last = performance.now(), y = scroll.scrollTop;
       const tick = (now) => {
         y += (now - last) / 1000 * PACE * scroll.clientHeight / (slow ? 4 : 1); last = now;
@@ -278,7 +298,7 @@
     scroll.addEventListener('wheel', stop, { passive: true });
     scroll.addEventListener('pointerdown', stop);
     $('top').addEventListener('click', () => { stop(); scroll.scrollTop = 0; });
-    $('slow').addEventListener('click', () => setTimeout(() => { slow = $('slow').getAttribute('aria-checked') === 'true'; }));
+    $('slow').addEventListener('click', () => setTimeout(() => { slow = $('slow').getAttribute('aria-checked') === 'true'; reveal.speed(slow ? 4 : 1); }));
     show();
 
     // ---- saved versions: kept in section-reveal-versions.js, written by the local server ----

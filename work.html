@@ -225,8 +225,8 @@
     @media (hover: none), (pointer: coarse) { .bay__open span { opacity: 1; translate: 0 0; } }   /* no hover to bring it up, so it stays */
     /* On a wall whose screens can be picked up (data-focus), a press on a screen is for the screen, so opening the
        project is its own key in the corner, always showing, beside the pause key */
-    .wall--focus > .bay__open { inset: auto auto 10px 10px; z-index: 2; height: 30px; border-radius: 4px; }
-    .wall--focus > .bay__open span { position: static; display: block; opacity: 1; translate: 0 0; padding: 0 10px; line-height: 30px; height: 30px; box-sizing: border-box;
+    .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { inset: auto auto 10px 10px; z-index: 2; height: 30px; border-radius: 4px; }   /* Blackbird's ring too: its phones can be picked up */
+    :is(.wall--focus, .bay__media[data-reel]) > .bay__open span { position: static; display: block; opacity: 1; translate: 0 0; padding: 0 10px; line-height: 30px; height: 30px; box-sizing: border-box;
       border: 1px solid rgb(255 255 255 / 0.18); background: rgb(8 10 10 / 0.6); }
 
     .sheet { --sheet-left: 0px; --sheet-ms: var(--sheet-leave-ms, 520ms); position: fixed; inset: 0 0 0 auto; width: calc(100vw - var(--sheet-left)); max-width: none; height: 100dvh; max-height: none;
@@ -252,7 +252,7 @@
     .sheet::backdrop { background: rgb(0 0 0 / 0); transition: background var(--sheet-ms) ease-out, overlay var(--sheet-ms) allow-discrete, display var(--sheet-ms) allow-discrete; }
     .sheet[open]::backdrop { background: rgb(0 0 0 / var(--sheet-dim, 0.5)); }
     @starting-style { .sheet[open]::backdrop { background: rgb(0 0 0 / 0); } }
-    .sheet:focus-visible { outline: none; }   /* the sheet takes focus as it opens; the site's focus ring is for controls, not for the whole sheet's edge */
+    .sheet:focus-visible, .sheet__scroll:focus-visible { outline: none; }   /* the sheet takes focus as it opens; the site's focus ring is for controls, not for the whole sheet's edge */
     html:has(.sheet[open]) { overflow: hidden; }   /* the page behind holds still */
     @media (min-width: 760px) { .sheet { --sheet-left: var(--sheet-rest, 40px); --sheet-peek: 8px; border-radius: var(--sheet-radius, 16px) 0 0 0; } }
     @media (min-width: 1100px) { .sheet { --sheet-peek: calc(var(--space-5) + var(--rail-w) + var(--space-4) + 1px + var(--sheet-past, 0px) - var(--sheet-left)); } }   /* over to the rail's divider, or a little past it */
@@ -318,10 +318,29 @@
     .sheet section p + p { margin-top: var(--space-2); }   /* a second result, as on the record */
     .sheet .sheet__prose p + p { margin-top: var(--space-4); }   /* written paragraphs, a step further apart */
     .sheet__prose > .sheet__film { margin-bottom: var(--space-7); }
+    /* a pull quote: the line a section turns on, in the display face, with a rule beside it */
+    .sheet .sheet__pull { margin: var(--space-6) 0; padding-left: var(--space-5); border-left: 2px solid var(--fg); }
+    .sheet .sheet__pull p { margin: 0; font: 600 var(--step-2)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; color: var(--fg); }
+    .sheet .sheet__pull + p { margin-top: 0; }
+    .sheet .sheet__prose a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }   /* a link in the words: underlined, in the words' own colour */
     /* a clip in a section: the screen recording, at its own proportions, under the heading and above the words */
     .sheet__clip { margin: 0 0 var(--space-5); }
     .sheet__clip video, .sheet__clip img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: #0c0e12; }   /* the film, then the words beneath it */
+    /* a phone's screen (Blackbird): at a phone's size, not the column's, its corners a phone's; two side by side when paired */
+    .sheet .sheet__phones { display: flex; gap: var(--grid-gutter); }
+    .sheet .sheet__phones video { width: min(240px, 46%); aspect-ratio: 360 / 782; border-radius: 28px; background: transparent; }
     .sheet .is-result h3 { color: var(--signal); }
+    /* The sections change ground one to the next (section-reveal.js, tuned in the Reveal Lab): each is at least a window
+       tall, its words in the middle of it, on a ground painted behind the sheet, light and coloured in turn. The ink
+       follows the ground: a section's own, and for the side, the ground under the middle of the sheet (data-ground). */
+    .sheet.is-reveal .sheet__close { z-index: 2; }
+    .sheet.is-reveal .sheet__scroll { position: relative; z-index: 1; padding-block: 0; }
+    .sheet.is-reveal .sheet__body { gap: 0; margin-top: 0; }
+    .sheet.is-reveal .sheet__body > section { min-height: 100dvh; box-sizing: border-box; padding-block: var(--sheet-top) var(--space-8); display: flex; flex-direction: column; justify-content: center; }
+    .sheet.is-reveal .sheet__side { padding-top: var(--sheet-top); }
+    .sheet.is-reveal :is([data-tone], .sheet__side) { color: var(--fg); transition: color 300ms ease; }
+    .sheet.is-reveal [data-tone="light"], .sheet.is-reveal[data-ground="light"] .sheet__side { --fg: #1a1b1a; --muted: #55575a; }
+    .sheet.is-reveal [data-tone="colour"], .sheet.is-reveal[data-ground="colour"] .sheet__side { --fg: #f2f1ec; --muted: #a3a8a6; }
     .sheet__lead { margin: 0; padding: clamp(var(--space-4), 4vw, var(--space-8)); border-radius: var(--radius-lg); background: var(--surface); }
     .sheet__lead img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
     .sheet__lead figcaption { margin-top: var(--space-4); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -368,6 +387,8 @@
       .sheet__num { font-variant-numeric: tabular-nums; }   /* the section's number, its figures one width so the names line up */   /* the item in view: its lamp lit (.m-led.is-on, matte.css) */
       .sheet__body { margin-top: var(--space-8); }
       .sheet__body:has(> :first-child .sheet__film, > .sheet__film:first-child) { margin-top: 0; }   /* a film starts the details level with the name and title beside it */
+      .sheet.is-reveal .sheet__side { height: 100dvh; box-sizing: border-box; padding-bottom: var(--space-8); }
+      .sheet.is-reveal .sheet__body { margin-top: 0; }
     }
     .bay__name { margin: 0 0 var(--space-3); }
     .bay__name .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out; the flaps beside it are what shows */
@@ -446,6 +467,7 @@
           <li><a href="experiments/peek-lab/">Peek Lab</a></li>
           <li><a href="experiments/lift-lab/">Lift Lab</a></li>
           <li><a href="experiments/bison-lab/">Bison Lab</a></li>
+          <li><a href="experiments/reveal-lab/">Reveal Lab</a></li>
           <li class="dropdown__seam" role="presentation"></li>
           <li><a href="./">Chladni sand cover</a></li>
           <li><a href="cover/cymascope.html">Cymascope cover</a></li>
@@ -488,7 +510,7 @@
         </div>
         <figure class="bay__media" data-hold data-wall="images/groom-lake-wall/" data-count="24" data-clips="all" data-focus data-hd data-compare="images/groom-lake-compare/"
                 data-film="images/groom-lake-hero.mp4?v=2" data-film-poster="images/groom-lake-hero-poster.webp?v=2"
-                data-label="A drifting wall of screens from the redesigned Ideagen EHS application: dashboards, incident records, audits, reports and forms">
+                data-label="A drifting wall of screens from the redesigned Ideagen EHSQ Enterprise: dashboards, incident records, audits, reports and forms">
           <img src="images/groom-lake-dashboard-1200.webp"
                srcset="images/groom-lake-dashboard-1200.webp 1200w, images/groom-lake-dashboard-2000.webp 2000w"
                sizes="(max-width: 760px) calc(100vw - 80px), 56vw" width="1200" height="753" decoding="async"
@@ -496,21 +518,21 @@
         </figure>
         <dl class="fields">
           <div class="matte m-panel m-panel--col"><dt class="mono">Problem</dt><dd>Legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.</dd></div>
-          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a down-to-the-studs redesign of our flagship EHS application: an agent-first design system, overhauled core features, and a carefully constructed interface. Embracing AI tooling made it all possible.</dd></div>
-          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>A working product delivered to pilot customers in two months</li><li>An agentic design system that was adopted immediately by four other products</li><li>SUS increased 18 points</li></ul></dd></div>
+          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a down-to-the-studs redesign of our flagship EHSQ application: an agent-first design system and overhauled core features, designed in code instead of Figma by a team I taught to work that way.</dd></div>
+          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>A working prototype in two months, in pilot customers’ hands two months later</li><li>An agentic design system that was adopted immediately by four other products</li><li>SUS increased 18 points</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section: each template's title names it in the sheet's index; the film
              (data-film above) opens the first, untitled one -->
         <!-- the facts the sheet shows under the title -->
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Lead Designer</dd></div>
-          <div><dt>When</dt><dd>Summer 2026</dd></div>
+          <div><dt>When</dt><dd>July–October 2026</dd></div>
           <div><dt>Project Type</dt><dd>Redesign, AI Features</dd></div>
-          <div><dt>Tools</dt><dd>Claude Code, Vercel, AX Skillbox</dd></div>
-          <div><dt>Summary</dt><dd>Groom Lake was the code name for a complete redesign of Ideagen EHS Enterprise. I led a team of 3 designers over 2 months to create the prototype, then stewarded the project through 3 months of engineering to deliver a reimagined, high-craft application that embeds AI in key features.</dd></div>
+          <div><dt>Tools</dt><dd>Claude Code, Vercel</dd></div>
+          <div><dt>Summary</dt><dd>Groom Lake was the code name for a complete redesign of Ideagen EHSQ Enterprise. I led a team of three, two designers and me, through July and August to create the prototype, then stewarded the project through September and October of engineering to deliver a reimagined, high-craft application that embeds AI in key features.</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
-          <p>EHS Enterprise is Ideagen’s flagship product for large organizations, delivering safety, quality, and risk solutions across a spectrum of regulated industries. The app allows customers to do things like operate an incident management program, conduct recurring audits of their manufacturing processes, and manage job safety for thousands of workers at hazardous work sites.</p>
+          <p>EHSQ Enterprise is Ideagen’s flagship product for large organizations, delivering safety, quality, and risk solutions across a spectrum of regulated industries. The app allows customers to do things like operate an incident management program, conduct recurring audits of their manufacturing processes, and manage job safety for thousands of workers at hazardous work sites.</p>
           <p>The product was powerful, but stiff, awkward, and cumbersome for users. It was not built for the AI era, and needed to be reconsidered in light of it. Its accompanying mobile app was an underutilized orphan, and shared little with the desktop experience.</p>
           <p>Add this all up and we reached a point in mid-2026 where we were losing sales. Reports were coming back about deals lost with specific concerns about how the product showed to potential buyers. Stale. Clumsy. Too complicated.</p>
           <p>Momentum had been building for over a year to overhaul the UX and the time had come. With revenue on the line I was asked to lead the redesign.</p>
@@ -521,10 +543,10 @@
                    muted loop playsinline preload="none"
                    aria-label="Customizing a workspace: opening the component library, choosing quick actions, adding components such as notifications, then finishing the edit"></video>
           </figure>
-          <p>EHS Enterprise had taken a one-size-fits-all approach out of necessity. The interface was intentionally standardized after a long history of bespoke customizations had led to projects running late and over budget. But the resulting sameness poorly represented what the software could do. A generic default landing page, meant to give all customers a reasonable orientation to the system, had left most feeling ignored and underserved.</p>
+          <p>EHSQ Enterprise had taken a one-size-fits-all approach out of necessity. The interface was intentionally standardized after a long history of bespoke customizations had led to projects running late and over budget. But the resulting sameness poorly represented what the software could do. A generic default landing page, meant to give all customers a reasonable orientation to the system, had left most feeling ignored and underserved.</p>
           <p>AI promised to let us deliver on our early dreams of personalization. What if the first thing a user sees when they log in felt like walking into their own garage, with all their tools laid out in the right place, ready to use? I worked with our Product and Sales teams to create user archetypes I designed against, creating informed default workspace components. I created a layout system that deferred to users’ preferences, letting them rearrange and recompose their workspace at will. Then I went a step further.</p>
           <p>In the past, we had offered a set of pre-built components that people could use to build a dashboard. Their saved searches could be jammed into various formats and wedged into a layout slot. It got the job done, but was clunky and required real knowledge of the system. I wanted to make getting the information and actions an individual needs pulled together in front of them as easy as asking for it. I designed an AI system for generating workspace components based on a user’s intent. Elevated one level, the same system allowed users to generate an entire workspace. I developed a visual grammar for components and a taxonomy of user intents so the agent could compose the most legible form of the data.</p>
-          <p>It was well received, but a good example of a case where the highest-end tool is not necessarily the one most people need. This system was designed for people who oversee work and manage activities across a facility or organization. The average boots-on-the-ground worker didn’t need it. They need to get in, log something or find an assignment, and get out. Data visualizations and customizable views aren’t valuable. Time and attention are. I had already set role-based rules in the system, so for users at that tier, we set the final product up so that admins create the workspace for them, and workers simply use it.</p>
+          <p>The customers who review our pre-beta concepts received it well. But the most powerful version wasn’t the one most people needed. This system was designed for people who oversee work and manage activities across a facility or organization. The average boots-on-the-ground worker didn’t need it. They need to get in, log something or find an assignment, and get out. Data visualizations and customizable views aren’t valuable. Time and attention are. I had already set role-based rules in the system, so for users at that tier, we set the final product up so that admins create the workspace for them, and workers simply use it.</p>
         </template>
         <template class="bay__section" data-title="Agentic Workflow">
           <figure class="sheet__clip">
@@ -535,8 +557,9 @@
           <p>The bread and butter of the application is workers creating records. Someone gets burned; file an injury report. A shipment fails purity testing; log a non-conformance. A piece coming off an assembly line shows a defect; kick off a root cause investigation and start a corrective action. Day in and day out, this is what our customers do in Enterprise.</p>
           <p>The exact details and the exact workflow are unique to the implementation. Organizations often have their own way of doing things and a lexicon that’s anything but standard.</p>
           <p>The issue is that at the scale of a national lab or a global manufacturing firm, there may be dozens or hundreds of different workflows in the system. How is a worker supposed to know which one fits the situation? In some cases, the proper course of action is obvious and routine. In others, anything but.</p>
-          <p>AI has proven a fantastic triage partner. I designed a new way of creating records in the product, guided by Mazlan, Ideagen’s AI. Users describe the events surrounding them, or the problem they’re trying to solve, and Mazlan directs them to the appropriate workflow. As the user adds information to the conversation, Mazlan transposes it to the corresponding fields in the form. If a user isn’t sure how to proceed, Mazlan knows what the steps are and who the next step is assigned to. If a user already knows what they need to do and wants to just get to work, that path remains available to them. AI assists when called on, and defers otherwise.</p>
-          <p>This operating model was particularly exciting in the mobile world. Enterprise users are often in the field, on shop floors, or in remote locations. They’re people who work on their feet and with their hands. A really great experience with fluid image and video capture, speech-to-text data input, and geolocation had never made it to the product. Mazlan, in Enterprise’s mobile version, allows users to do all that and more, doing work and recording information from unknown locations, wearing PPE, in the wind and the rain. The wrinkle here, which is beyond the scope of this case study, is providing an exceptional user experience in low- or no-connectivity environments.</p>
+          <p>AI has proven a fantastic triage partner. I designed a new way of creating records in the product, guided by Mazlan, Ideagen’s AI. Users describe the events surrounding them, or the problem they’re trying to solve, and Mazlan directs them to the appropriate workflow. As the user adds information to the conversation, Mazlan transposes it to the corresponding fields in the form. If a user isn’t sure how to proceed, Mazlan knows what the steps are and who the next step is assigned to. If a user already knows what they need to do and wants to just get to work, that path remains available to them.</p>
+          <blockquote class="sheet__pull"><p>AI assists when called on, and defers otherwise.</p></blockquote>
+          <p>This operating model matters most on mobile, where Enterprise users work on their feet and with their hands, often in PPE, in the wind and the rain. That story belongs to <a href="work.html#blackbird">Blackbird</a>.</p>
         </template>
         <template class="bay__section" data-title="Praxis">
           <figure class="sheet__clip">
@@ -546,11 +569,11 @@
                  alt="Praxis design system specimen sheets: Mazlan AI surfaces, form fields, the app shell, the Create New and module selector, and workspace frames and metrics, each annotated with its CSS classes and measurements">
           </figure>
           <p>When I began this project, Ideagen was at an inflection point. The old, Figma-based design system had been retired, and a new AI-first design system initiative had been announced. That system, however, was little more than a twinkle in someone’s eye. My job was to shed our old skin and design a product that would earn customers’ trust and win business.</p>
-          <p>Our timeline was tight. I was given a month before the first presentation to leadership. Designing a new experience with Figma would’ve been impossible. There was too much ground to cover. I’d been using Claude for feature work for a few months and had gotten my sea legs. The two designers I had working for me, however, were still spending most of their time in the canvas.</p>
+          <p>Our timeline was tight. I was given a month before the first presentation to leadership. Designing a new experience with Figma would’ve been impossible. There was too much ground to cover. I’d been using Claude for feature work for a few months and had gotten my sea legs. The two designers on my team, however, were still spending most of their time in the canvas.</p>
           <p>I showed them what was possible with Claude and got them excited. I coached them through the first few steps as we set up Git, started prompting, and figured out how to work together. Within the first week, they were designing small components and flows in code. By our first leadership review, they were prompting and refining richly detailed journeys through the new UX.</p>
           <p>I believed this project could act as a model for the company and designed Praxis to be agent-first from the outset. I expected my teammates to point their Claudes at it and let her rip, not spend hours combing through a dense documentation site. PRAXIS-FOR-AGENTS.md is the whole reference in one markdown file, generated from the components as defined to eliminate drift. Tokens come from src/ at build, meaning agents get the values the browser actually renders. The system anticipates and documents circumstances where an agent might fail, and tries to prevent them.</p>
-          <p>Working with AI also helped me bake in accessibility compliance. I wrote accessibility-focused rules into claude.md and ran automated audits periodically through the design process. When the prototype was nearly complete, I invited two designers who hadn’t been involved to red-team the work for WCAG violations, and they came up nearly empty-handed. Accessibility can be seen as idealistic or nice-to-have, but when pursuing federal contracts it’s a hard requirement, and we had the opportunity to make accessibility a priority from the very beginning.</p>
-          <p>Praxis was immediately used to revamp 4 other products and, over the following months, served as the foundation for Nexus, which became Ideagen’s official product design system.</p>
+          <p>Working with AI also helped me bake in accessibility compliance. I wrote accessibility-focused rules into claude.md and ran automated audits periodically through the design process. When the prototype was nearly complete, I invited two designers who hadn’t been involved to red-team the work for WCAG violations, and they flagged only nine items. Accessibility can be seen as idealistic or nice-to-have, but when pursuing federal contracts it’s a hard requirement, and we had the opportunity to make accessibility a priority from the very beginning.</p>
+          <p>Praxis was immediately used to revamp four other products and, over the following months, served as the foundation for Nexus, which became Ideagen’s official product design system.</p>
         </template>
         <template class="bay__section" data-title="Filters">
           <figure class="sheet__clip">
@@ -558,9 +581,9 @@
                    muted loop playsinline preload="none"
                    aria-label="Filtering search results: the filters panel, then asking Mazlan to show incidents involving Zak at Heathrow, Mazlan proposing module, assignee and site filters, applying them to the panel, and showing the 2 matching records"></video>
           </figure>
-          <p>This project wasn’t just about AI. My mandate was to make the product the best it could be, which included a close look at existing features. I couldn’t sink our efforts into everything. I chose filters as a top candidate for redesign. They were a vestige of the time before I was hired, when well-intentioned people were doing their best. The way they worked was politely called “quirky”, which is to say they were bizarre and had caused plenty of headaches over the years. Filtering is a utility feature, though, and never seemed to make it into the spotlight. I knew this was a chance to make a real, foundational improvement to one of the app’s most-used parts.</p>
-          <p>It’s common sense to say that users will find your software easy to use if it works the way other software they already use works. Easier said than done, perhaps, but it’s reasonable. I looked to examples from e-commerce. Clothes and shoes and cars. I created an elegant, streamlined experience that preserved all of the power-user features from the existing system. The new approach scored exceptionally well in testing. Our robust search tools have gone from an opaque mess we struggled to explain to an understandable tool we can sell.</p>
-          <p>But AI has come for search, too. It would feel incomplete to stop short of imagining how AI-first search would work in Enterprise. It was a tricky proposition. A significant portion of our existing audience were late-career professionals. I’d learned first-hand that they were less than receptive to change, or new ways of doing things. Many times I had come up with a solution to a strongly signaled UX problem only to find that users didn’t care that it was better. They hated that it was different.</p>
+          <p>This project wasn’t just about AI. My mandate was to make the product the best it could be, which included a close look at existing features. I couldn’t sink our efforts into everything. I chose filters as a top candidate for redesign. They had grown by accretion, one fix at a time, over many years. The way they worked was politely called “quirky”, which is to say they were bizarre and had caused plenty of headaches. Filtering is a utility feature, though, and never seemed to make it into the spotlight. I knew this was a chance to make a real, foundational improvement to one of the app’s most-used parts.</p>
+          <p>It’s common sense to say that users will find your software easy to use if it works the way other software they already use works. Easier said than done, perhaps, but it’s reasonable. I looked to examples from e-commerce. Clothes and shoes and cars. I created an elegant, streamlined experience that preserved all of the power-user features from the existing system. In testing, the time to reach the result a user was after fell from 27 seconds to 14, and Customer Effort Score went from 2 (difficult) to 4 (easy). Our robust search tools have gone from an opaque mess we struggled to explain to an understandable tool we can sell.</p>
+          <p>But AI has come for search, too. It would feel incomplete to stop short of imagining how AI-first search would work in Enterprise. It was a tricky proposition. A significant portion of our existing audience had decades of muscle memory in the old UI, and I’d learned first-hand what that meant. Many times I had come up with a solution to a strongly signaled UX problem only to find that users didn’t care that it was better. They hated that it was different.</p>
           <p>I had to find a middle path. I needed to give new and future users the ability to construct arbitrarily complex search queries with natural language. I also needed to let legacy customers keep stringing filters together with a traditional UI. I needed to improve the experience for customers today and give the product room to evolve gracefully.</p>
           <p>I landed on…</p>
         </template>
@@ -590,6 +613,72 @@
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a 0–1 project designing a new, unified app for Ideagen’s EHS portfolio. Mazlan, Ideagen’s AI, is embedded strategically throughout the experience.</dd></div>
           <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><span class="slot">A measured result goes here.</span></dd></div>
         </dl>
+        <!-- the project sheet, section by section, as for Groom Lake. The sections and their
+             order follow the proposal (Case Studies/02 Blackbird.md); the words are to be written. Open project is a key in
+             the ring's corner, as on a wall whose screens can be picked up. One phone per section,
+             in the ground's own mode as the sections alternate (coloured first: dark, then light) -->
+        <template class="bay__facts">
+          <div><dt>Role</dt><dd>Design lead, 0–1</dd></div>
+          <div><dt>When</dt><dd><span class="slot">Dates to come</span></dd></div>
+          <div><dt>Team</dt><dd><span class="slot">Team to come</span></dd></div>
+        </template>
+        <template class="bay__section" data-title="Intro" data-untitled>
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/home-dark.mp4" poster="images/blackbird-screens/clips/home-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Blackbird's home screen"></video>
+          </figure>
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="Maya’s Shift">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/mazlan-intake-light.mp4" poster="images/blackbird-screens/clips/mazlan-intake-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Describing an incident to Mazlan, which drafts the report"></video>
+          </figure>
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="Capture Context">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/scan-machine-dark.mp4" poster="images/blackbird-screens/clips/scan-machine-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Scanning a machine’s tag to open its record"></video>
+          </figure>
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="The Architecture">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/tabs-light.mp4" poster="images/blackbird-screens/clips/tabs-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Moving between the tabs: Home, Inbox, Scan, New and Search"></video>
+          </figure>
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="One App, Many Shapes">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/site-admin-dark.mp4" poster="images/blackbird-screens/clips/site-admin-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="A site admin's home"></video>
+          </figure>
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="Web to Phone">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/inbox-light.mp4" poster="images/blackbird-screens/clips/inbox-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="The inbox: work assigned on the web, picked up on site"></video>
+          </figure>
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="Praxis for iOS">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/appearance-light.mp4" poster="images/blackbird-screens/clips/appearance-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Blackbird's appearance settings in light mode"></video>
+            <video src="images/blackbird-screens/clips/appearance-dark.mp4" poster="images/blackbird-screens/clips/appearance-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Blackbird's appearance settings in dark mode"></video>
+          </figure>
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="Impact">
+          <p>Copy to come.</p>
+        </template>
+        <template class="bay__section" data-title="Reflection">
+          <p>Copy to come.</p>
+        </template>
       </article>
 
       <article class="bay" id="mazlan-builder" aria-labelledby="mazlan-builder-h">
@@ -615,8 +704,8 @@
           <div><dt>Partner</dt><dd>Director of Product</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
-          <p>Mazlan Builder is an agentic configuration tool for Ideagen EHS Enterprise. It lets customer administrators and Ideagen staff change an implementation by describing what they want in plain language. I was the sole designer. Over 6 months I worked with our Director of Product to define what agentic configuration could be, from the first conversation through to the rules for when the agent may act on its own.</p>
-          <p>EHS Enterprise is extraordinarily configurable. Customers can tailor nearly every field, rule, workflow and notification to the way their business runs. That’s why they choose it, and it’s also expensive: by man-hours, configuration was the biggest bucket of work our company had.</p>
+          <p>Mazlan Builder is an agentic configuration tool for Ideagen EHSQ Enterprise. It lets customer administrators and Ideagen staff change an implementation by describing what they want in plain language. I was the sole designer. Over 6 months I worked with our Director of Product to define what agentic configuration could be, from the first conversation through to the rules for when the agent may act on its own.</p>
+          <p>EHSQ Enterprise is extraordinarily configurable. Customers can tailor nearly every field, rule, workflow and notification to the way their business runs. That’s why they choose it, and it’s also expensive: by man-hours, configuration was the biggest bucket of work our company had.</p>
         </template>
         <template class="bay__section" data-title="Monaco">
           <figure class="sheet__clip">
@@ -671,7 +760,7 @@
   <!-- The project sheet: filled from the project whose wall was pressed (the script at the foot of the page) -->
   <dialog class="sheet matte" id="sheet" aria-labelledby="sheet-title">
     <button class="sheet__close m-key" type="button">Close</button>
-    <div class="sheet__scroll">
+    <div class="sheet__scroll" tabindex="-1" autofocus>   <!-- the sheet's focus as it opens: its details, so the keys scroll them, and not the Close key, which would show its ring -->
       <div class="sheet__side" data-lenis-prevent>
         <p class="sheet__name mono"></p>
         <h2 id="sheet-title"></h2>
@@ -728,6 +817,8 @@
   <script src="split-flap.js"></script>
   <script src="split-flap-versions.js"></script>
   <script src="sheet-versions.js"></script>   <!-- the project sheet's peek, as tuned in the Peek Lab -->
+  <script src="section-reveal-versions.js"></script>   <!-- the project sheet's sections: their change of ground, as tuned in the Reveal Lab -->
+  <script src="section-reveal.js?v=2"></script>
   <script>
     /* Each record comes in as one tight sequence, in reading order: its name flips in, then its title inks in, then its
        tags slide in, then the cards below resolve. A record below the first starts when its words come an eighth of the
@@ -1314,7 +1405,10 @@
       const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
       const scroller = sheet.querySelector('.sheet__scroll'), body = sheet.querySelector('.sheet__body'), index = sheet.querySelector('.sheet__index');
       // the sheet glides as the page does, at the page's lerp (smooth-scroll.js); none where the page doesn't glide
-      const glide = window.siteSmoothIn ? window.siteSmoothIn(scroller, body) : null;
+      // ... unless its sections step (section-reveal.js, as tuned in the Reveal Lab): then each gesture carries it a section
+      const revealCfg = window.SectionReveal ? SectionReveal.activeConfig() : null;
+      let reveal = null;
+      const glide = !(revealCfg && revealCfg.step) && window.siteSmoothIn ? window.siteSmoothIn(scroller, body) : null;
       // the index lamp: lit beside the section in view, the last one whose top has passed a third of the way down the
       // sheet (the last of all once the sheet is scrolled to its end)
       function lightIndex() {
@@ -1454,11 +1548,16 @@
           a.addEventListener('click', e => {
             e.preventDefault();
             const to = document.getElementById('sheet-' + i);
-            if (glide) glide.scrollTo(to, { duration: 0.6, easing: t => 1 - Math.pow(1 - t, 4) });
+            if (reveal && revealCfg.step) reveal.to(to);
+            else if (glide) glide.scrollTo(to, { duration: 0.6, easing: t => 1 - Math.pow(1 - t, 4) });
             else to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
           });
           return a;
         }));
+        // the sections change ground one to the next, light and coloured in turn (section-reveal.js)
+        reveal?.destroy(); reveal = null;
+        sheet.classList.toggle('is-reveal', !!revealCfg);
+        if (revealCfg) reveal = SectionReveal.mount(scroller, { layer: sheet, sections: body.querySelectorAll(':scope > section'), config: revealCfg, keys: sheet });
         glide?.resize();
         lightIndex();
       }
@@ -1720,6 +1819,15 @@
         hide();
         stay = false;
         if (chip && !lab) chip.click();
+      });
+      // a link in the sheet to a record on this page (work.html#blackbird): put the sheet away and go to the record, without a reload
+      sheet.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="work.html#"]');
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+        e.preventDefault(); e.stopPropagation();   // the smooth scroll (Lenis) answers # links itself; the board's jump does it here
+        stay = true; hide(); stay = false;
+        // once the sheet has gone (has-sheet comes off then): while it is still on, the page measures the record short
+        setTimeout(() => { if (location.hash === a.hash) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = a.hash; }, tune.leaveMs + 100);
       });
 
       // The Peek Lab shows this page in a frame (work.html?lab) with the first project's sheet open, and drives it:

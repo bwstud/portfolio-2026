@@ -9,7 +9,12 @@
 
    SectionReveal.mount(scroller, { sections, layer, config }) — scroller is the element that scrolls (or window), sections
    its sections in order, layer the positioned element the canvas is laid in (behind the scroller; by default the
-   scroller's parent, or the page for window). It returns { apply(config), update(), destroy() }.
+   scroller's parent, or the page for window). It returns { apply(config), update(), go(dir), settle(), speed(k), destroy() }.
+   With step on, the wheel, a swipe and the keys (arrows, Page Up/Down, Space, Home, End) carry the view from one stop to
+   the next: the very top, each section's top, and stops down through a section taller than the view. to(section) glides
+   to one. opts.keys is where the keys are heard (the scroller by default). The layer gets data-ground, the ground under
+   the middle of the view, for words that sit over several sections. go(1) / go(-1) does the same and returns
+   a promise for the trip (null when there's nowhere to go); speed(4) makes every trip four times as long.
    SectionReveal.activeConfig() is the version the Reveal Lab has put on the site (section-reveal-versions.js); CONFIG is
    what a version leaves unset. */
 (function () {
@@ -31,6 +36,9 @@
     wordsAt: 0.7,         // ... once the section's top is this far up the view (0 the bottom, 1 the top)
     wordsBlur: 10,        // ... from this blur, px
     wordsMs: 700,         // ... taking this long
+    step: 1,              // 1 each scroll gesture carries the view to the next or previous section, one whole change; 0 it scrolls freely
+    stepMs: 1100,         // ... and the trip takes this long
+    stepEase: 'inOut',    // ... easing in and out ('inOut'), or setting off at speed and settling ('out')
   };
 
   const VERT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
@@ -122,17 +130,32 @@
       const edges = [];
       let above = 0;
       for (let i = 1; i < sections.length; i++) {
-        const b = sections[i].getBoundingClientRect().top - top0 - cfg.lead * vh;   // the edge's line, in the layer
+        let b = sections[i].getBoundingClientRect().top - top0 - cfg.lead * vh;     // the edge's line, in the layer
         const y = b - view.top;                                                      // ... and in the view
-        if (y < -reach) { above = i; continue; }
-        if (y > vh + reach || edges.length >= MAXB) break;
-        const p = Math.min(1, Math.max(0, (vh + soft / 2 - y) / (vh + soft)));      // 0 as the edge comes in at the bottom, 1 as it leaves at the top
+        let p;
+        if (cfg.step) {
+          // section by section: the whole edge, gradient and all, crosses the view while the section's top rises from the
+          // bottom of the view to the top, so a section at rest is all its own ground
+          if (y <= 0) { above = i; continue; }
+          if (y >= vh || edges.length >= MAXB) break;
+          p = 1 - y / vh;
+          const r = soft * 0.55;
+          b = view.top + vh + r - p * (vh + 2 * r);
+        } else {
+          if (y < -reach) { above = i; continue; }
+          if (y > vh + reach || edges.length >= MAXB) break;
+          p = Math.min(1, Math.max(0, (vh + soft / 2 - y) / (vh + soft)));          // 0 as the edge comes in at the bottom, 1 as it leaves at the top
+        }
         if (t[i] === t[i - 1]) continue;                                          // two of the same ground in a row: no edge to draw
         const intoColour = t[i] === 'colour';
         const kind = cfg.shape === 'alternate' ? (intoColour ? 'hill' : 'bowl') : cfg.shape;
         const amp = kind === 'flat' ? 0 : (kind === 'hill' ? 1 : -1) * cfg.amp * vh * Math.pow(Math.sin(Math.PI * p), cfg.swell);
         edges.push([b, amp, Math.max(0.02, kind === 'bowl' ? cfg.bowlWidth : cfg.width), intoColour ? 1 : 0, i]);
       }
+      // the ground under the middle of the view, for words that sit over several sections (a sticky column): data-ground on the layer
+      let mid = 0;
+      for (let i = 0; i < sections.length; i++) if (sections[i].getBoundingClientRect().top - top0 - view.top <= vh / 2) mid = i;
+      if (layer.dataset.ground !== t[mid]) layer.dataset.ground = t[mid];
       // words: in once the section's top has come far enough up the view; out again when it drops back or leaves above
       if (cfg.words) for (let i = 0; i < sections.length; i++) {
         const r = sections[i].getBoundingClientRect(), y = r.top - top0 - view.top, bottom = r.bottom - top0 - view.top;
@@ -154,6 +177,7 @@
 
     function apply(next) {
       cfg = Object.assign({}, CONFIG, next);
+      if (!cfg.step && glide) { cancelAnimationFrame(glide.raf); glide.done(); glide = null; }
       const t = tones();
       sections.forEach((s, i) => { s.dataset.tone = t[i]; });
       layer.classList.toggle('sr-words', !!cfg.words);
@@ -163,7 +187,92 @@
       update();
     }
 
-    const onResize = () => { size(); update(); };
+    // ---- stepping: one gesture, one trip to the next stop ----
+    const el = win ? document.scrollingElement : scroller;
+    const target = win ? window : scroller;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const EASE = { inOut: (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, out: (k) => 1 - Math.pow(1 - k, 3) };
+    let glide = null, scale = 1, wheelAt = 0, wheelMag = 0, touchY = null;
+    function stops() {
+      const h = win ? innerHeight : scroller.clientHeight, max = el.scrollHeight - h;
+      const origin = win ? -scrollY : scroller.getBoundingClientRect().top - scroller.scrollTop;
+      const out = [0];
+      for (const s of sections) {
+        const r = s.getBoundingClientRect(), top = r.top - origin, over = r.height - h;
+        out.push(top);
+        if (over > 48) {   // a tall section: stops down through it, a little under a view apart, the last with its end at the bottom of the view (a sliver over is left)
+          const n = Math.ceil(over / (h * 0.8));
+          for (let k = 1; k <= n; k++) out.push(top + over * k / n);
+        }
+      }
+      return [...new Set(out.map((y) => Math.round(Math.min(max, Math.max(0, y)))))].sort((a, b) => a - b);
+    }
+    function glideTo(y) {
+      if (glide) { cancelAnimationFrame(glide.raf); glide.done(); }
+      const from = el.scrollTop, ms = cfg.stepMs * scale, ease = EASE[cfg.stepEase] || EASE.inOut;
+      if (still.matches || ms <= 0 || Math.abs(y - from) < 1) { el.scrollTop = y; glide = null; return Promise.resolve(); }
+      return new Promise((done) => {
+        const t0 = performance.now();
+        let set = from;
+        const tick = (now) => {
+          if (Math.abs(el.scrollTop - set) > 2) { glide = null; return done(); }   // something else moved the view: give way to it
+          const k = Math.min(1, (now - t0) / ms);
+          el.scrollTop = set = from + (y - from) * ease(k);
+          set = el.scrollTop;
+          if (k < 1) glide.raf = requestAnimationFrame(tick); else { glide = null; done(); }
+        };
+        glide = { to: y, done, raf: requestAnimationFrame(tick) };
+      });
+    }
+    function go(dir) {
+      const at = glide ? glide.to : el.scrollTop, all = stops();
+      const next = dir > 0 ? all.find((y) => y > at + 2) : all.reverse().find((y) => y < at - 2);
+      return next === undefined ? null : glideTo(next);
+    }
+    function settle() {   // back onto the nearest stop, without a trip (after the layout changes)
+      if (!cfg.step || glide) return;
+      const at = el.scrollTop, near = stops().reduce((a, b) => Math.abs(b - at) < Math.abs(a - at) ? b : a, 0);
+      el.scrollTop = near;
+    }
+    function onWheel(e) {
+      if (!cfg.step || e.ctrlKey) return;
+      e.preventDefault();
+      const now = performance.now(), mag = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1);
+      const fresh = now - wheelAt > 220 || mag > wheelMag * 1.6 + 4;   // a new gesture, not the tail of a trackpad's momentum
+      wheelAt = now; wheelMag = mag;
+      if (!glide && fresh && mag >= 2) go(Math.sign(e.deltaY));
+    }
+    const onTouchStart = (e) => { touchY = cfg.step ? e.touches[0].clientY : null; };
+    const onTouchMove = (e) => { if (cfg.step && touchY !== null) e.preventDefault(); };
+    const onTouchEnd = (e) => {
+      if (touchY === null) return;
+      const dy = touchY - e.changedTouches[0].clientY; touchY = null;
+      if (!glide && Math.abs(dy) > 30) go(Math.sign(dy));
+    };
+    function onKey(e) {
+      if (!cfg.step || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+      const k = e.key;
+      let dir = 0;
+      if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) dir = 1;
+      else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) dir = -1;
+      else if (k === 'Home' || k === 'End') { e.preventDefault(); const all = stops(); glideTo(k === 'Home' ? all[0] : all[all.length - 1]); return; }
+      if (!dir) return;
+      e.preventDefault();
+      if (!e.repeat || !glide) go(dir);
+    }
+    target.addEventListener('wheel', onWheel, { passive: false });
+    target.addEventListener('touchstart', onTouchStart, { passive: true });
+    target.addEventListener('touchmove', onTouchMove, { passive: false });
+    target.addEventListener('touchend', onTouchEnd, { passive: true });
+    const keys = opts.keys || target;   // where the keys are heard: the scroller, or something holding focus around it (a dialog)
+    keys.addEventListener('keydown', onKey);
+    function to(where) {   // a trip to a section (or a scroll position): stepping, it glides as a step does; otherwise it goes straight there
+      const y = typeof where === 'number' ? where : where.getBoundingClientRect().top - (win ? 0 : scroller.getBoundingClientRect().top) + el.scrollTop;
+      const max = el.scrollHeight - (win ? innerHeight : scroller.clientHeight);
+      return glideTo(Math.round(Math.min(max, Math.max(0, y))));
+    }
+
+    const onResize = () => { size(); settle(); update(); };
     (win ? window : scroller).addEventListener('scroll', update, { passive: true });
     addEventListener('resize', onResize);
     const ro = window.ResizeObserver && !win ? new ResizeObserver(onResize) : null;
@@ -171,8 +280,14 @@
     size(); apply(cfg);
 
     return {
-      apply, update,
-      destroy() { (win ? window : scroller).removeEventListener('scroll', update); removeEventListener('resize', onResize); ro && ro.disconnect(); canvas.remove(); },
+      apply, update, go, settle, to,
+      speed(k) { scale = k > 0 ? k : 1; },
+      destroy() {
+        (win ? window : scroller).removeEventListener('scroll', update); removeEventListener('resize', onResize); ro && ro.disconnect(); canvas.remove();
+        if (glide) cancelAnimationFrame(glide.raf);
+        target.removeEventListener('wheel', onWheel); target.removeEventListener('touchstart', onTouchStart);
+        target.removeEventListener('touchmove', onTouchMove); target.removeEventListener('touchend', onTouchEnd); keys.removeEventListener('keydown', onKey);
+      },
     };
   }
 

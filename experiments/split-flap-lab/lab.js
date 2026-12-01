@@ -159,8 +159,12 @@
           key.innerHTML = '<span class="m-led" aria-hidden="true"></span>';
           key.setAttribute('aria-label', 'Row ' + (k + 1));
           key.addEventListener('click', () => { chosen = k; placeFinish(); });
-          key.addEventListener('pointerenter', () => boardRows()[k]?.classList.add('is-hover'));
-          key.addEventListener('pointerleave', () => boardRows()[k]?.classList.remove('is-hover'));
+          key.addEventListener('pointerenter', () => { boardRows()[k]?.classList.remove('is-hover-off'); boardRows()[k]?.classList.add('is-hover'); });
+          key.addEventListener('pointerleave', () => {   // marked is-hover-off for a moment, so its light goes quickly (board.css)
+            const row = boardRows()[k]; if (!row) return;
+            row.classList.replace('is-hover', 'is-hover-off');
+            clearTimeout(row.hoverOff); row.hoverOff = setTimeout(() => row.classList.remove('is-hover-off'), 200);
+          });
         }
         return key;
       }));

@@ -1087,7 +1087,13 @@
           return x >= a.left && x < z.right && y >= a.top && y < a.bottom;
         });
       }
-      const hoverRow = row => boardRows().forEach((el, k) => el.classList.toggle('is-hover', k === row));
+      // a row the pointer leaves is marked is-hover-off for a moment, so its light goes quickly (board.css)
+      const hoverRow = row => boardRows().forEach((el, k) => {
+        if (k === row) { el.classList.add('is-hover'); el.classList.remove('is-hover-off'); return; }
+        if (!el.classList.contains('is-hover')) return;
+        el.classList.replace('is-hover', 'is-hover-off');
+        clearTimeout(el.hoverOff); el.hoverOff = setTimeout(() => el.classList.remove('is-hover-off'), 200);
+      });
       keys.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; hoverRow(rowAt(e.clientX, e.clientY)); lift(moduleAt(e.clientX, e.clientY), e.clientY); });
       keys.addEventListener('pointerleave', () => { hoverRow(-1); lift(null); });
       // A zero in Blackbird's release number turns the whole board to a shrug, the Z in Maz to a
@@ -1260,7 +1266,7 @@
       function shut(hold) {
         if (hold) held = true;
         dock.classList.remove('is-open'); barKey.setAttribute('aria-expanded', 'false');
-        boardRows().forEach(row => row.classList.remove('is-hover'));   // the light under the pointer goes as it starts to close
+        hoverRow(-1);   // the light under the pointer goes as it starts to close
         lift(null);
       }
       dock.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') open(); });

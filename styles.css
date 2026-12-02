@@ -444,8 +444,13 @@ a { color: inherit; text-decoration: none; }
 .nav .chip .chip__icon { flex: none; width: calc(var(--chip-fs) + 1px); height: calc(var(--chip-fs) + 1px); }
 
 /* the phone menu (nav.js) only exists at phone width */
-.nav .nav__menu-toggle, .nav__menu { display: none; }
-@media (prefers-reduced-motion: reduce) { .nav__menu, .nav__menu-bar { transition: none; } }
+.nav .nav__menu-toggle, .nav__menu, .nav__scrim { display: none; }
+@media (prefers-reduced-motion: reduce) { .nav__menu-bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (max-width: 600px) {   /* the menu fades in place, its rows with it */
+  .nav__menu, .nav__menu.is-open { clip-path: none; opacity: 0; transition: opacity 160ms linear, visibility 0s linear 160ms; }
+  .nav__menu.is-open { opacity: 1; transition: opacity 160ms linear, visibility 0s; }
+  .nav .nav__menu .chip, .nav__menu.is-open .chip { translate: none; opacity: 1; transition: none; }
+}
 
 /* Shared */
 .placeholder {
@@ -1014,8 +1019,8 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   }
 }
 
-/* Phones: one row. The first button (Work) on the left; Menu, Controls and the theme switch on the
-   right. The other links live in the Menu panel (built by nav.js) that drops down under the bar. */
+/* Phones: one row. Menu, Controls and the theme switch on the right; every place, Work included, lives in
+   the Menu panel (built by nav.js) that unfolds under the bar. */
 @media (max-width: 600px) {
   :root { --nav-h: 60px; }
   .nav {
@@ -1024,33 +1029,50 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   }
   .nav__start { gap: min(var(--chip-gap), 6px); }
   .nav__links { gap: min(var(--chip-gap), 6px); }
-  .nav__start > a.chip:not(:first-child), .nav__links > a.chip { display: none; }
+  .nav__start > a.chip, .nav__links > a.chip { display: none; }   /* every place, Work too, is in the Menu */
   .nav .nav__menu-toggle { display: inline-flex; margin-left: auto; }
+  /* The menu unfolds from its key: the panel is the Menu key's housing, grown from the key's own outline (clip-path,
+     set from the key's place by nav.js as --kt/--kr/--kb/--kl) out to the full panel under the bar. The bar's keys stay
+     on top, in the panel's head. The places sit on a recessed plate, each with its lamp, and come up in turn, 4px.
+     A press pushes the row in and lights its lamp, then the panel folds back into the key, a step quicker. */
+  .nav__start, .nav__links { position: relative; z-index: 2; }
   .nav__menu {
-    position: absolute;
-    top: calc(100% + var(--space-2));
-    left: var(--space-4);
-    right: var(--space-4);
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-2);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-    /* it comes and goes as Matte's popovers do: down a little from the bar, back there one step quicker */
-    opacity: 0;
-    translate: 0 -6px;
-    scale: 0.98;
-    transform-origin: top right;
-    transition: opacity var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1)),
-      translate var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1)), scale var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1));
+    position: absolute; z-index: 1;
+    top: var(--menu-top, 4px); left: calc(var(--space-4) - 6px); right: calc(var(--space-4) - 6px);
+    display: block; padding: calc(var(--chip-h) + 12px) 6px 6px;
+    border: var(--chip-bw) solid var(--chip-edge); border-radius: calc(var(--chip-radius) + 6px);
+    background: linear-gradient(var(--chip-angle), var(--chip-top), var(--chip-bottom));
+    box-shadow: var(--chip-shadow), 0 18px 40px rgb(0 0 0 / 0.45);
+    isolation: isolate;
+    clip-path: inset(var(--kt, 0) var(--kr, 0) var(--kb, 0) var(--kl, 0) round var(--chip-radius));
+    visibility: hidden;
+    transition: clip-path 180ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)), visibility 0s linear 180ms;
   }
-  .nav__menu[hidden] { display: none; }
-  .nav__menu.is-open { opacity: 1; translate: 0 0; scale: 1; transition-duration: var(--m-enter, 220ms); transition-timing-function: var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
-  /* menu rows: the chips, stretched full width and a finger's height */
-  .nav .nav__menu .chip { width: 100%; height: 48px; justify-content: flex-start; gap: 10px; padding: 0 var(--space-4); font-size: var(--step-0); }
-  .nav .nav__menu .chip .chip__icon { width: 18px; height: 18px; }
+  .nav__menu::after {   /* the keys' film grain, on the housing */
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: url("images/grain.png") 0 0 / var(--chip-grain-size) var(--chip-grain-size); mix-blend-mode: var(--chip-grain-blend); opacity: var(--chip-grain);
+  }
+  .nav__menu.is-open { visibility: visible; clip-path: inset(-60px round calc(var(--chip-radius) + 6px)); transition: clip-path 300ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)), visibility 0s; }
+  .nav__plate { display: grid; padding: 2px 0; border-radius: var(--chip-radius); background: var(--m-well);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / calc(0.9 * var(--m-shade, 0.55))), inset 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss, 1))); }
+  /* the rows: the nav's links, as engraved legends on the plate rather than keys */
+  :root[data-theme="light"] .nav__plate { background: hsl(var(--m-hue) 90%); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.12), inset 0 0 0 1px rgb(0 0 0 / 0.1), 0 1px 0 rgb(255 255 255 / 0.8); }
+  .nav .nav__menu .chip { width: 100%; height: 52px; justify-content: flex-start; gap: 14px; padding: 0 18px; border: 0; border-radius: 0;
+    font-size: var(--step-0); background: none; box-shadow: none; filter: none; color: var(--chip-text);
+    opacity: 0; translate: 0 4px; transition: opacity 120ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)), translate 120ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+  .nav .nav__menu .chip + .chip { box-shadow: 0 -1px 0 rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.035); }
+  :root[data-theme="light"] .nav .nav__menu .chip + .chip { box-shadow: 0 -1px 0 rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6); }
+  .nav .nav__menu .chip::after { content: none; }
+  .nav .nav__menu .chip:hover { filter: none; }
+  .nav .nav__menu .chip:active, .nav .nav__menu .chip.is-pressed { transform: none; translate: 0 1px; filter: brightness(0.9); transition-duration: 60ms; }
+  .nav .nav__menu .chip:is([target], [download]) { padding-left: calc(18px + 7px + 14px); }   /* no lamp (they leave the site): the legend lines up with the rest */
+  .nav .nav__menu .chip:not([download]) .chip__icon { display: none; }
+  .nav .nav__menu .chip[download] .chip__icon, .nav .nav__menu .chip .nav__menu-away { display: block; width: 16px; height: 16px; margin-left: auto; opacity: 0.55; }
+  .nav__menu.is-open .chip { opacity: 1; translate: 0 0; transition: opacity 260ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)) calc(90ms + var(--n) * 22ms), translate 260ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)) calc(90ms + var(--n) * 22ms); }
+  /* the page under the open menu dims */
+  .nav__scrim { display: block; position: fixed; inset: var(--nav-h) 0 0; z-index: 9; background: rgb(0 0 0 / 0.4); opacity: 0; pointer-events: none; transition: opacity 180ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+  :root[data-theme="light"] .nav__scrim { background: rgb(20 18 14 / 0.18); }
+  .nav__scrim.is-on { opacity: 1; pointer-events: auto; transition-duration: 260ms; }
   /* the three bars turn into a cross while the menu is open */
   .nav__menu-bar { transform-box: fill-box; transform-origin: center; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.15s; }
   .nav.is-menu-open .nav__menu-bar--1 { transform: translateY(5px) rotate(45deg); }
@@ -1060,6 +1082,7 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   .nav .chip { padding: 0 min(var(--chip-px), 12px) calc(var(--chip-lift) * 2); font-size: var(--step--1); }
   .nav .theme-toggle.chip { padding: 0; }
   /* Controls shrinks to its icon, so the second row fits */
+  .dropdown--controls { display: none; }   /* the labs' menu isn't for phones */
   .dropdown--controls .chip__label { display: none; }
   .dropdown--controls .chip { width: var(--chip-h); padding: 0; }
   /* the board: a thin plate and tight windows, so the width goes to the letters. The board

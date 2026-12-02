@@ -26,8 +26,10 @@
   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="matte.css?v=16">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
-  <link rel="stylesheet" href="board.css?v=2">   <!-- the project board's finish, shared with the Split-Flap Lab -->
+  <link rel="stylesheet" href="matte.css?v=17">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
+  <link rel="stylesheet" href="board.css?v=3">   <!-- the project board's finish, shared with the Split-Flap Lab -->
+  <script src="card-versions.js"></script>   <!-- the Card Lab's versions: light-mode cards and flap windows -->
+  <script src="card-tune.js"></script>   <!-- in the head, so a tuned version is there at first paint -->
   <link rel="stylesheet" href="drift-wall.css">   <!-- the drifting wall of screenshots in a project's record -->
   <link rel="stylesheet" href="bb-reel.css">   <!-- the Blackbird record's phone screens, in the arrangement being compared -->
   <link rel="stylesheet" href="matte-page.css">   <!-- the shared page: rail nav, off-black ground, footer band -->
@@ -95,10 +97,14 @@
        board unfolds down from the row, over the page, and its rows take you to their records. The strip it sits in is
        the page's own ground, so the records pass under it. */
     .has-board #work { position: sticky; top: 0; z-index: 30; background: var(--ground); padding-bottom: 0; }
-    :root:not([data-theme="light"]) .has-board #work { background: var(--ground) var(--page-speckle); }
-    .has-board #work::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 96px; pointer-events: none;
-      background: linear-gradient(color-mix(in srgb, var(--ground) 55%, transparent), color-mix(in srgb, var(--ground) 32%, transparent) 25%,
-        color-mix(in srgb, var(--ground) 14%, transparent) 55%, color-mix(in srgb, var(--ground) 4%, transparent) 80%, transparent); }   /* the page fades in under the strip's edge: a long, eased falloff, not a band */
+    .has-board #work { background: var(--ground) var(--page-speckle); }
+    .has-board #work::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 140px; pointer-events: none; z-index: -1;
+      background: linear-gradient(color-mix(in srgb, var(--ground) 72.0%, transparent) 0.00%, color-mix(in srgb, var(--ground) 71.8%, transparent) 6.25%, color-mix(in srgb, var(--ground) 70.8%, transparent) 12.50%, color-mix(in srgb, var(--ground) 68.5%, transparent) 18.75%, color-mix(in srgb, var(--ground) 64.5%, transparent) 25.00%, color-mix(in srgb, var(--ground) 59.0%, transparent) 31.25%, color-mix(in srgb, var(--ground) 52.2%, transparent) 37.50%, color-mix(in srgb, var(--ground) 44.4%, transparent) 43.75%, color-mix(in srgb, var(--ground) 36.0%, transparent) 50.00%, color-mix(in srgb, var(--ground) 27.6%, transparent) 56.25%, color-mix(in srgb, var(--ground) 19.8%, transparent) 62.50%, color-mix(in srgb, var(--ground) 13.0%, transparent) 68.75%, color-mix(in srgb, var(--ground) 7.5%, transparent) 75.00%, color-mix(in srgb, var(--ground) 3.5%, transparent) 81.25%, color-mix(in srgb, var(--ground) 1.2%, transparent) 87.50%, color-mix(in srgb, var(--ground) 0.2%, transparent) 93.75%, color-mix(in srgb, var(--ground) 0.0%, transparent) 100.00%); }
+    /* the strip's shadow: the page fades in under the board, 72% at the board's edge to nothing at the shadow's foot, on a
+       smootherstep, flat at both ends, so it has no line where it starts or where it ends. It is the strip's only shadow:
+       the docked plate's own drop shadow, which stacked a dark band under its edge, is off here */
+    .has-board .board__bar .sf-board.is-framed { box-shadow: 0 1px 0 var(--m-shine) inset, 0 -1px 0 rgb(0 0 0 / calc(0.6 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge); }
+    :root[data-theme="light"] .has-board .board__bar .sf-board.is-framed { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.06); }
     .board__dock { position: relative; }
     .board__bar { position: relative; }
     .board__bar .board__keys button { cursor: default; }
@@ -228,9 +234,18 @@
     @media (hover: none), (pointer: coarse) { .bay__open span { opacity: 1; translate: 0 0; } }   /* no hover to bring it up, so it stays */
     /* On a wall whose screens can be picked up (data-focus), a press on a screen is for the screen, so opening the
        project is its own key in the corner, always showing, beside the pause key */
-    .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { inset: auto auto 10px 10px; z-index: 2; height: 30px; border-radius: 4px; }   /* Blackbird's ring too: its phones can be picked up */
+    /* It sits at the right, against the pause key (30px + an 8px gap),
+       painted vermilion with dark ink in both themes so it stands out against any picture */
+    .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { inset: auto 10px 10px auto; z-index: 2; height: 30px; border-radius: 4px; }   /* Blackbird's ring too: its phones can be picked up */
+    .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { right: 48px; }   /* Blackbird's reel has its own pause key in that corner */
+    @media (prefers-reduced-motion: reduce) { .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { right: 10px; } }   /* no pause key then */
     :is(.wall--focus, .bay__media[data-reel]) > .bay__open span { position: static; display: block; opacity: 1; translate: 0 0; padding: 0 10px; line-height: 30px; height: 30px; box-sizing: border-box;
-      border: 1px solid rgb(255 255 255 / 0.18); background: rgb(8 10 10 / 0.6); }
+      display: flex; align-items: center; gap: 6px; border: 0; color: #140806; background: #e05544; font-weight: 500;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.35);
+      transition: background-color 120ms ease-out; }
+    .bay__open svg { width: 18px; height: 18px; flex: none; margin-right: -2px; }
+    @media (hover: hover) and (pointer: fine) { :is(.wall--focus, .bay__media[data-reel]) > .bay__open:hover span { background: #ea6656; } }
+    :is(.wall--focus, .bay__media[data-reel]) > .bay__open:active span { background: #cf4a3a; }
 
     .sheet { --sheet-left: 0px; --sheet-ms: var(--sheet-leave-ms, 520ms); position: fixed; inset: 0 0 0 auto; width: calc(100vw - var(--sheet-left)); max-width: none; height: 100dvh; max-height: none;
       margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--fg); background: color-mix(in srgb, var(--ground) 95%, #fff);
@@ -238,6 +253,11 @@
       transition: translate var(--sheet-move, var(--sheet-ms)) var(--sheet-ease, var(--sheet-ease-leave, cubic-bezier(0.3, 0, 0, 1))), overlay var(--sheet-ms) allow-discrete, display var(--sheet-ms) allow-discrete; }
     /* in the dark theme, the page's own surface: the off-black ground and its speckle (matte-page.css); its edge and shadow set it apart */
     :root:not([data-theme="light"]) .sheet { background: var(--ground) var(--page-speckle); }
+    :root[data-theme="light"] .sheet { background: color-mix(in srgb, var(--ground) 95%, #fff) var(--page-speckle); }   /* light: a shade paler than the page, with its grain */
+    /* the edge follows the ground in view as the sections change it: on a coloured ground a pale rim would stand out
+       against it, so there the edge is a dark line, part of the shadow */
+    .sheet.is-reveal[data-ground="colour"] { box-shadow: -1px 0 0 rgb(0 0 0 / 0.45), -30px 0 80px rgb(0 0 0 / 0.55); }
+    .sheet.is-reveal { background: transparent; }   /* its canvas paints every ground; the sheet's own paint would show as a pale fringe round the rounded corner */
     /* A move takes its pace and its curve from the state it is going to: the closed sheet above holds the departure's,
        the open one here the arrival's, and once it has arrived the peek's two take over below. */
     .sheet[open] { --sheet-ms: var(--sheet-arrive-ms, 700ms); --sheet-ease: var(--sheet-ease-arrive, cubic-bezier(0.42, 0, 0.58, 1)); translate: 0 0; display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -325,6 +345,22 @@
     .sheet .sheet__pull { margin: var(--space-6) 0; padding-left: var(--space-5); border-left: 2px solid var(--fg); }
     .sheet .sheet__pull p { margin: 0; font: 600 var(--step-2)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; color: var(--fg); }
     .sheet .sheet__pull + p { margin-top: 0; }
+    .sheet .sheet__pull footer { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.04em; color: var(--muted); }   /* who said it */
+    /* the question a section answers, in the display face, before its words */
+    .sheet .sheet__prose .sheet__ask { margin-bottom: var(--space-5); font: 600 var(--step-2)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; color: var(--fg); }
+    .sheet .sheet__prose .sheet__ask + p { margin-top: 0; }
+    /* a list in the words: a run of points, in step with the paragraphs around it */
+    .sheet .sheet__prose ul { max-width: 38em; margin: var(--space-3) 0 0; padding-left: 1.2em; }
+    .sheet .sheet__prose li { line-height: 1.45; text-wrap: pretty; }
+    .sheet .sheet__prose li + li { margin-top: var(--space-2); }
+    .sheet .sheet__prose :is(ul, .sheet__table) + p { margin-top: var(--space-4); }
+    /* a table in the words (Blackbird's workflow trade-off): Söhne, hairlines between rows; it scrolls sideways on a phone */
+    .sheet .sheet__table { max-width: 100%; margin-top: var(--space-4); overflow-x: auto; scrollbar-width: none; }
+    .sheet .sheet__table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--step-0); line-height: 1.35; }
+    .sheet .sheet__table :is(th, td) { padding: var(--space-3) var(--space-3) var(--space-3) 0; text-align: left; vertical-align: top; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+    .sheet .sheet__table thead th { border-top: 0; font-family: var(--font-mono); font-size: var(--step--1); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .sheet .sheet__table tbody th { font-weight: 500; }
+    .sheet .sheet__table .slot { white-space: nowrap; }
     .sheet .sheet__prose a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }   /* a link in the words: underlined, in the words' own colour */
     /* a clip in a section: the screen recording, at its own proportions, under the heading and above the words */
     .sheet__clip { margin: 0 0 var(--space-5); }
@@ -408,7 +444,7 @@
     .bay__brief, .bay__specs { margin: var(--space-6) 0 0; }
     .bay__brief > div { padding-top: var(--space-4); border-top: 1px solid var(--line); }
     .bay__brief > div + div { margin-top: var(--space-5); }
-    .bay__brief dt { padding-bottom: var(--space-2); color: var(--signal); }
+    .bay__brief dt { padding-bottom: var(--space-2); color: var(--signal); font-weight: 500; }   /* Kräftig, as the cards' What I did and Outcome */
     .bay__brief dd { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
     .bay__specs { border-bottom: 1px solid var(--line); }
     .bay__specs > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline;
@@ -418,13 +454,26 @@
     .fields dt { padding-bottom: var(--space-2); }
     .fields dd { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
     .fields .m-panel dt { color: var(--signal); font-weight: 500; }   /* Söhne Mono Kräftig: Buch was too thin to carry the colour */
-    :root[data-theme="light"] .fields .m-panel dt { --signal: #ff2d00; }   /* on the grey card the page's high-viz orange washes out; a redder one holds */
     .fields dd + dd { margin-top: var(--space-2); }   /* a second result, on its own line */
     /* each field is the design system's Module (matte.css): a raised body, its label in a header cell, a seam, then the words */
-    .fields .m-panel { display: flex; user-select: text; -webkit-user-select: text; }   /* the three side by side share a height */
+    .fields .m-panel { display: flex; user-select: text; -webkit-user-select: text; }
+    /* in light mode the cards' paint is tuned in the Card Lab (card-tune.js sets the --card-* properties from card-versions.js;
+       the fallbacks here are its defaults) */
+    :root[data-theme="light"] .fields .m-panel { border-radius: var(--card-radius, 16px);
+      background: linear-gradient(180deg, var(--card-top, #fff), var(--card-bottom, #f6f6f6));
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--card-shine, 0.5)), 0 0 0 1px rgb(0 0 0 / var(--card-outline, 0)),
+        0 var(--card-lip, 1.5px) 0 rgb(106 106 108 / var(--card-lip-a, 0.15)), 0 var(--card-drop-y, 2.5px) var(--card-drop-blur, 10px) rgb(0 0 0 / var(--card-drop-a, 0.11)); }
+    :root[data-theme="light"] .fields .m-panel::before { opacity: var(--card-grain, 0); }
+    /* and the board's flap windows, from the Card Lab too: a pale well, a soft outline, a lighter shadow from the plate */
+    :root[data-theme="light"] .board.matte .is-framed .sf { background: var(--flap-well, #d9d9dc);
+      box-shadow: 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 1px rgb(0 0 0 / var(--flap-well-edge, 0.14)); }
+    :root[data-theme="light"] .board.matte .is-framed .sf::after { box-shadow:
+      inset 0 calc(var(--sf-cell) * 0.14 * var(--sf-frame-depth)) calc(var(--sf-cell) * 0.12 * var(--sf-frame-depth)) rgba(0, 0, 0, calc(0.95 * var(--sf-frame-depth) * var(--flap-well-shadow, 0.35))),
+      inset 0 0 calc(var(--sf-cell) * 0.08 * var(--sf-frame-depth)) rgba(0, 0, 0, calc(0.8 * var(--sf-frame-depth) * var(--flap-well-shadow, 0.35))); }   /* the three side by side share a height */
     .fields .m-panel dt { position: relative; padding: var(--m-pad-y) var(--m-pad-x); }
     .fields .m-panel dt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
       background: linear-gradient(180deg, var(--m-well) 50%, rgb(255 255 255 / calc(0.055 * var(--m-gloss))) 50%); }   /* the module's seam */
+    :root[data-theme="light"] .fields .m-panel dt::after { background: linear-gradient(180deg, rgb(0 0 0 / var(--card-seam-dark, 0.07)) 50%, rgb(255 255 255 / var(--card-seam-light, 0.9)) 50%); }   /* a groove in the card's own paint, as the dark seam is in the dark card */
     /* As a card arrives, a glint runs once across its copper label, left to right, as if light caught it. The label is
        painted by a long gradient clipped to the letters: flat copper everywhere but a narrow bright band in the middle,
        which starts left of the letters and ends right of them, so at rest the label is plain copper. */
@@ -529,7 +578,7 @@
           <ul class="bay__meta mono"><li>Platform Redesign</li><li>Agentic Design Systems</li><li>Pervasive AI</li></ul>
           <dl class="bay__brief">
             <div><dt class="mono">Problem</dt><dd>Legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.</dd></div>
-            <div><dt class="mono">Theory</dt><dd><span class="slot">Theory to come</span></dd></div>
+            <div><dt class="mono">Theory</dt><dd>Elegance and polish are just as valuable in Enterprise SaaS. “Good enough” wasn’t good enough any more. An AI-first reimagining that didn’t throw the baby out with the bathwater would make our premium product feel (and be) more valuable to our customers.</dd></div>
           </dl>
           <dl class="bay__specs">
             <div><dt class="mono">Role</dt><dd>Lead designer</dd></div>
@@ -626,16 +675,16 @@
       <article class="bay" id="blackbird" aria-labelledby="blackbird-h">
         <div>
           <p class="bay__name mono">Blackbird</p>
-          <h2 id="blackbird-h">Agents that help workers stay safe, informed, and on task.</h2>
-          <ul class="bay__meta mono"><li>Design lead, 0–1</li><li>Agentic triage</li><li>Product strategy</li><li>Offline patterns</li></ul>
+          <h2 id="blackbird-h">Unifying three apps into one: Reinventing EHS for mobile</h2>
+          <ul class="bay__meta mono"><li>Design for Adverse Conditions</li><li>Product Strategy</li><li>Offline Patterns</li></ul>
           <dl class="bay__brief">
-            <div><dt class="mono">Problem</dt><dd>Workers in far-flung, dirty and dangerous places need to react and respond to their environment, across a portfolio of separate EHS products.</dd></div>
-            <div><dt class="mono">Theory</dt><dd><span class="slot">Theory to come</span></dd></div>
+            <div><dt class="mono">Problem</dt><dd>Ideagen had three mobile apps for EHS, built separately and never designed to fit together. None were a complete solution, and none were ready for AI.</dd></div>
+            <div><dt class="mono">Theory</dt><dd>A considered integration of three products would serve the business, and keep customers happy. Proactive agents designed for field operations would change the way our users worked.</dd></div>
           </dl>
           <dl class="bay__specs">
-            <div><dt class="mono">Role</dt><dd>Design lead, 0–1</dd></div>
-            <div><dt class="mono">Team</dt><dd><span class="slot">Team to come</span></dd></div>
-            <div><dt class="mono">Time</dt><dd><span class="slot">Dates to come</span></dd></div>
+            <div><dt class="mono">Role</dt><dd>Design lead</dd></div>
+            <div><dt class="mono">Team</dt><dd>3 designers, 6 PMs, 10 SMEs, Lead Engineer</dd></div>
+            <div><dt class="mono">Time</dt><dd>4 months, fall 2026</dd></div>
           </dl>
         </div>
         <figure class="bay__media" data-reel="images/blackbird-screens/" data-light="17" data-dark="16" data-clips="mazlan-intake inspection evacuation search gate-pass mazlan-actions scan-machine home inbox tabs appearance site-admin"
@@ -646,74 +695,157 @@
                alt="The Blackbird mobile app's New screen: Mazlan asks “Hi Maya, how can I help?” above a voice-first prompt, with assistants to report an incident, record an observation or mark a hazard">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a 0–1 project designing a new, unified app for Ideagen’s EHS portfolio. Mazlan, Ideagen’s AI, is embedded strategically throughout the experience.</dd></div>
-          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><span class="slot">A measured result goes here.</span></dd></div>
+          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led the design of one app to replace Ideagen’s three EHS mobile apps, then built it: a working iOS app in Swift, made with Claude Code on an iOS extension of the Praxis design system.</dd></div>
+          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Mapped 133 jobs to be done across three products</li><li>Built 30+ user journeys to win sign-off from all three product teams</li><li>In a pilot, workers recorded incidents 31% faster, with 52% more optional fields completed, and rated ease of use 8.5/10, up from 5.7</li></ul></dd></div>
         </dl>
-        <!-- the project sheet, section by section, as for Groom Lake. The sections and their
-             order follow the proposal (Case Studies/02 Blackbird.md); the words are to be written. Open project is a key in
-             the ring's corner, as on a wall whose screens can be picked up. One phone per section,
+        <!-- the project sheet, section by section, as for Groom Lake. Open project is a key in
+             the ring's corner, as on a wall whose screens can be picked up. Phones per section,
              in the ground's own mode as the sections alternate (coloured first: dark, then light) -->
         <template class="bay__facts">
-          <div><dt>Role</dt><dd>Design lead, 0–1</dd></div>
-          <div><dt>When</dt><dd><span class="slot">Dates to come</span></dd></div>
-          <div><dt>Team</dt><dd><span class="slot">Team to come</span></dd></div>
+          <div><dt>Role</dt><dd>Design lead, working with the VP of Product for EHSQ</dd></div>
+          <div><dt>Team</dt><dd>3 designers, 6 PMs, 10 SMEs, Lead Engineer</dd></div>
+          <div><dt>Timeline</dt><dd>4 months, fall 2026</dd></div>
+          <div><dt>Scope</dt><dd>Unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP</dd></div>
+          <div><dt>What I made</dt><dd>A working iOS app built in Swift with Claude Code, and an iOS extension of the Praxis design system</dd></div>
+          <div><dt>Status</dt><dd>Piloted with customers, then paused when Ideagen reorganized</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
+          <!-- the prototype video (30–60 seconds) goes here when it's cut; the home screen stands in -->
           <figure class="sheet__clip sheet__phones">
             <video src="images/blackbird-screens/clips/home-dark.mp4" poster="images/blackbird-screens/clips/home-dark.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="Blackbird's home screen"></video>
           </figure>
-          <p>Copy to come.</p>
+          <p>Ideagen grew through acquisition, so its products were built separately and were never designed to fit together. Three of them served frontline EHS workers on mobile, and each had its own team, customers, roadmap and opinions about how the work should be done.</p>
+          <p>None of their mobile apps was good. EHSQ Enterprise’s app supported only basic use cases from the web product (record creation, limited search), and Workforce Safety and ProcessMAP had gaps of their own. For Enterprise, mobile had always been an afterthought, a box to check instead of something worth investing in. But our customers’ workers carried phones all day, competitors were investing heavily in mobile, and users expected the same speed and polish they got from every other app on their phone. I’ve long believed that in UX, your competition isn’t only your competitors. It’s every piece of software your users touch in a day.</p>
+          <p>There was a business case too. Three apps meant three teams solving the same problems three different ways. In fall 2026, after our redesign of the <a href="work.html#groom-lake">EHSQ Enterprise web app</a>, I was asked to lead the project to bring them under one roof.</p>
         </template>
-        <template class="bay__section" data-title="Maya’s Shift">
+        <template class="bay__section" data-title="The Framing">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/scan-machine-light.mp4" poster="images/blackbird-screens/clips/scan-machine-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Scanning a machine’s tag to open its record"></video>
+            <video src="images/blackbird-screens/clips/evacuation-light.mp4" poster="images/blackbird-screens/clips/evacuation-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="An evacuation alert"></video>
+          </figure>
+          <p>The VP of Product and I set the vision and plan together. To ground it, we mapped jobs to be done across the three products. We walked through each one with subject-matter experts, listed every use case and questioned every feature. We mapped 133 jobs, ranging from confirming that a worker has the training and certifications to enter a site to tracking their exposure to environmental hazards.</p>
+          <p>48 of those jobs were shared, such as creating records, completing workflows and searching, so they became candidates for one standard pattern. The rest belonged to a single product, like body-part mapping for injury reports or staffing a work shift. Those had to be brought over and reshaped to fit the new app.</p>
+          <p>Matching the old apps feature for feature wasn’t the goal, though. I wanted to build the best EHS app on the market, so I started from what a phone can do that a desk can’t. The most important difference is simple: the phone goes where the work happens. Workers can capture what’s in front of them instead of describing it later from memory, and information can reach them at the place and moment they need it.</p>
+          <p>That matters because bad data is a constant problem in regulated systems. Safeguards, clear instructions and well-organized forms don’t help much when the person filling them in is rushed, distracted or working from memory. They still put bad data in the box.</p>
+          <p>So Blackbird captures information as close to the event as possible, in both time and place:</p>
+          <ul>
+            <li>Equipment identifies itself. Blackbird reads BLE beacons and RFID/NFC tags to fill in asset details automatically.</li>
+            <li>Workers can talk instead of type. Speech-to-text lets people in gloves and PPE dictate observations.</li>
+            <li>Evidence is captured on the spot. Geotagged photos and video document an incident as it happens.</li>
+            <li>Headcounts take seconds. Live worker locations go to the marshal counting heads after a muster.</li>
+          </ul>
+          <p>Better tools for frontline workers mean better data across the whole system.</p>
+        </template>
+        <template class="bay__section" data-title="Unification">
+          <figure class="sheet__clip sheet__phones">
+            <video src="images/blackbird-screens/clips/site-admin-dark.mp4" poster="images/blackbird-screens/clips/site-admin-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="A site admin's home, assembled from workspace components"></video>
+            <video src="images/blackbird-screens/clips/gate-pass-dark.mp4" poster="images/blackbird-screens/clips/gate-pass-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="A worker's gate pass, with their credentials ready at the site scanner"></video>
+          </figure>
+          <p class="sheet__ask">How do you merge three products when each team sees itself as the star?</p>
+          <p>Each team saw Blackbird through its own main use case, and none wanted their part pushed to the background. Two conflicts show how differently I had to handle that. On the home screen, design could solve the problem, and a careful balance gave every team what it needed. On workflow, it couldn’t. Some users would have to learn something new. I mediated the discussion, and then rallied support for the solution.</p>
+          <p>Each app’s home screen showed what its product was for:</p>
+          <ul>
+            <li>EHSQ Enterprise opened on categories of forms to create.</li>
+            <li>ProcessMAP opened on work management, scheduling and reporting.</li>
+            <li>Workforce Safety opened on worker induction (site access and qualification checks), with learning and training resources close at hand.</li>
+          </ul>
+          <p>Cramming all three onto one screen would have satisfied no one. Instead, I took each product’s main use case from the JTBD map and asked one question: does this need to be in front of someone the moment they log in, or does it need its own dedicated space?</p>
+          <ul>
+            <li>Creating records, Enterprise’s main job, became a primary navigation item, with Mazlan helping workers pick the right module.</li>
+            <li>Tasks, scheduling and coordination, ProcessMAP’s focus, became workspace components: modules on landing pages that customers can assemble with Mazlan’s help.</li>
+            <li>Training, certifications, on-shift personnel and site safety, Workforce Safety’s focus, also became workspace components, along with a new, expanded profile page.</li>
+          </ul>
+          <p>When workers log in, they see the work most relevant to them, ordered by priority, along with the schedules, reports, and references they need. Creating a record is one tap away.</p>
+          <p>The profile lives behind the main menu, but it appears on its own when a worker walks up to a jobsite scanner, with their credentials ready before they reach for them.</p>
+          <p>Every team kept its main job. What changed was where that job lived.</p>
+          <p>Telling the teams it would work wasn’t enough. I built more than 30 representative user journeys from the JTBD map, so each team could watch its users’ most important jobs work in the new structure. After two rounds of feedback and revision, all three teams signed off.</p>
+          <p>All three apps had workflows, meaning how a record moves through its lifecycle. Workflows were central to EHSQ Enterprise, important in ProcessMAP and minor in Workforce Safety. Each app used slightly different patterns its users were used to. No design could avoid making someone relearn, so I steered the discussion away from interface details and toward risk and the business case.</p>
+          <p>What we weighed:</p>
+          <div class="sheet__table">
+            <table>
+              <thead><tr><th scope="col">Product</th><th scope="col">Revenue</th><th scope="col">Users</th><th scope="col">Tolerance for change</th><th scope="col">Role of workflow</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">EHSQ Enterprise</th><td>Highest</td><td><span class="slot">to come</span></td><td>Low; vocal, and heavy users of professional services</td><td>Central</td></tr>
+                <tr><th scope="row">ProcessMAP</th><td><span class="slot">to come</span></td><td>Most</td><td>High; frequent releases</td><td>Important</td></tr>
+                <tr><th scope="row">Workforce Safety</th><td><span class="slot">to come</span></td><td><span class="slot">to come</span></td><td><span class="slot">to come</span></td><td>Minor</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>I decided that Enterprise’s workflow model would be the standard, both how workflows are managed and how they appear in the interface. That put the cost of change on the users best able to absorb it. It also protected the most revenue and the customers most likely to push back. ProcessMAP’s strengths came along as additions. Its incident-modeling visualizations were brought over, its expanded view of the whole workflow was rebuilt for Enterprise, and its visual workflow builder went on the Enterprise roadmap. Workforce Safety kept full support for training, scheduling and its record types.</p>
+          <p>We reached this agreement mostly through analysis and negotiation, not design. I built several demonstration flows to make the trade-offs concrete, but the real work was getting three teams to accept a decision that cost one of them something. When I positioned the redesign as a functional gain for Workforce Safety users, rather than a demotion, their product team started to see the project as a genuine improvement for their customers, not a business decision they had to endure.</p>
+        </template>
+        <template class="bay__section" data-title="Field Agents">
           <figure class="sheet__clip sheet__phones">
             <video src="images/blackbird-screens/clips/mazlan-intake-light.mp4" poster="images/blackbird-screens/clips/mazlan-intake-light.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="Describing an incident to Mazlan, which drafts the report"></video>
+            <video src="images/blackbird-screens/clips/mazlan-actions-light.mp4" poster="images/blackbird-screens/clips/mazlan-actions-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Mazlan recommending next actions"></video>
           </figure>
-          <p>Copy to come.</p>
+          <p class="sheet__ask">How do you get skeptical workers to trust an AI agent?</p>
+          <p>Even our late-adopting customers had started asking what AI could do for them, and AI had a lot to offer field work: managing tasks and schedules, wayfinding, lining up training and certifications for the job, location and equipment, and helping triage and report incidents. The hard part was trust. Managers in offices liked the idea. Frontline workers were skeptical, and with reason: they didn’t choose the system, and they could be held responsible if they used it wrong.</p>
+          <p>Most of what customers do in our product is create records: incidents, observations, checklists, transactions, reports. Routine records are well understood, so AI can only make them a little faster. The bigger opportunity was in the unusual moments, when the stakes are highest and people are least prepared.</p>
+          <p>Someone is hurt. A machine fails badly. An unknown substance is pooling around a buried pipe. There are 100 workflows in the system, so which one is right? Do you remember the training you took two years ago?</p>
+          <p>Mazlan, Ideagen’s AI agent, does. It knows the customer’s configuration, policies, and SOPs, plus deep EHS domain knowledge. A worker describes or photographs what’s happening, and Mazlan recommends immediate safety steps, identifies the right workflow, fills in the record from what the worker said and showed, and recommends next actions.</p>
+          <p>Workers trusted Mazlan because they could see its reasoning:</p>
+          <ul>
+            <li>Rationale: why it chose this workflow, tied to what the worker said and showed</li>
+            <li>Alternatives: the other options it considered, and why it set them aside</li>
+            <li>A way out: the original manual workflow picker, one tap away</li>
+            <li>The worker decides: Mazlan fills in the record, but nothing is submitted until the worker reviews it. The audit trail marks AI-filled fields.</li>
+          </ul>
+          <p>Pilot participants came in doubtful. Before testing, they rated AI’s reliability and competence 2/5. After using assisted intake, they reported high confidence in Mazlan’s recommendations and in the records it filled in, and they strongly preferred to work this way in the future.</p>
+          <blockquote class="sheet__pull"><p>“There’s no going back. I would use this every day.”</p><footer>Facility manager from a leading North American energy provider</footer></blockquote>
         </template>
-        <template class="bay__section" data-title="Capture Context">
+        <template class="bay__section" data-title="Building to Test">
           <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/scan-machine-dark.mp4" poster="images/blackbird-screens/clips/scan-machine-dark.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Scanning a machine’s tag to open its record"></video>
-          </figure>
-          <p>Copy to come.</p>
-        </template>
-        <template class="bay__section" data-title="The Architecture">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/tabs-light.mp4" poster="images/blackbird-screens/clips/tabs-light.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Moving between the tabs: Home, Inbox, Scan, New and Search"></video>
-          </figure>
-          <p>Copy to come.</p>
-        </template>
-        <template class="bay__section" data-title="One App, Many Shapes">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/site-admin-dark.mp4" poster="images/blackbird-screens/clips/site-admin-dark.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="A site admin's home"></video>
-          </figure>
-          <p>Copy to come.</p>
-        </template>
-        <template class="bay__section" data-title="Web to Phone">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/inbox-light.mp4" poster="images/blackbird-screens/clips/inbox-light.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="The inbox: work assigned on the web, picked up on site"></video>
-          </figure>
-          <p>Copy to come.</p>
-        </template>
-        <template class="bay__section" data-title="Praxis for iOS">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/appearance-light.mp4" poster="images/blackbird-screens/clips/appearance-light.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Blackbird's appearance settings in light mode"></video>
             <video src="images/blackbird-screens/clips/appearance-dark.mp4" poster="images/blackbird-screens/clips/appearance-dark.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="Blackbird's appearance settings in dark mode"></video>
+            <video src="images/blackbird-screens/clips/appearance-light.mp4" poster="images/blackbird-screens/clips/appearance-light.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="Blackbird's appearance settings in light mode"></video>
           </figure>
-          <p>Copy to come.</p>
+          <p class="sheet__ask">How do you test a new product, not an update?</p>
+          <p>Blackbird wasn’t a refresh of three apps. It was a new product, and I knew from the start that it had to be tested with real users on real phones. A Figma prototype couldn’t open the camera, take dictation or read an NFC tag, and those were the features my whole argument rested on.</p>
+          <p>So I built the app myself. Using Claude Code, I wrote a working iOS app in Swift in 7 weeks, with every flow built end to end on realistic mock data. To make that possible, I extended the Praxis design system to iOS, designing new components and interactions that match the redesigned web experience. Praxis was built to be easy for AI agents to read, which let Claude Code build accurately from it.</p>
         </template>
-        <template class="bay__section" data-title="Impact">
-          <p>Copy to come.</p>
+        <template class="bay__section" data-title="The Pilot">
+          <p>I ran a pilot with 7 workers from customers we partner with on feature development, covering managers, leads and frontline workers. Each one stepped through test cases while I watched. When someone hesitated or got frustrated, I asked them to talk me through what they were thinking.</p>
+          <p>Participants recorded a simulated incident in their current web tool, then a similar scenario in Blackbird. In Blackbird, they:</p>
+          <ul>
+            <li>Finished in 3 minutes, compared with 9</li>
+            <li>Completed 52% more optional fields</li>
+            <li>Attached 2 media files per record, compared with 0</li>
+            <li>Rated ease of use 8.5 out of 10 on average, compared with 5.7</li>
+          </ul>
+          <p>With seven people and a fixed order (web first), these results show a direction, not proof. That said, in our sample, every participant improved on every measure.</p>
+        </template>
+        <template class="bay__section" data-title="Offline">
+          <p>One theme kept coming up: what happens with no signal? Our customers often work in remote locations or dense industrial sites where coverage is poor. I designed offline patterns that:</p>
+          <ul>
+            <li>Reassure workers their work is safe, with a clear “saved on this device” state</li>
+            <li>Confirm when collected data has uploaded after they reconnect</li>
+            <li>Keep Mazlan helpful but honest about what it can’t do without a connection</li>
+          </ul>
+          <p>That last point is the same trust principle from Field Agents. An agent that says plainly what it can’t do earns more trust than one that fails and hides it. Being clear, consistent and honest turned what could have felt like a broken app into a service that behaves well in challenging conditions.</p>
+        </template>
+        <template class="bay__section" data-title="Outcomes">
+          <p>We had just finished the pilot when Ideagen announced a major reorganization. The company was shifting to an agentic operating model and cutting headcount. Blackbird is still on the roadmap, but it stalled after several key people on the project were affected, myself included, or chose to leave.</p>
+          <p>In four months, Blackbird:</p>
+          <ul>
+            <li>Aligned three product teams behind one app, one home and one workflow model</li>
+            <li>Mapped 133 jobs and proved the new structure with 30+ journeys</li>
+            <li>Produced a working iOS app, built and piloted with real customers</li>
+            <li>Showed faster, more complete incident records in the pilot, and moved skeptical workers to prefer AI-assisted intake</li>
+            <li>Extended Praxis to iOS, so web and mobile share one design language</li>
+          </ul>
+          <p>I left behind the app, the design system and full documentation: the research behind the design, how the design evolved, and the pilot results.</p>
         </template>
         <template class="bay__section" data-title="Reflection">
-          <p>Copy to come.</p>
+          <p><span class="slot">Reflection to come.</span></p>
         </template>
       </article>
 
@@ -1161,24 +1293,27 @@
         busyUntil = Math.max(busyUntil, flap.duration);
         run();
       }
-      // capture, so a click that ends the shrug doesn't also choose the row under it
+      // capture, so a click on a hidden key, or one that ends the shrug, doesn't also choose the row under it (and close
+      // the board on the way to its record)
+      let openUntil = 0;   // on the board's clock: a hidden key keeps the board open until its answer has turned up and been seen
       keys.addEventListener('click', e => {
-        if (!shrugging) return;
+        if (shrugging) {
+          e.stopPropagation();
+          shrugging = false;
+          flapEl.classList.remove('is-aside');
+          turnTo(lines, 2);
+          return;
+        }
+        const egg = still ? null : eggAt(moduleAt(e.clientX, e.clientY));
+        if (!egg) return;
         e.stopPropagation();
-        shrugging = false;
-        flapEl.classList.remove('is-aside');
-        turnTo(lines, 2);
+        shrugging = true;
+        flapEl.classList.add('is-aside');
+        const middle = Math.floor((lines.length - 1) / 2);
+        turnTo(lines.map((_, r) => r === middle ? egg.show : ''), 5);   // the engine centres a message on the board
+        openUntil = flap.duration + 1600;   // the spin, then a beat and a half to read it
       }, true);
-      keys.addEventListener('click', e => {
-        const i = moduleAt(e.clientX, e.clientY);
-        const egg = still ? null : eggAt(i);
-        if (egg) {
-          shrugging = true;
-          flapEl.classList.add('is-aside');
-          const middle = Math.floor((lines.length - 1) / 2);
-          turnTo(lines.map((_, r) => r === middle ? egg.show : ''), 5);   // the engine centres a message on the board
-        } else spinOnce(i);
-      });
+      keys.addEventListener('click', e => spinOnce(moduleAt(e.clientX, e.clientY)));
 
       const boardRows = () => [...document.querySelectorAll('#flap .sf-row')];
       /* A record's nameplate is a row of the board in miniature. Below the first, they stay blank until their record
@@ -1314,9 +1449,20 @@
         lift(null);
       }
       dock.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') open(); });
-      dock.addEventListener('pointerleave', e => { held = false; if (e.pointerType !== 'touch' && !dock.contains(document.activeElement)) shut(); });
+      // leaving closes it, unless a hidden key's answer is still turning up: then it closes once that has been seen
+      let leaving = 0;
+      const keyed = () => !!dock.querySelector(':focus-visible');   // focus a reader tabbed to holds it open; a key's focus from a click doesn't
+      const away = () => !dock.matches(':hover') && !keyed();
+      function leave() {
+        clearTimeout(leaving);
+        const wait = openUntil - now();
+        if (wait > 0) leaving = setTimeout(() => { if (away()) shut(); }, wait);
+        else shut();
+      }
+      dock.addEventListener('pointerenter', () => clearTimeout(leaving));
+      dock.addEventListener('pointerleave', e => { held = false; if (e.pointerType !== 'touch' && !keyed()) leave(); });
       dock.addEventListener('focusin', open);
-      dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget) && !dock.matches(':hover')) shut(); });
+      dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget) && !dock.matches(':hover')) leave(); });
       barKey.addEventListener('click', e => { if (e.detail === 0) dock.classList.contains('is-open') ? shut() : (held = false, open()); });   // Enter or Space; a pointer has opened it already
       dock.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.classList.contains('is-open')) { shut(); barKey.focus(); } });
 
@@ -1445,6 +1591,22 @@
       if (!sheet || !sheet.showModal) return;
       const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
       const scroller = sheet.querySelector('.sheet__scroll'), body = sheet.querySelector('.sheet__body'), index = sheet.querySelector('.sheet__index');
+      // the Close key takes the finish of the ground beneath it as the sections change ground: dark paint on a coloured
+      // ground, pale on a light one. Without changing grounds it keeps the page's own finish
+      const closeKey = sheet.querySelector('.sheet__close');
+      function closeFinish() {
+        let tone = null;
+        if (sheet.classList.contains('is-reveal')) {
+          const r = closeKey.getBoundingClientRect(), y = r.top + r.height / 2;
+          for (const s of body.querySelectorAll(':scope > section[data-tone]')) {
+            if (!tone || s.getBoundingClientRect().top <= y) tone = s.dataset.tone; else break;
+          }
+        }
+        closeKey.classList.toggle('matte', !!tone);
+        closeKey.classList.toggle('matte--light', tone === 'light');
+        closeKey.classList.toggle('matte--dark', tone === 'colour');
+      }
+      scroller.addEventListener('scroll', closeFinish, { passive: true });
       // the sheet glides as the page does, at the page's lerp (smooth-scroll.js); none where the page doesn't glide
       // ... unless its sections step (section-reveal.js, as tuned in the Reveal Lab): then each gesture carries it a section
       const revealCfg = window.SectionReveal ? SectionReveal.activeConfig() : null;
@@ -1599,6 +1761,7 @@
         reveal?.destroy(); reveal = null;
         sheet.classList.toggle('is-reveal', !!revealCfg);
         if (revealCfg) reveal = SectionReveal.mount(scroller, { layer: sheet, sections: body.querySelectorAll(':scope > section'), config: revealCfg, keys: sheet });
+        closeFinish();
         glide?.resize();
         lightIndex();
       }
@@ -1632,7 +1795,9 @@
         open.type = 'button';
         open.setAttribute('aria-haspopup', 'dialog');
         open.setAttribute('aria-label', 'Open the ' + (bay.querySelector('.bay__name .vh') || bay.querySelector('.bay__name')).textContent.trim() + ' project');
-        open.append(make('span', '', 'Open project'));
+        const label = make('span', '', 'Open project');
+        label.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9a1 1 0 0 0 1-1V5.061a1 1 0 0 1 1.811-.75l6.836 6.836a1.207 1.207 0 0 1 0 1.707l-6.836 6.835a1 1 0 0 1-1.811-.75V16a1 1 0 0 0-1-1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M4 9v6"/></svg>');   // Lucide arrow-big-right-dash
+        open.append(label);
         open.addEventListener('click', () => { fill(bay); show(); toProject(bay.id); });
         media.append(open);
       });

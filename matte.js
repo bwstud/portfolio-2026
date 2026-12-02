@@ -8,6 +8,7 @@
    - .m-knob[data-options]  a rotary select: "A|B|C"; read el.option; data-for names an element to write it to.
    - .m-pop[popover]        positioned under its popovertarget. dialog.m-dialog opens from [data-dialog=id]; [data-close] closes.
    - [data-tip]             a tooltip. .m-number [data-step] steps its input. Matte.toast(text) shows a toast.
+   - Matte.show(el) / Matte.leave(el)  bring a part with .m-appear in, and send it off (matte.css, "Coming and going").
    - .m-key, .m-knob, .m-switch, .m-push, .m-rocker, .m-fader, .m-seg   the paint holds iron filings that stand up to the
                             pointer and are thrown back by a press, when filings.js (site root) is loaded before this: on
                             a plain key's face, a pad, a knob's cap, a slide switch's thumb, a push switch's cap, a rocker's
@@ -317,13 +318,42 @@
     let stack = document.querySelector('.m-toasts');
     if (!stack) { stack = document.createElement('div'); stack.className = 'm-toasts'; stack.setAttribute('role', 'status'); stack.setAttribute('aria-live', 'polite'); (document.querySelector('.matte') ?? document.body).appendChild(stack); }
     const el = document.createElement('div');
-    el.className = 'm-toast';
+    el.className = 'm-toast is-in';
     el.innerHTML = '<span class="m-led is-on"></span>';
     el.append(text);
     stack.appendChild(el);
-    setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 200); }, hold);
+    setTimeout(() => leave(el, { remove: true }), hold);
     return el;
   }
 
-  window.Matte = { init, meter, toast };
+  // ---- coming and going by script, for a part that isn't a dialog or a popover (.m-appear, a toast): show(el) brings it
+  // in from where it says it comes from (matte.css, "Coming and going"); leave(el) sends it back there, then hides it, or
+  // removes it with { remove: true }. leave returns a promise for when it has gone. Showing a part that is still leaving
+  // turns it round.
+  const leaving = new WeakMap();
+  function show(el) {
+    leaving.get(el)?.cancel();
+    el.hidden = false;
+    el.classList.remove('is-leaving');
+    el.classList.add('is-in');
+    return el;
+  }
+  function leave(el, { remove = false } = {}) {
+    leaving.get(el)?.cancel();
+    if (!el.isConnected || el.hidden) { if (remove) el.remove(); return Promise.resolve(); }
+    el.classList.remove('is-in');
+    el.classList.add('is-leaving');
+    const ms = Math.max(0, ...getComputedStyle(el).transitionDuration.split(',').map((d) => parseFloat(d) * 1000 || 0));
+    return new Promise((done) => {
+      let timer = 0;
+      const stop = () => { clearTimeout(timer); el.removeEventListener('transitionend', onEnd); leaving.delete(el); };
+      const finish = () => { stop(); el.classList.remove('is-leaving'); if (remove) el.remove(); else el.hidden = true; done(); };
+      const onEnd = (e) => { if (e.target === el && e.propertyName === 'opacity') finish(); };
+      el.addEventListener('transitionend', onEnd);
+      timer = setTimeout(finish, ms + 50);   // in case no transition runs (none set, or the tab is hidden)
+      leaving.set(el, { cancel: () => { stop(); done(); } });
+    });
+  }
+
+  window.Matte = { init, meter, toast, show, leave };
 })();

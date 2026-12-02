@@ -7,9 +7,9 @@
    On release the field comes back over most of a second.
 
    This is how a Matte key answers the pointer (experiments/design-system/): with this file loaded, Matte.init() puts it on
-   every plain .m-key. The iron takes two Matte tokens where they are set: --m-iron, a colour that replaces the
-   tuned one (the light finish sets a dark iron), and --m-iron-lift, what tips and resting specks lean toward
-   (255, paler, on a dark body; 0, darker, on a grey one).
+   every plain .m-key. Where Matte's light finish is (it sets --m-iron), the iron takes the tuned light colour and
+   lift (lightColor, lightLift) in place of the dark ones; elsewhere tips and resting specks lean toward
+   --m-iron-lift (255, paler, on a dark body).
 
    Tuned in the Button Lab (experiments/button-lab/, Experiments), which saves versions to filings-versions.js.
    On a page that loads this file, every nav button gets the version named "active" there, unless that is "off".
@@ -38,6 +38,10 @@
     push: 16,          // how far the pulse shoves a filing, px
     speed: 520,        // how fast the pulse ring travels, px/s
     color: '#8b8e95',  // the metal: spikes run from a darker shade of it to this, with paler tips
+    lightColor: '#8a8b90',   // the metal on a key in Matte's light finish (where the finish sets --m-iron)
+    lightLift: 0,      // in the light finish, what tips and resting specks lean toward: 0 darker, 255 paler
+    lightShadow: 0.12, // in the light finish, how dark the shadow under each filing is (the dark finish keeps 0.45)
+    lightDepth: 0.15,  // in the light finish, how far the spikes' lower shades fall toward black (the dark finish keeps 0.45)
   };
   const OFF = 'off';
   const REF = 260 * 76;                                            // the key the count is tuned on
@@ -67,17 +71,21 @@
 
     let W = 0, H = 0, dpr = 1, filings = [], seeded = -1, shaded = '';   // W, H: the painted face
     let EW = 0, EH = 0, fx = 0, fy = 0, round = false;                   // the element's size; where the face sits in it; whether it is a disc
-    let tones = [], tipRgb = '', speckRgb = '';
+    let tones = [], tipRgb = '', speckRgb = '', shadowA = 0.45;
     let pulses = [], clock = 0, seen = 0, raf = 0, held = false;
     const magnet = { x: 0, y: 0, on: false, power: 0 };            // power eases in and out, so the field arrives and leaves softly
 
+    const shadeKey = () => `${cfg.color} ${cfg.lightColor} ${cfg.lightLift} ${cfg.lightShadow} ${cfg.lightDepth}`;   // a change to any of these paints the iron again
     function shades() {
-      shaded = cfg.color;
-      const style = getComputedStyle(el), iron = style.getPropertyValue('--m-iron').trim(), lift = Number(style.getPropertyValue('--m-iron-lift') || 255);
-      const hex = /^#[0-9a-f]{6}$/i.test(iron) ? iron : cfg.color;   // the finish's own iron, where it names one
+      shaded = shadeKey();
+      const style = getComputedStyle(el), light = style.getPropertyValue('--m-iron').trim() !== '';   // the light finish names an iron
+      const hex = light && /^#[0-9a-f]{6}$/i.test(cfg.lightColor) ? cfg.lightColor : cfg.color;
+      const lift = light ? Math.min(255, Math.max(0, Number(cfg.lightLift) || 0)) : Number(style.getPropertyValue('--m-iron-lift') || 255);
       const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
       const mix = (to, k) => c.map((v) => Math.round(v + (to - v) * k));
-      tones = [mix(0, 0.45), mix(0, 0.22), c].map((v) => `rgb(${v.join(' ')})`);
+      const depth = light ? Math.min(1, Math.max(0, Number(cfg.lightDepth) || 0)) : 0.45;
+      shadowA = light ? Math.min(1, Math.max(0, Number(cfg.lightShadow) || 0)) : 0.45;
+      tones = [mix(0, depth), mix(0, depth / 2), c].map((v) => `rgb(${v.join(' ')})`);
       tipRgb = mix(lift, 0.4).join(' '); speckRgb = mix(lift, 0.75).join(' ');
     }
     function size() {
@@ -131,7 +139,7 @@
       lay();
       if (!W || !H) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); return; }   // no face just now: nothing shows
       if (seeded !== cfg.count) seed();
-      if (shaded !== cfg.color) shades();
+      if (shaded !== shadeKey()) shades();
       clock += dt;
       const k = dt / 16.7;
       magnet.power += ((magnet.on ? 1 : 0) - magnet.power) * (magnet.on ? 0.22 : 0.07);
@@ -194,7 +202,7 @@
         p.moveTo(x, y); p.lineTo(tx, ty);
         tips.push(tx, ty, f.up, tilt);
       }
-      ctx.strokeStyle = 'rgb(0 0 0 / 0.45)'; ctx.lineWidth = 1.4 * cfg.size; ctx.stroke(shadows);
+      ctx.strokeStyle = `rgb(0 0 0 / ${shadowA})`; ctx.lineWidth = 1.4 * cfg.size; ctx.stroke(shadows);
       tones.forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = (0.9 + i * 0.15) * cfg.size; ctx.stroke(spikes[i]); });
       for (let i = 0; i < tips.length; i += 4) {                             // the tip catches the light, most of all when it points straight at you
         const up = tips[i + 2], tilt = tips[i + 3], r = (0.4 + up * (0.85 - tilt * 0.55)) * cfg.size;

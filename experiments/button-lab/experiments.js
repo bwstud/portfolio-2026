@@ -20,6 +20,11 @@
         background: linear-gradient(180deg, #2e2e30, #1f1f21);
         box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), 0 0 0 1px #070707, 0 4px 0 #0c0c0c, 0 9px 12px rgb(0 0 0 / 0.5);
         transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 110ms cubic-bezier(0.23, 1, 0.32, 1); }
+      /* the same key in Matte's light finish, pale paint: --m-iron tells filings.js it is the light finish, so it takes the light colour and lift */
+      .xp__key--light { --m-iron: #8a8b90; color: #3a3b3e; background: linear-gradient(180deg, hsl(240 2% 91%), hsl(240 2% 85%));
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 1px rgb(0 0 0 / 0.16), 0 2px 0 hsl(240 2% 66%), 0 2px 3px rgb(0 0 0 / 0.1); }
+      .xp__keys { display: flex; flex-wrap: wrap; gap: 0 28px; }
+      .xp__bench--light { padding: 0 28px; border-radius: 10px; background: #f2f1ec; }
       .xp__key:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px #070707, 0 2px 0 #0c0c0c, 0 4px 6px rgb(0 0 0 / 0.5); }
       .xp__tune { display: grid; grid-template-columns: auto 160px 5em; gap: 8px 12px; align-items: center; color: var(--muted); font-size: var(--step--1); }
       .xp__tune output { color: var(--fg); font-variant-numeric: tabular-nums; }
@@ -37,7 +42,10 @@
     </style>
     <div class="strip__label">Experiments</div>
     <div class="xp__row">
-      <button class="xp__key" id="xp-key" type="button">Iron filings</button>
+      <div class="xp__keys">
+        <button class="xp__key" id="xp-key" type="button">Iron filings</button>
+        <div class="xp__bench--light"><button class="xp__key xp__key--light" id="xp-key-light" type="button">Light mode</button></div>
+      </div>
       <div class="xp__tune" id="xp-tune"></div>
       <div class="xp__saved">
         <h3>Saved versions</h3>
@@ -69,19 +77,23 @@
     ['rest', 'Speckle at rest', 0, 1, 0.05],
     ['push', 'Pulse push, px', 0, 40, 1],
     ['speed', 'Pulse speed, px/s', 100, 1500, 20],
+    ['lightLift', 'Light mode: tips toward (0 dark, 255 pale)', 0, 255, 1],
+    ['lightShadow', 'Light mode: shadow under filings', 0, 0.6, 0.01],
+    ['lightDepth', 'Light mode: spike darkening', 0, 0.6, 0.01],
   ];
-  const KEYS = [...TUNE.map((t) => t[0]), 'color'];
+  const COLOURS = [['color', 'Filing colour'], ['lightColor', 'Light mode: filing colour']];
+  const KEYS = [...TUNE.map((t) => t[0]), ...COLOURS.map((c) => c[0])];
   const cfg = Filings.activeConfig();                              // one live object: the key and the previews all read it
   const tune = $('xp-tune');
   tune.innerHTML = TUNE.map(([key, label, min, max, step]) =>
     `<label for="xp-${key}">${label}</label><input id="xp-${key}" type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}" aria-label="${label}, typed">`).join('')
-    + `<label for="xp-color">Filing colour</label><input id="xp-color" type="color"><output></output>`;
+    + COLOURS.map(([key, label]) => `<label for="xp-${key}">${label}</label><input id="xp-${key}" type="color"><output></output>`).join('');
   // beside each slider is a number field showing the same value (beside the colour, its hex as text)
   const readout = (input, v) => { const next = input.nextElementSibling; if (next.matches('input')) next.value = v; else next.textContent = v; };
   function show() { for (const k of KEYS) { const input = $('xp-' + k); input.value = cfg[k]; readout(input, cfg[k]); } Filings.wake(); }
   for (const k of KEYS) {
     const input = $('xp-' + k), num = input.nextElementSibling.matches('input') ? input.nextElementSibling : null;
-    input.addEventListener('input', () => { cfg[k] = k === 'color' ? input.value : Number(input.value); readout(input, input.value); Filings.wake(); });
+    input.addEventListener('input', () => { cfg[k] = input.type === 'color' ? input.value : Number(input.value); readout(input, input.value); Filings.wake(); });
     if (!num) continue;
     // typed: a number inside the slider's range takes effect as it is typed; leaving the field (or Enter) tidies it,
     // bringing anything outside the range to its nearest end and an empty field back to the current value
@@ -92,6 +104,7 @@
   show();
 
   const bench = Filings.attach($('xp-key'), cfg);
+  Filings.attach($('xp-key-light'), cfg);
 
   // the nav previews above, with the same live settings
   const tried = [];

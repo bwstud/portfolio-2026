@@ -12,7 +12,7 @@
   <script src="../../button-versions.js"></script>
   <script src="../../buttons.js"></script>
   <link rel="stylesheet" href="../../styles.css">
-  <link rel="stylesheet" href="../../matte.css?v=16">   <!-- the Matte system itself -->
+  <link rel="stylesheet" href="../../matte.css?v=17">   <!-- the Matte system itself -->
   <link rel="stylesheet" href="../../matte-page.css">          <!-- the page shared with the work page: rail nav, off-black ground, card, footer band -->
   <style>
     /* The design system page. It is the one reference for Matte: what used to be the Matte Lab's catalogue and tuner
@@ -71,6 +71,9 @@
     .lanes { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px 18px; padding: 20px 24px; }
     .lanes .m-legend { white-space: nowrap; }
     .lane__track { position: relative; width: 240px; max-width: 100%; height: 22px; border-radius: 11px; }
+    .appear-stage { display: grid; place-items: center; width: 340px; max-width: 100%; height: 160px; margin: 20px 24px; border-radius: var(--m-radius-well); }
+    .appear-card { --m-from-y: -8px; display: flex; align-items: center; gap: 10px; padding: 14px 18px; }
+    .appear-card[hidden] { display: none; }
     .lane__thumb { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--m-mark); transition: transform var(--d) var(--e); }
     .is-run .lane__thumb { transform: translateX(218px); }
     /* side-by-side specimens sit on the site's twelve columns (matte-page.css) */
@@ -256,13 +259,13 @@
     <!-- 01 Colour -->
     <section class="sec matte" id="colour" aria-labelledby="colour-h">
       <div class="sec__head"><span class="sec__no">01</span><h2 id="colour-h">Colour</h2><span class="ds-status">Draft</span></div>
-      <p>Matte is one paint, lit from above. Every grey on a part is worked out from a single tone, <code>--m-tone</code>, so the body, the raised parts and the knurling stay in step when it changes. One warm accent, copper, marks what is live. The page around the parts uses the site’s <strong>roles</strong> (<code>--ground</code>, <code>--fg</code>, <code>--muted</code>), which say what a colour is for and change with the theme. Parts use roles and Matte tokens, never raw values.</p>
+      <p>Matte is one paint, lit from above. Every grey on a part is worked out from a single tone, <code>--m-tone</code>, so the body, the raised parts and the knurling stay in step when it changes. One warm accent, vermilion, the red-orange of a record key, marks what is live. The page around the parts uses the site’s <strong>roles</strong> (<code>--ground</code>, <code>--fg</code>, <code>--muted</code>), which say what a colour is for and change with the theme. Parts use roles and Matte tokens, never raw values.</p>
 
       <h3 class="ds-h3">Paint <small>· Matte tokens as the page computes them now</small></h3>
       <div class="m-panel m-panel--flat chips" id="chips"></div>
 
       <h3 class="ds-h3">Signal and status</h3>
-      <p>The accent fills a part; the signal is the same colour used as a mark on a body, darkened in the light finish so it still reads. Status colours are for lamps and message text, and each is at least 4.5:1 on its body in both finishes.</p>
+      <p>The accent fills a part; the signal is the same colour used as a mark on a body; in the light finish it goes neon, redder, so it still reads. Status colours are for lamps and message text, and each is at least 4.5:1 on its body in both finishes.</p>
       <div class="m-panel m-panel--flat chips" id="chips-status"></div>
 
       <h3 class="ds-h3">Roles <small>· values shown for the current theme</small></h3>
@@ -397,7 +400,7 @@
     <!-- 05 Motion -->
     <section class="sec matte" id="motion" aria-labelledby="motion-h">
       <div class="sec__head"><span class="sec__no">05</span><h2 id="motion-h">Motion</h2><span class="ds-status">Draft</span></div>
-      <p>Short and quiet. Seven durations and five curves, kept in the site’s stylesheet and used by every part here. Duration steps up with distance. Parts go down fast and come up slower; things leave one step faster than they arrive; only parts with a physical stop overshoot. With reduced motion on, travel becomes an instant change and light still fades. Smooth scrolling only runs when the visitor hasn’t asked for reduced motion.</p>
+      <p>Short and quiet. Seven durations and five curves, kept in the site’s stylesheet and used by every part here. Duration steps up with distance. Parts go down fast and come up slower; a part that comes and goes leaves the way it came, one step faster than it arrived, on the same strong ease-out; only parts with a physical stop overshoot. With reduced motion on, travel becomes an instant change, and light and parts that come and go still fade. Smooth scrolling only runs when the visitor hasn’t asked for reduced motion.</p>
       <div class="grid">
         <figure class="spec">
           <div class="m-panel m-panel--col" id="lanes-d"><div class="lanes">
@@ -413,12 +416,20 @@
         <figure class="spec">
           <div class="m-panel m-panel--col" id="lanes-e"><div class="lanes">
             <span class="m-legend">--ease-out</span><span class="m-legend m-legend--dim">entering, responding</span><span class="lane__track m-well"><i class="lane__thumb" style="--d: var(--dur-6); --e: var(--ease-out)"></i></span>
-            <span class="m-legend">--ease-in</span><span class="m-legend m-legend--dim">leaving</span><span class="lane__track m-well"><i class="lane__thumb" style="--d: var(--dur-6); --e: var(--ease-in)"></i></span>
+            <span class="m-legend">--ease-in</span><span class="m-legend m-legend--dim">a fall; not for leaving</span><span class="lane__track m-well"><i class="lane__thumb" style="--d: var(--dur-6); --e: var(--ease-in)"></i></span>
             <span class="m-legend">--ease-in-out</span><span class="m-legend m-legend--dim">moving in place</span><span class="lane__track m-well"><i class="lane__thumb" style="--d: var(--dur-6); --e: var(--ease-in-out)"></i></span>
             <span class="m-legend">--ease-detent</span><span class="m-legend m-legend--dim">a part settling</span><span class="lane__track m-well"><i class="lane__thumb" style="--d: var(--dur-6); --e: var(--ease-detent)"></i></span>
             <span class="m-legend">linear</span><span class="m-legend m-legend--dim">read-outs</span><span class="lane__track m-well"><i class="lane__thumb" style="--d: var(--dur-6); --e: linear"></i></span>
           </div><span class="m-seam"></span><div class="m-cell m-cell--end" style="padding-block: 14px"><button class="m-key" type="button" data-run="lanes-e">Run</button></div></div>
           <figcaption><b>Curves</b><code>all at --dur-6</code></figcaption>
+        </figure>
+        <figure class="spec">
+          <div class="m-panel m-panel--col"><div class="appear-stage m-well" id="appear-stage">
+            <div class="m-appear m-panel appear-card" id="appear-card" hidden><span class="m-led is-on"></span><span class="m-legend">Here, then gone</span></div>
+          </div><span class="m-seam"></span><div class="m-cell m-cell--end" style="padding-block: 14px">
+            <span class="m-legend m-legend--dim" style="margin-right: auto">in --m-enter 220 · out --m-exit 160</span>
+            <button class="m-key" type="button" id="appear-run" aria-pressed="false">Show</button></div></div>
+          <figcaption><b>Coming and going</b><code>.m-appear · --m-from-* · Matte.show / Matte.leave</code></figcaption>
         </figure>
       </div>
     
@@ -887,7 +898,7 @@
         <li>Every value is a <code>--chip-*</code> token. The <a href="../button-lab/">Button Lab</a> tunes them and saves versions, and <code>buttons.js</code> applies the active one. Active version: <span class="ds-mono" id="chip-version">…</span></li>
         <li>A colour that matches the palette is written as its token, so it follows palette changes. The Button Lab’s colour pickers offer the palette as swatches.</li>
         <li>States change brightness, not colour, so one rule works in both themes. Icons are Lucide outlines, sized to the label.</li>
-        <li>A button that goes to a page on this site carries a lamp: dark at rest, copper on the current page. Buttons that leave the site or download a file have none, and neither do Controls or the light and dark switch.</li>
+        <li>A button that goes to a page on this site carries a lamp: dark at rest, copper on the current page (vermilion in light mode). Buttons that leave the site or download a file have none, and neither do Controls or the light and dark switch.</li>
         <li>The speckle in its paint is iron (<code>filings.js</code>): it stands up to the pointer and a press throws it back, on the button under the pointer only. The Button Lab’s Experiments bench tunes it and saves versions. Active version: <span class="ds-mono" id="filings-version">…</span></li>
       </ul>
       <div class="ds-scroll" style="margin-top: 16px">
@@ -1208,7 +1219,7 @@
 
   <script src="../../filings-versions.js"></script>
   <script src="../../filings.js"></script>
-  <script src="../../matte.js?v=8"></script>
+  <script src="../../matte.js?v=9"></script>
   <script src="../../split-flap.js"></script>
   <script src="../../split-flap-versions.js"></script>
   <script src="../../halftone.js"></script>
@@ -1221,7 +1232,7 @@
 
     // ---- the tuner. Its settings go on every Matte body in the page's content; the nav keeps the site's own. ----
     const KEY = 'matte-tune-v1';
-    const ACCENTS = [['Copper', '#e08a3c'], ['Ochre', '#dfc06c'], ['Signal red', '#e0483c'], ['Ice', '#9fc4d8'], ['White', '#ebe8e1']];
+    const ACCENTS = [['Copper', '#e08a3c'], ['Vermilion', '#e05544'], ['Ochre', '#dfc06c'], ['Signal red', '#e0483c'], ['Ice', '#9fc4d8'], ['White', '#ebe8e1']];
     const DEFAULT = { accent: '#e08a3c', finish: 'page', tone: 11, toneLight: 72, speckle: 0.16, radius: 16 };
     const TONE = { dark: { key: 'tone', min: 6, max: 22 }, light: { key: 'toneLight', min: 58, max: 84 } };   // each finish keeps its own tone
     let state = { ...DEFAULT };
@@ -1232,6 +1243,8 @@
     } catch (e) { /* storage may be blocked; the defaults stand */ }
     if (!['page', 'dark', 'light'].includes(state.finish)) state.finish = 'page';
     if (!(state.toneLight <= TONE.light.max)) state.toneLight = DEFAULT.toneLight;
+    if (state.accent === '#e05544' && !localStorage.getItem('matte-accent-v3')) state.accent = DEFAULT.accent;   // vermilion was briefly the default: a saved vermilion goes back to copper once
+    try { localStorage.setItem('matte-accent-v3', '1'); } catch (e) {}
     if (['dark', 'light'].includes(query.get('finish'))) state.finish = query.get('finish');   // ?finish=light opens in the light finish
 
     // token chips: each shows a token as the page currently computes it
@@ -1245,7 +1258,8 @@
     function apply() {
       const tone = TONE[finish()];
       document.querySelectorAll('main .matte').forEach((el) => {
-        el.style.setProperty('--m-accent', state.accent);
+        if (state.accent === DEFAULT.accent) el.style.removeProperty('--m-accent');   // the default leaves Matte's own: copper, vermilion in light mode
+        else el.style.setProperty('--m-accent', state.accent);
         el.style.setProperty('--m-tone', state[tone.key]);
         el.style.setProperty('--m-speckle', state.speckle);
         el.style.setProperty('--m-radius', `${state.radius}px`);
@@ -1291,7 +1305,7 @@
       ['--hover', 'Hover fill on menu items and icon buttons'],
       ['--line', 'Borders and dividers'],
       ['--line-strong', 'Borders on hover'],
-      ['--signal', 'Matte’s copper on the page: the lit nav lamp, status marks. Darker on a light page.'],
+      ['--signal', 'Matte’s copper on the page: the lit nav lamp, status marks. Vermilion on a light page.'],
       ['--pine-band', 'The Pine section (legacy): Pine in dark mode, Slate in light'],
     ];
     const CHIP = ['--chip-h', '--chip-px', '--chip-radius', '--chip-bw', '--chip-fs', '--chip-fw', '--chip-lift',
@@ -1355,6 +1369,13 @@
 
     // ---- motion lanes: Run sends each thumb across at its own duration or curve ----
     document.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => $(b.dataset.run).classList.toggle('is-run')));
+    // coming and going: the key brings the card in and sends it off again
+    $('appear-run').addEventListener('click', () => {
+      const card = $('appear-card'), on = card.hidden || card.classList.contains('is-leaving');
+      if (on) Matte.show(card); else Matte.leave(card);
+      $('appear-run').setAttribute('aria-pressed', String(on));
+      $('appear-run').textContent = on ? 'Hide' : 'Show';
+    });
 
     // ---- overlays: the toast key, and ?open=menu|pop|dialog|drawer|toast opens one for a screenshot ----
     $('open-toast').addEventListener('click', () => Matte.toast('Preset saved to slot 4'));

@@ -14,10 +14,10 @@
   <script>try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name="color-scheme"]').content = 'light'; } } catch (e) {}</script>
   <!-- arriving from the cover's sand: the page builds itself in. One visit only, so a reload or any other way in is plain. -->
   <script>try { if (sessionStorage.getItem('arrive') === 'cover') { sessionStorage.removeItem('arrive'); document.documentElement.classList.add('from-cover'); } } catch (e) {}</script>
-  <!-- Where the board will be (wide screens): the page's content is kept out of sight until the board has mounted, picked
+  <!-- Where the board will be (every width): the page's content is kept out of sight until the board has mounted, picked
        lit the record in view, so nothing shows in one place and then jumps to another.
        The board's script lifts it; the timer makes sure it is lifted whatever happens. -->
-  <script>if (matchMedia('(min-width: 1100px)').matches) { document.documentElement.classList.add('board-pending'); setTimeout(() => document.documentElement.classList.remove('board-pending'), 2000); }</script>
+  <script>{ document.documentElement.classList.add('board-pending'); setTimeout(() => document.documentElement.classList.remove('board-pending'), 2000); }</script>
   <script src="button-versions.js"></script>
   <script src="buttons.js"></script>
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text version for agents">
@@ -68,6 +68,8 @@
     /* The board, once split-flap.js has mounted it */
     .board { display: none; }
     .has-board .rows { display: none; }
+    .board-narrow .board__head span:last-child { display: none; }   /* phones: the names alone, so no Released heading */
+    .board-narrow .board .m-led { display: none; }   /* phones: the plate's margin is too narrow for the lamps; the lit row still marks the project */
     /* The board spans the content column, edge to edge, whatever its module count. */
     .has-board .board { display: block; }
     .board-pending main { visibility: hidden; }                                /* until the board has settled the layout (see the head) */
@@ -96,7 +98,7 @@
        view; it spins to the next as a new record comes up. Under the pointer (or with focus in it) it opens: the full
        board unfolds down from the row, over the page, and its rows take you to their records. The strip it sits in is
        the page's own ground, so the records pass under it. */
-    .has-board #work { position: sticky; top: 0; z-index: 30; background: var(--ground); padding-bottom: 0; }
+    .has-board #work { position: sticky; top: var(--dock-top, 0px); z-index: 30; background: var(--ground); padding-bottom: 0; }
     .has-board #work { background: var(--ground) var(--page-speckle); }
     .has-board #work::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 140px; pointer-events: none; z-index: -1;
       background: linear-gradient(color-mix(in srgb, var(--ground) 72.0%, transparent) 0.00%, color-mix(in srgb, var(--ground) 71.8%, transparent) 6.25%, color-mix(in srgb, var(--ground) 70.8%, transparent) 12.50%, color-mix(in srgb, var(--ground) 68.5%, transparent) 18.75%, color-mix(in srgb, var(--ground) 64.5%, transparent) 25.00%, color-mix(in srgb, var(--ground) 59.0%, transparent) 31.25%, color-mix(in srgb, var(--ground) 52.2%, transparent) 37.50%, color-mix(in srgb, var(--ground) 44.4%, transparent) 43.75%, color-mix(in srgb, var(--ground) 36.0%, transparent) 50.00%, color-mix(in srgb, var(--ground) 27.6%, transparent) 56.25%, color-mix(in srgb, var(--ground) 19.8%, transparent) 62.50%, color-mix(in srgb, var(--ground) 13.0%, transparent) 68.75%, color-mix(in srgb, var(--ground) 7.5%, transparent) 75.00%, color-mix(in srgb, var(--ground) 3.5%, transparent) 81.25%, color-mix(in srgb, var(--ground) 1.2%, transparent) 87.50%, color-mix(in srgb, var(--ground) 0.2%, transparent) 93.75%, color-mix(in srgb, var(--ground) 0.0%, transparent) 100.00%); }
@@ -113,7 +115,9 @@
     .board__stage { position: absolute; inset: 0 0 auto; z-index: 1; visibility: hidden; pointer-events: none;
       clip-path: inset(0 0 calc(100% - var(--bar-h, 0px)) 0 round var(--m-radius));
       transition: clip-path 180ms cubic-bezier(0.23, 1, 0.32, 1) 130ms, visibility 0s linear 310ms; }
-    .board__dock.is-open .board__stage { visibility: visible; pointer-events: auto; clip-path: inset(-40px round var(--m-radius));
+    /* open, the clip stands well clear of the plate, so its drop shadow (26px down, 46px blur: about 72px below, 46px to
+       the sides) fades out whole; a clip inside that cut it off in a hard-edged band under the board */
+    .board__dock.is-open .board__stage { visibility: visible; pointer-events: auto; clip-path: inset(-40px -64px -120px round var(--m-radius));
       transition: clip-path 260ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s; }
     /* The open board's row in view is lit; the docked row under it isn't. Closing, the board stays up while it folds
        (310ms), so its light goes at once, as the pointer's does, and the fold shows what the docked row will. */
@@ -150,7 +154,9 @@
       .has-board:not(.is-arriving) .bay { --bay-ms: var(--record-ms, 700ms); --bay-ease: var(--record-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
       .has-board:not(.is-arriving) .bay:first-of-type > div:first-child > * { animation: bay-left var(--bay-ms) var(--bay-ease) both; }
       .has-board:not(.is-arriving) .bay:first-of-type .fields { animation: bay-fade calc(var(--bay-ms) * 0.11) linear calc(var(--bay-ms) * 0.1) both; }   /* the rule above the fields */
-      .has-board:not(.is-arriving) .bay:first-of-type .fields > div { animation: bay-resolve calc(var(--bay-ms) * 0.16) var(--ease-out) calc(var(--bay-ms) * (0.1 + var(--i, 0) * 0.03)) both; }
+      .has-board:not(.is-arriving) .bay:first-of-type .fields > div { animation: bay-resolve calc(var(--bay-ms) * 0.16) var(--ease-out) calc(var(--bay-ms) * (0.1 + var(--i, 0) * 0.03)) both paused; }
+      .has-board:not(.is-arriving) .bay:first-of-type .fields > div.is-go { animation-play-state: running; }   /* each card as it comes into view (the script's flow) */
+      .has-board .bay:first-of-type .fields.is-shown > div { animation: none; }
       .fields > div:nth-child(2) { --i: 1; } .fields > div:nth-child(3) { --i: 2; }
       /* the first record's name doesn't slide: it comes up out of a blur on the title's focus curve, and is sharp as the
          title finishes inking in (--ink-ends, set by the sequence script) */
@@ -179,7 +185,7 @@
         transform-origin: left; animation: bay-rule 320ms cubic-bezier(0.23, 1, 0.32, 1) both paused; }
       .has-reveal .bay:not(:first-of-type) > div:first-child.is-in > *,
       .has-reveal .bay:not(:first-of-type) .bay__media.is-in,
-      .has-reveal .bay:not(:first-of-type) .fields.is-in > div,
+      .has-reveal .bay:not(:first-of-type) .fields.is-in > div.is-go,
       .has-reveal .bay:not(:first-of-type) .fields.is-in::before { animation-play-state: running; }
       /* a part that was already above the window is shown as it is */
       .has-reveal .bay:not(:first-of-type) > div:first-child.is-shown > *,
@@ -201,6 +207,16 @@
       .has-ink .bay .bay__meta > li { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--k, 0) * 60ms) both paused; }
       .has-ink .bay .bay__meta.is-up > li { animation-play-state: running; }
       .has-ink .bay > .is-shown .bay__meta > li { animation: none; }
+      /* the rest of the words follow the tags in the same cascade, on the same curve and 60ms apart: Problem, Theory,
+         Role, Team, Time, then the record's keys. Their blocks stay put (the rules between them come with their rows);
+         the script numbers every step after the tags (--k). Each row waits until it is in view: on a phone the picture
+         sits between the tags and the problem, so the rows below it play as they are scrolled to, not off-screen */
+      .has-ink .bay :is(.bay__brief, .bay__specs, .bay__keys) { animation: none !important; }
+      .has-ink .bay .bay__specs { border-bottom-color: transparent; }
+      .has-ink .bay .bay__specs > div:last-child { border-bottom: 1px solid var(--line); }
+      .has-ink .bay :is(.bay__brief > div, .bay__specs > div, .bay__keys > *) { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--k, 0) * 60ms) both paused; }
+      .has-ink .bay :is(.bay__brief > div, .bay__specs > div, .bay__keys > *).is-go { animation-play-state: running; }   /* each as it comes into view, once the tags are going (the script's flow) */
+      .has-ink .bay > .is-shown :is(.bay__brief > div, .bay__specs > div, .bay__keys > *) { animation: none; }
     /* the footer: once the last record's cards are in, its column heads and links slide in from the left like the tags,
        60ms apart down each column, the second column a step behind the first (the script sets --f and adds .is-in) */
     @media (prefers-reduced-motion: no-preference) {
@@ -432,6 +448,7 @@
     .bay__name { margin: 0 0 var(--space-3); }
     .bay__name .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out; the flaps beside it are what shows */
     .bay h2 { font: 600 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
+    @media (max-width: 760px) { .bay h2 { font-size: var(--step-4); } }   /* phones: the taglines a size bigger, at step 4 */
     .bay__meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }   /* one tag a line */
     .bay__media { display: grid; place-items: center start; min-width: 0; margin: 0; }   /* a picture narrower than its columns keeps to their left edge */
     .bay__media img { border-radius: var(--radius-sm); max-height: 26rem; width: auto; max-width: 100%; height: auto; }
@@ -450,6 +467,9 @@
     .bay__specs > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline;
       padding-block: var(--space-3); border-top: 1px solid var(--line); }
     .bay__specs dt { color: var(--muted); }
+    /* a record's keys, under its specs: a Matte key that leaves the site (Groom Lake's prototype), opening in a new tab */
+    .bay__keys { display: flex; margin: var(--space-6) 0 0; }
+    .bay__keys a { text-decoration: none; }
     .bay__specs dd { margin: 0; font-size: var(--step--1); line-height: 1.5; }
     .fields dt { padding-bottom: var(--space-2); }
     .fields dd { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
@@ -504,6 +524,15 @@
       .bay { row-gap: var(--space-5); }
       .bay > div:first-child, .bay > .bay__media, .fields, .fields > div { grid-column: 1 / -1; grid-row: auto; }
       .fields { row-gap: var(--space-5); }
+      /* the picture comes up among the words: after the name, title and tags, before the problem. The words' block gives
+         way (display: contents) so its parts and the picture share the record's grid in this order; the parts keep their
+         own margins, so the record has no row gap of its own */
+      .bay { row-gap: 0; }
+      .bay > div:first-child { display: contents; }
+      .bay > div:first-child > * { grid-column: 1 / -1; }
+      .bay > .bay__media { order: 1; margin-top: var(--space-6); }
+      .bay > div:first-child > :is(.bay__brief, .bay__specs, .bay__keys) { order: 2; }
+      .bay > .fields { order: 3; margin-top: var(--space-6); }
     }
   </style>
 </head>
@@ -585,6 +614,7 @@
             <div><dt class="mono">Team</dt><dd>Two designers and me</dd></div>
             <div><dt class="mono">Time</dt><dd>July–October 2026</dd></div>
           </dl>
+          <p class="bay__keys matte"><a class="m-key m-key--lg" href="https://groom-lake-opal.vercel.app/login.html" target="_blank" rel="noopener">Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
         </div>
         <figure class="bay__media" data-hold data-wall="images/groom-lake-wall/" data-count="24" data-clips="all" data-focus data-hd data-compare="images/groom-lake-compare/"
                 data-film="images/groom-lake-hero.mp4?v=2" data-film-poster="images/groom-lake-hero-poster.webp?v=2"
@@ -964,7 +994,7 @@
               <li><a href="llms.txt">Plain text for agents</a></li>
             </ul>
           </div>
-          <div><h2>Featured Experiments</h2>
+          <div class="foot__featured"><h2>Featured Experiments</h2>
             <ul>
               <li><a href="experiments/split-flap-lab/">Split-Flap Lab</a></li>
               <li><a href="experiments/kaleidoscopes/">Kaleidoscopes</a></li>
@@ -994,7 +1024,7 @@
   <script src="split-flap-versions.js"></script>
   <script src="sheet-versions.js"></script>   <!-- the project sheet's peek, as tuned in the Peek Lab -->
   <script src="section-reveal-versions.js"></script>   <!-- the project sheet's sections: their change of ground, as tuned in the Reveal Lab -->
-  <script src="section-reveal.js?v=4"></script>
+  <script src="section-reveal.js?v=5"></script>
   <script>
     /* Each record comes in as one tight sequence, in reading order: its name flips in, then its title inks in, then its
        tags slide in, then the cards below resolve. A record below the first starts when its words come an eighth of the
@@ -1090,6 +1120,32 @@
         requestAnimationFrame(step);
       }
 
+      // the words' cascade after the title: each tag, then Problem, Theory, Role, Team, Time and the keys, one step each (--k)
+      document.querySelectorAll('.bay > div:first-child').forEach(words => {
+        words.querySelectorAll('.bay__meta > li, .bay__brief > div, .bay__specs > div, .bay__keys > *').forEach((el, n) => el.style.setProperty('--k', n));
+      });
+      // A flow: parts that play in order, each once it is in the window (the watch line) and the flow has been opened.
+      // Opened, those already in view go together, stepping on from where the opener says (--k); any that come into view
+      // later go as they arrive. A part already above the window goes with the first lot.
+      const flow = (els, cls = 'is-go') => {
+        const seen = new Set();
+        let open = false;
+        const fire = (list, from) => list.sort((a, b) => els.indexOf(a) - els.indexOf(b)).forEach((el, n) => { el.style.setProperty('--k', from + n); el.classList.add(cls); });
+        const io = new IntersectionObserver(entries => {
+          const now = [];
+          entries.forEach(e => {
+            if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) return;
+            io.unobserve(e.target); seen.add(e.target);
+            if (open) now.push(e.target);
+          });
+          if (now.length) fire(now, 0);
+        }, LINE);
+        els.forEach(el => io.observe(el));
+        return {
+          open(from = 0) { if (open) return; open = true; fire(els.filter(el => seen.has(el)), from); },
+          all() { open = true; io.disconnect(); els.forEach(el => el.classList.add(cls)); },
+        };
+      };
       // A jump down the page can pass a record without its watchers ever firing, so when one starts, any before it that
       // hasn't is settled too: shown at once if it is above the window, played if it is in it.
       const records = [];
@@ -1098,12 +1154,16 @@
         const words = bay.querySelector(':scope > div:first-child'), title = words.querySelector('h2'),
               tags = words.querySelector('.bay__meta'), media = bay.querySelector('.bay__media'), fields = bay.querySelector('.fields');
         let tagsDone = false, fieldsSeen = false, started = false;
-        const cards = () => { if (tagsDone && fieldsSeen && !fields.classList.contains('is-in')) { fields.classList.add('is-in'); bay.dispatchEvent(new CustomEvent('recordcards')); } };
+        // after the tags: Problem, Theory, Role, Team, Time and the keys, then the cards, each as it comes into view
+        const rowFlow = flow([...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')]);
+        const cardFlow = flow([...fields.children]);
+        const tagCount = tags ? tags.children.length : 0;
+        const cards = () => { if (tagsDone && fieldsSeen && !fields.classList.contains('is-in')) { fields.classList.add('is-in'); cardFlow.open(); bay.dispatchEvent(new CustomEvent('recordcards')); } };
         const showAll = () => {   // above the window: everything as it ends up, at once
           if (started) return;
           started = true; before(k);
           [words, media, fields].forEach(el => el.classList.add('is-in', 'is-shown'));
-          title.classList.add('is-inked'); tags?.classList.add('is-up');
+          title.classList.add('is-inked'); tags?.classList.add('is-up'); rowFlow.all(); cardFlow.all();
           bay.dataset.revealed = 'instant'; bay.dispatchEvent(new CustomEvent('recordreveal', { detail: { instant: true } }));
         };
         const go = () => {
@@ -1111,7 +1171,7 @@
           started = true; before(k);
           words.classList.add('is-in');
           bay.dataset.revealed = 'go'; bay.dispatchEvent(new CustomEvent('recordreveal'));
-          const letTags = () => { tags?.classList.add('is-up'); setTimeout(() => { tagsDone = true; cards(); }, CARDS_AFTER); };
+          const letTags = () => { tags?.classList.add('is-up'); rowFlow.open(tagCount); setTimeout(() => { tagsDone = true; cards(); }, CARDS_AFTER); };
           if (!motion) { title.classList.add('is-inked'); return letTags(); }
           // the first record's name resolves alongside the title (its CSS), held to the ink's clock
           const name = k === 0 && words.querySelector('.bay__name')?.getAnimations().find(a => a.animationName === 'name-resolve');
@@ -1126,7 +1186,8 @@
           }), LINE);
           io.observe(el);
         };
-        records[k] = { settle: () => { if (!started) (words.getBoundingClientRect().bottom < 0 ? showAll() : go()); } };
+        // the words' own parts are watched, not their block: on phones the block is display: contents (the picture sits among them) and has no box
+        records[k] = { settle: () => { if (!started) (words.lastElementChild.getBoundingClientRect().bottom < 0 ? showAll() : go()); } };
         watch(fields, inside => { if (!inside && !started) return showAll(); if (!inside) fields.classList.add('is-shown'); fieldsSeen = true; cards(); });
         if (k === 0) {   // the first record starts as it arrives
           const first = () => (bay.getBoundingClientRect().bottom < 0 ? showAll() : go());
@@ -1134,7 +1195,7 @@
           return;
         }
         watch(media, inside => { media.classList.add('is-in'); if (!inside) media.classList.add('is-shown'); });
-        watch(words, inside => (inside ? go() : showAll()));
+        watch(words.firstElementChild, inside => (inside ? go() : showAll()));
       });
 
       // The footer comes after the last record: its links stagger in once it is in view and that record's cards are
@@ -1193,13 +1254,13 @@
       });
       // the board has one row per project here, however many rows the lab's version holds
       const lines = written.length ? written.slice(0, rows.length) : rows.map(r => r.name + '|' + r.status);
-      // a board of modules can't be read on a small screen: those keep the rows as links, with every record on the page
-      const wide = matchMedia('(min-width: 1100px)');   // narrower, the modules are too small to read
+      // the board shows at every width; on phones it is the names alone, without the release column (narrow)
+      const narrow = matchMedia('(max-width: 760px)');
       const unpend = () => document.documentElement.classList.remove('board-pending');   // the layout is final: show the page
       [...document.querySelectorAll('.nav .chip')].filter(chip => chip.offsetParent).forEach((chip, n) => chip.style.setProperty('--n', n));   // the rail's buttons as shown, in order, for their entrance
       // the record has arrived: the page's notices wait for this (see the notice script)
       const arrive = () => { document.documentElement.classList.add('is-arrived'); document.dispatchEvent(new Event('recordarrive')); };
-      if (!wide.matches || !window.SplitFlap) { unpend(); return arrive(); }
+      if (!window.SplitFlap) { unpend(); return arrive(); }
 
       const SHRUG = '¯\\_(ツ)_/¯';
       const PARTY = 'ヽ(⌐■_■)ノ♪♬';
@@ -1400,15 +1461,20 @@
       }
 
       const cols = { nameCols: 16, statusCols: 4, padX: 0, padY: 0, ...config };   // 16 + 4 for a version saved before boards had columns
+      const statusCols = cols.statusCols;
+      const fitStatus = () => { cols.statusCols = narrow.matches ? 0 : statusCols; document.documentElement.classList.toggle('board-narrow', narrow.matches); };
+      fitStatus();
+      // on phones the windows sit almost touching, a hairline of plate between them, so the letters can be as big as the width allows
+      const tight = () => narrow.matches ? { frameGap: 1, gap: 1, framePad: 8 } : {};
 
       // The board runs the full width of the page by gaining columns, not by growing. A module stays the size it has when
       // the lab's columns fill the page's usual column (76rem less its padding); whatever more of them fit in the room
       // there is go in as empty modules between the names and the release numbers.
       const nameCols = cols.nameCols, host = document.querySelector('.board').parentElement;
       function fitCols() {
-        const full = { ...SplitFlap.DEFAULTS, ...config };
+        const full = { ...SplitFlap.DEFAULTS, ...config, ...tight() };
         const gap = full.frame ? full.frameGap : full.gap, plate = full.frame ? full.framePad * 2 : 0;
-        const base = nameCols + cols.statusCols + cols.padX * 2;
+        const base = nameCols + cols.statusCols + cols.padX * 2;   // on phones, without the release column, the names alone fill the width
         const style = getComputedStyle(host), room = host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
         const usual = Math.min(room, 76 * parseFloat(getComputedStyle(document.documentElement).fontSize) - 2 * Math.max(16, innerWidth * 0.04));
         const module = (usual - plate - (base - 1) * gap) / base;
@@ -1421,7 +1487,7 @@
       try { seen = sessionStorage.getItem('board-seen') === '1'; sessionStorage.setItem('board-seen', '1'); } catch (e) { /* every visit gets the full one */ }
       const REPEAT = { minFlips: 5, maxFlips: 8, staggerMs: 60 };
       const boardConfig = () => ({
-        ...cols, ...(seen ? REPEAT : {}), ...SplitFlap.activeStyle(mode()),
+        ...cols, ...(seen ? REPEAT : {}), ...SplitFlap.activeStyle(mode()), ...tight(),
         lines, sequence: [[SHRUG], [PARTY], [TABLE]],   // listed so the drum carries its characters
       });
 
@@ -1464,17 +1530,22 @@
       dock.addEventListener('focusin', open);
       dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget) && !dock.matches(':hover')) leave(); });
       barKey.addEventListener('click', e => { if (e.detail === 0) dock.classList.contains('is-open') ? shut() : (held = false, open()); });   // Enter or Space; a pointer has opened it already
+      // touch has no hover: a tap on the docked row opens the board, and a tap anywhere off it closes it
+      let touched = false;
+      dock.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch'; });
+      barKey.addEventListener('click', e => { if (touched && e.detail !== 0 && !dock.classList.contains('is-open')) { held = false; open(); } });
+      document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && dock.classList.contains('is-open') && !dock.contains(e.target)) shut(); });
       dock.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.classList.contains('is-open')) { shut(); barKey.focus(); } });
 
       // The headings start where their columns' first characters do: Project at the first name
       // module, Released at the first module the longest release value reaches (they end at the right).
       const head = document.querySelector('.board__head');
-      const longest = Math.min(cols.statusCols, Math.max(0, ...lines.map(l => (l.split('|')[1] || '').trim().length)));
+      const longest = Math.min(statusCols, Math.max(0, ...lines.map(l => (l.split('|')[1] || '').trim().length)));
       function placeHeads() {
         const first = cols.padY * flap.grid.cols + cols.padX, from = head.getBoundingClientRect().left;
         const x = col => flap.cell(first + col).getBoundingClientRect().left - from;
         head.style.setProperty('--project-x', x(0) + 'px');
-        head.style.setProperty('--released-x', x(cols.nameCols + cols.statusCols - longest) + 'px');
+        if (cols.statusCols > 0) head.style.setProperty('--released-x', x(cols.nameCols + cols.statusCols - Math.min(longest, cols.statusCols)) + 'px');
         const rowEls = boardRows();
         // the lamps: half way across the plate's left margin, each level with the middle of its row
         const plate = keys.getBoundingClientRect();
@@ -1488,7 +1559,10 @@
         barKeys.style.setProperty('--lamp-x', keys.style.getPropertyValue('--lamp-x'));
         if (barRow) barKeys.style.setProperty('--lamp-y', (barRow.getBoundingClientRect().top + barRow.getBoundingClientRect().bottom) / 2 - barKeys.getBoundingClientRect().top + 'px');
         dock.style.setProperty('--bar-h', document.querySelector('.board__bar').offsetHeight + 'px');
-        document.documentElement.style.setProperty('--dock-h', document.getElementById('work').offsetHeight + 'px');
+        // under 1100px the top bar is sticky too: the strip docks just under it
+        const nav = document.querySelector('.nav'), barTop = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
+        document.documentElement.style.setProperty('--dock-top', barTop + 'px');
+        document.documentElement.style.setProperty('--dock-h', barTop + document.getElementById('work').offsetHeight + 'px');
       }
       placeHeads();
       // on a change of width only
@@ -1529,16 +1603,18 @@
       addEventListener('resize', () => {
         clearTimeout(refit);
         refit = setTimeout(() => {
-          if (!wide.matches || !(nameCols > 0)) return;
+          if (!(nameCols > 0)) return;
+          const was = cols.statusCols;
+          fitStatus();
           const fit = fitCols();
-          if (fit === cols.nameCols) return;
+          if (fit === cols.nameCols && cols.statusCols === was) return;
           cols.nameCols = fit;
           shrugging = false;
           flapEl.classList.remove('is-aside');
           flap.update(boardConfig());
           flap.seek(still ? Infinity : now());
           if (barAt >= 0) { bar.update(barConfig(barAt)); bar.seek(Infinity); }
-          const was = current; current = -1; light(was);   // the rebuilt rows take the light again
+          const lit = current; current = -1; light(lit);   // the rebuilt rows take the light again
           placeHeads();
         }, 150);
       });
@@ -1574,13 +1650,7 @@
         else media.addEventListener('wallready', go, { once: true });
       });
       addEventListener('hashchange', () => { if (fromHash() >= 0) jump(fromHash()); });
-      document.addEventListener('themechange', () => { flap.restyle(SplitFlap.activeStyle(mode())); bar.restyle(SplitFlap.activeStyle(mode())); if (!running) { flap.seek(now()); bar.seek(now()); } });
-      // crossing to phone width hands back to the links and shows every record
-      wide.addEventListener('change', e => {
-        document.documentElement.classList.toggle('has-board', e.matches);
-        if (e.matches) { current = -1; light(inView()); }
-        else plates.forEach(plate => { if (plate && !plate.done) { plate.done = true; plate.shown.textContent = plate.name; } });   // no board to light them: every name shows
-      });
+      document.addEventListener('themechange', () => { flap.restyle({ ...SplitFlap.activeStyle(mode()), ...tight() }); bar.restyle({ ...SplitFlap.activeStyle(mode()), ...tight() }); if (!running) { flap.seek(now()); bar.seek(now()); } });
     })();
 
     /* ---- The project sheet: pressing a project's wall of screens pulls its details in from the right. The sheet is

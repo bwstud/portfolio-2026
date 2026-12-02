@@ -120,6 +120,7 @@ body { background: var(--ground) var(--page-speckle); }
   margin-top: calc(var(--space-8) + var(--halftone-above) - var(--halftone-reach)); }
 
 @media (max-width: 760px) { .foot > * { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .foot__featured { display: none; } }   /* on phones the footer is just the contact links */
 
 /* The work page's end: the footer on the page's own ground, then a bison galloping in type (bison.js), as tall as the
    animal needs at the page's width, with room for its entrance's wall of characters around it. */

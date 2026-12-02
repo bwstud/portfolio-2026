@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Menu Lab</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../matte.css?v=17">
+  <style>
+    /* Menu Lab: three ways the site's menu could work on a phone, side by side, each in a phone-sized stage with a
+       stand-in page so it can be tried as it would be used. Choosing a place in any of them "goes" there: the stage's
+       page changes and its lamp moves. On a phone the stages show one at a time (the bank at the top picks one).
+         1  Unfold: the Menu key's housing grows from its corner into the panel; the places come up on a recessed
+            plate, each with its lamp; a press pushes the row in, lights it, and the panel folds back into the key.
+         2  Rotary: the Menu key raises a sheet from the bottom with a large detented selector; turn it to a place
+            (its name in the window), press Go. The places are also listed under it, for a tap, a keyboard or a reader.
+         3  Bank: no menu. The places are an interlocked bank of push switches docked at the bottom, in reach of the
+            thumb; scrolling down shrinks it to the lit one, scrolling up brings it back.
+       One curve throughout (the strong ease-out), closing quicker than opening, reduced motion a plain fade. */
+    :root { --ease: cubic-bezier(0.23, 1, 0.32, 1); --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1); --ground: #0d0e10; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #08090b; color: var(--c-mist); font: 400 var(--step-0)/1.5 var(--font-sans); }
+    body { min-height: 100dvh; }
+
+    .lab__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px; }
+    .lab__head h1 { margin: 0; font: 600 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; color: var(--c-paper); }
+    .lab__pick { display: none; }
+    .stages { display: flex; justify-content: center; gap: 40px; padding: 8px 28px 40px; flex-wrap: wrap; }
+    .stage { display: grid; gap: 14px; justify-items: center; }
+    .stage__cap { margin: 0; max-width: 375px; font: 400 var(--step--1)/1.5 var(--font-mono); letter-spacing: 0.02em; color: var(--c-mist); opacity: 0.7; }
+    .stage__cap b { color: var(--c-paper); font-weight: 500; }
+
+    /* the phone: a frame round a screen; the screen scrolls its stand-in page */
+    .phone { position: relative; width: 375px; height: 760px; padding: 10px; border-radius: 52px; background: #1a1b1e;
+      box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 30px 80px rgb(0 0 0 / 0.6); }
+    .screen { position: relative; width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: var(--ground); isolation: isolate; }
+    .scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .scroll::-webkit-scrollbar { display: none; }
+
+    /* the stand-in page: a bar at the top, a heading, some lines of grey */
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 44px 16px 12px; background: linear-gradient(var(--ground) 80%, transparent); }
+    .bar .m-key { gap: 8px; }
+    .bar .m-key svg { width: 14px; height: 14px; }
+    .page { padding: 24px 16px 140px; }
+    .page__name { margin: 0 0 10px; font: 400 var(--step--1)/1.5 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-mist); }
+    .page h2 { margin: 0 0 24px; font: 600 var(--step-3)/1.08 var(--font-display); letter-spacing: -0.01em; color: var(--c-paper); }
+    .page__pic { height: 220px; border-radius: 12px; margin: 0 0 24px; background: linear-gradient(135deg, #1b2433, #10151d 60%, #222); }
+    .page__line { height: 12px; border-radius: 3px; background: #1c1d21; margin: 0 0 12px; }
+    .page__line:nth-child(3n) { width: 82%; } .page__line:nth-child(4n) { width: 64%; }
+    .page.is-going { animation: page-go 260ms var(--ease); }
+    @keyframes page-go { from { opacity: 0; translate: 0 6px; } }
+
+    /* the Menu key's three bars turn to a cross */
+    .burger path { transition: transform 200ms var(--ease), opacity 120ms var(--ease); transform-box: fill-box; transform-origin: center; }
+    [aria-expanded="true"] .burger .b1 { transform: translateY(5px) rotate(45deg); }
+    [aria-expanded="true"] .burger .b2 { opacity: 0; }
+    [aria-expanded="true"] .burger .b3 { transform: translateY(-5px) rotate(-45deg); }
+
+    /* a scrim over the page while a menu is up */
+    .scrim { position: absolute; inset: 0; z-index: 8; background: rgb(0 0 0 / 0.45); opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
+    .is-open .scrim { opacity: 1; pointer-events: auto; transition-duration: 260ms; }
+
+    /* ---- 1  Unfold ---- */
+    .unfold { position: absolute; z-index: 10; top: 44px; right: 16px; left: 16px; padding: 0 0 8px;
+      display: block; border-radius: 14px; clip-path: inset(0 0 calc(100% - var(--key-h)) calc(100% - var(--key-w)) round 10px);
+      visibility: hidden; transition: clip-path 180ms var(--ease), visibility 0s linear 180ms; }
+    .is-open .unfold { visibility: visible; clip-path: inset(0 round 14px); transition: clip-path 300ms var(--ease), visibility 0s; }
+    .unfold__head { height: calc(var(--key-h) + 12px); }
+    .plate { margin: 0 8px; padding: 4px 0; border-radius: 10px; background: var(--m-well);
+      box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 0 rgb(255 255 255 / 0.05); }
+    .place { display: flex; align-items: center; gap: 14px; width: 100%; height: 52px; padding: 0 16px; border: 0; background: none; color: var(--m-print);
+      font: 400 var(--m-text-legend-lg, 13px)/1 var(--m-font); letter-spacing: 0.12em; text-transform: uppercase; text-align: left; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; transition: translate 60ms var(--ease), color 120ms var(--ease); }
+    .matte .place { padding: 0 18px; }
+    .place + .place { box-shadow: 0 -1px 0 rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.035); }
+    .place .m-led { flex: none; }
+    .place__away { margin-left: auto; opacity: 0.5; }
+    .place:active, .place.is-pressed { translate: 0 1px; color: var(--m-print-hi); }
+    .place[aria-current="page"] { color: var(--m-print-hi); }
+    .unfold .place { opacity: 0; translate: 0 4px; transition: opacity 120ms var(--ease), translate 120ms var(--ease); }
+    .is-open .unfold .place { opacity: 1; translate: 0 0; transition: opacity 260ms var(--ease) calc(90ms + var(--n) * 22ms), translate 260ms var(--ease) calc(90ms + var(--n) * 22ms); }
+    .is-open .bar { z-index: 12; background: none; }   /* the bar's keys stay on top of the panel grown under them */
+
+    /* ---- 2  Rotary ---- */
+    .sheet { position: absolute; z-index: 10; display: block; left: 0; right: 0; bottom: 0; padding: 10px 16px 28px; border-radius: 28px 28px 42px 42px;
+      translate: 0 105%; transition: translate 220ms var(--ease); touch-action: none; }
+    .is-open .sheet { translate: 0 var(--drag, 0px); transition: translate 420ms var(--sheet-ease); }
+    .sheet.is-dragging { transition: none; }
+    .sheet__grip { display: block; width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: rgb(255 255 255 / 0.18); }
+    .dial { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px; padding: 6px 4px 18px; }
+    .dial__out { display: grid; gap: 12px; }
+    .dial .m-display { justify-content: flex-start; align-items: center; height: 48px; min-width: 0; padding: 0 14px; font-size: 15px; letter-spacing: 0.08em; }
+    .sheet .plate { margin: 0; }
+    .sheet .place { height: 44px; }
+    .sheet__close { position: absolute; top: 14px; right: 16px; }
+
+    /* ---- 3  Bank ---- */
+    .bank { position: absolute; z-index: 10; left: 12px; right: 12px; bottom: 22px; display: flex; justify-content: center; }
+    .bank .m-panel { flex: 1; display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 10px 10px; gap: 0;
+      transition: padding 300ms var(--ease), width 300ms var(--ease); }
+    .bank .m-bank__item { flex: 1; gap: 7px; transition: opacity 200ms var(--ease), max-width 300ms var(--ease), translate 300ms var(--ease); max-width: 80px; }
+    .bank .m-bank__item .m-legend { font-size: 9px; letter-spacing: 0.08em; white-space: nowrap; transition: opacity 160ms var(--ease); }
+    .bank.is-small .m-panel { flex: 0 1 auto; padding: 8px 14px; }
+    .bank.is-small .m-bank__item:not(.is-current) { max-width: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+    .bank.is-small .m-bank__item.is-current { flex-direction: row; display: flex; align-items: center; gap: 10px; }
+    .bank.is-small .m-bank__item.is-current .m-push { width: 30px; height: 30px; }
+    .bank.is-small .m-panel { transition-duration: 220ms; }
+
+    /* phones: one stage at a time, the whole window */
+    @media (max-width: 760px) {
+      .lab__head { padding: 12px 16px; position: sticky; top: 0; z-index: 20; background: #08090b; }
+      .lab__head h1 { font-size: var(--step-0); }
+      .lab__pick { display: flex; }
+      .stages { padding: 0; gap: 0; }
+      .stage { display: none; width: 100%; }
+      .stage.is-shown { display: block; }
+      .stage__cap { display: none; }
+      .phone { width: 100%; height: calc(100dvh - 64px); padding: 0; border-radius: 0; background: none; box-shadow: none; }
+      .screen { border-radius: 0; }
+      .bar { padding-top: 12px; }
+      .unfold { top: 12px; }
+      .sheet { border-radius: 24px 24px 0 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+      .bank { bottom: max(14px, env(safe-area-inset-bottom)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .unfold, .is-open .unfold { clip-path: none; transition: opacity 160ms linear, visibility 0s; }
+      .unfold { opacity: 0; } .is-open .unfold { opacity: 1; }
+      .unfold .place, .is-open .unfold .place { translate: none; transition: opacity 160ms linear; }
+      .sheet, .is-open .sheet { translate: 0 0; opacity: 0; visibility: hidden; transition: opacity 160ms linear, visibility 0s linear 160ms; }
+      .is-open .sheet { opacity: 1; visibility: visible; transition: opacity 160ms linear, visibility 0s; }
+      .bank *, .burger path, .page.is-going { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="matte">
+  <header class="lab__head">
+    <h1>Menu Lab</h1>
+    <div class="m-seg lab__pick" role="radiogroup" aria-label="Idea">
+      <button type="button" role="radio" aria-checked="true" data-show="0">1 Unfold</button>
+      <button type="button" role="radio" aria-checked="false" data-show="1">2 Rotary</button>
+      <button type="button" role="radio" aria-checked="false" data-show="2">3 Bank</button>
+    </div>
+  </header>
+  <main class="stages">
+    <section class="stage is-shown" data-idea="unfold" aria-label="Idea 1, Unfold"><div class="phone"><div class="screen"></div></div>
+      <p class="stage__cap"><b>1 Unfold.</b> The key's housing grows into the panel. Press a place: it pushes in, lights, and the panel folds back.</p></section>
+    <section class="stage" data-idea="rotary" aria-label="Idea 2, Rotary"><div class="phone"><div class="screen"></div></div>
+      <p class="stage__cap"><b>2 Rotary.</b> A sheet from below with a detented selector. Turn it, press Go, or tap a place in the list. Drag the sheet down to close.</p></section>
+    <section class="stage" data-idea="bank" aria-label="Idea 3, Bank"><div class="phone"><div class="screen"></div></div>
+      <p class="stage__cap"><b>3 Bank.</b> No menu: push switches in reach of the thumb. Scroll down and it shrinks to the lit one; scroll up and it comes back.</p></section>
+  </main>
+
+  <script src="../../matte.js?v=9"></script>
+  <script>
+    (() => {
+      const PLACES = [
+        { name: 'Work', title: 'Overhauling a flagship to compete in the AI era' },
+        { name: 'Bio', title: 'A little history' },
+        { name: 'Experiments', title: 'Things made to find out' },
+        { name: 'Matte', title: 'A design system of instruments' },
+        { name: 'LinkedIn', title: 'LinkedIn', away: true },
+        { name: 'brian.md', title: 'brian.md', away: true },
+      ];
+      const SHORT = { Experiments: 'Lab', LinkedIn: 'In', 'brian.md': '.md' };
+      const BURGER = '<svg class="burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg>';
+      const ARROW = '↗';
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const buzz = () => { try { navigator.vibrate?.(6); } catch (e) {} };
+
+      // the stand-in page every stage scrolls, and "going" to a place: the page shows that place
+      function page(screen) {
+        screen.innerHTML = `<div class="scroll"><div class="bar"></div><div class="page"><p class="page__name"></p><h2></h2>
+          <div class="page__pic"></div>${'<div class="page__line"></div>'.repeat(26)}</div></div><div class="scrim"></div>`;
+        const p = screen.querySelector('.page');
+        let at = 0;
+        const show = (i, animate) => {
+          at = i;
+          p.querySelector('.page__name').textContent = PLACES[i].name;
+          p.querySelector('h2').textContent = PLACES[i].title;
+          if (animate && !still) { p.classList.remove('is-going'); void p.offsetWidth; p.classList.add('is-going'); }
+          screen.querySelector('.scroll').scrollTop = 0;
+        };
+        show(0, false);
+        return { bar: screen.querySelector('.bar'), scroll: screen.querySelector('.scroll'), scrim: screen.querySelector('.scrim'), show, at: () => at };
+      }
+      const place = (p, i) => `<button type="button" class="place" style="--n:${i}" data-i="${i}"><span class="m-led"></span><span>${p.name}</span>${p.away ? `<span class="place__away" aria-hidden="true">${ARROW}</span>` : ''}</button>`;
+      const markCurrent = (root, at) => root.querySelectorAll('.place').forEach(b => {
+        const on = +b.dataset.i === at;
+        b.toggleAttribute('aria-current', on); if (on) b.setAttribute('aria-current', 'page');
+        b.querySelector('.m-led').classList.toggle('is-on', on);
+      });
+
+      // ---- 1 Unfold ----
+      function unfold(screen) {
+        const pg = page(screen);
+        pg.bar.innerHTML = `<button class="m-key" type="button"><span class="m-led is-on"></span>Work</button>
+          <button class="m-key unfold__key" type="button" aria-expanded="false" aria-controls="u-panel">${BURGER}<span>Menu</span></button>`;
+        const key = pg.bar.querySelector('.unfold__key'), here = pg.bar.querySelector('.m-key');
+        const panel = document.createElement('nav');
+        panel.className = 'unfold matte m-panel'; panel.id = 'u-panel'; panel.setAttribute('aria-label', 'Site');
+        panel.innerHTML = `<div class="unfold__head"></div><div class="plate">${PLACES.map(place).join('')}</div>`;
+        screen.appendChild(panel);
+        const measure = () => {
+          const k = key.getBoundingClientRect(), s = panel.getBoundingClientRect();
+          panel.style.setProperty('--key-w', (s.right - k.left) + 'px');
+          panel.style.setProperty('--key-h', k.height + 'px');
+          panel.style.top = (k.top - screen.getBoundingClientRect().top) + 'px';
+        };
+        const set = open => {
+          if (open) measure();
+          screen.classList.toggle('is-open', open);
+          key.setAttribute('aria-expanded', open);
+          key.querySelector('span').textContent = open ? 'Close' : 'Menu';
+          if (open) { markCurrent(panel, pg.at()); setTimeout(() => panel.querySelector('.place')?.focus({ preventScroll: true }), still ? 0 : 120); }
+        };
+        requestAnimationFrame(measure); addEventListener('resize', measure);
+        key.addEventListener('click', () => set(!screen.classList.contains('is-open')));
+        pg.scrim.addEventListener('click', () => set(false));
+        screen.addEventListener('keydown', e => { if (e.key === 'Escape' && screen.classList.contains('is-open')) { set(false); key.focus(); } });
+        panel.addEventListener('click', e => {
+          const b = e.target.closest('.place'); if (!b) return;
+          const i = +b.dataset.i;
+          b.classList.add('is-pressed'); buzz();
+          markCurrent(panel, i);
+          setTimeout(() => { b.classList.remove('is-pressed'); set(false); here.lastChild.textContent = PLACES[i].away ? 'Work' : PLACES[i].name; if (!PLACES[i].away) pg.show(i, true); }, still ? 0 : 200);
+        });
+      }
+
+      // ---- 2 Rotary ----
+      function rotary(screen) {
+        const pg = page(screen);
+        pg.bar.innerHTML = `<button class="m-key" type="button"><span class="m-led is-on"></span>Work</button>
+          <button class="m-key r-key" type="button" aria-expanded="false" aria-controls="r-sheet">${BURGER}<span>Menu</span></button>`;
+        const key = pg.bar.querySelector('.r-key'), here = pg.bar.querySelector('.m-key');
+        const sheet = document.createElement('div');
+        sheet.className = 'sheet matte m-panel'; sheet.id = 'r-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Go to');
+        sheet.innerHTML = `<span class="sheet__grip" aria-hidden="true"></span>
+          <button class="m-key sheet__close" type="button" aria-label="Close">${BURGER.replace('class="burger"', 'class="burger" style="transform:none"')}</button>
+          <div class="dial">
+            <div class="m-knob m-knob--lg m-knob--metal" role="slider" aria-label="Place" data-options="${PLACES.map(p => p.name).join('|')}" data-value="0" data-for="r-out"></div>
+            <div class="dial__out"><div class="m-display m-display--text"><span id="r-out">Work</span></div>
+              <button class="m-key m-key--lg m-key--accent r-go" type="button">Go</button></div>
+          </div>
+          <nav class="plate" aria-label="Site">${PLACES.map(place).join('')}</nav>`;
+        sheet.querySelector('.sheet__close .burger').closest('button').setAttribute('aria-expanded', 'true');
+        screen.appendChild(sheet);
+        Matte.init(sheet);
+        const knob = sheet.querySelector('.m-knob');
+        let last = 0;
+        knob.addEventListener('input', () => { if (knob.value !== last) { last = knob.value; buzz(); } });
+        const set = open => {
+          screen.classList.toggle('is-open', open);
+          key.setAttribute('aria-expanded', open);
+          sheet.style.removeProperty('--drag');
+          if (open) { markCurrent(sheet, pg.at()); knob.setValue(pg.at()); last = pg.at(); document.getElementById('r-out').textContent = PLACES[pg.at()].name; setTimeout(() => knob.focus({ preventScroll: true }), still ? 0 : 200); }
+        };
+        const go = i => { buzz(); markCurrent(sheet, i); setTimeout(() => { set(false); if (!PLACES[i].away) { pg.show(i, true); here.lastChild.textContent = PLACES[i].name; } }, still ? 0 : 160); };
+        key.addEventListener('click', () => set(true));
+        sheet.querySelector('.sheet__close').addEventListener('click', () => { set(false); key.focus(); });
+        sheet.querySelector('.r-go').addEventListener('click', () => go(knob.value));
+        sheet.querySelector('.plate').addEventListener('click', e => { const b = e.target.closest('.place'); if (b) go(+b.dataset.i); });
+        pg.scrim.addEventListener('click', () => set(false));
+        screen.addEventListener('keydown', e => { if (e.key === 'Escape' && screen.classList.contains('is-open')) { set(false); key.focus(); } });
+        // drag the sheet down by its top edge to put it away: past a third of its height, or flicked, it goes
+        let drag = null;
+        sheet.addEventListener('pointerdown', e => {
+          if (e.target.closest('.m-knob, button, .plate')) return;
+          drag = { y: e.clientY, t: performance.now(), d: 0 }; sheet.setPointerCapture(e.pointerId); sheet.classList.add('is-dragging');
+        });
+        sheet.addEventListener('pointermove', e => {
+          if (!drag) return;
+          const d = e.clientY - drag.y; drag.d = d;
+          sheet.style.setProperty('--drag', (d > 0 ? d : d / 6) + 'px');   // up, it resists
+        });
+        const end = () => {
+          if (!drag) return;
+          const v = drag.d / (performance.now() - drag.t);
+          sheet.classList.remove('is-dragging');
+          if (drag.d > sheet.offsetHeight / 3 || v > 0.6) set(false); else sheet.style.removeProperty('--drag');
+          drag = null;
+        };
+        sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
+      }
+
+      // ---- 3 Bank ----
+      function bank(screen) {
+        const pg = page(screen);
+        pg.bar.innerHTML = `<button class="m-key" type="button"><span class="m-led is-on"></span>Work</button><span></span>`;
+        const here = pg.bar.querySelector('.m-key');
+        const dock = document.createElement('nav');
+        dock.className = 'bank'; dock.setAttribute('aria-label', 'Site');
+        dock.innerHTML = `<div class="m-panel matte m-bank" role="radiogroup" aria-label="Site">${PLACES.map((p, i) =>
+          `<div class="m-bank__item${i === 0 ? ' is-current' : ''}"><button class="m-push" type="button" role="radio" aria-checked="${i === 0}" aria-label="${p.name}" data-i="${i}"><span class="m-led"></span></button><span class="m-legend">${SHORT[p.name] || p.name}</span></div>`).join('')}</div>`;
+        screen.appendChild(dock);
+        Matte.init(dock);
+        const items = [...dock.querySelectorAll('.m-bank__item')];
+        dock.addEventListener('click', e => {
+          const b = e.target.closest('.m-push'); if (!b) return;
+          const i = +b.dataset.i;
+          buzz();
+          if (PLACES[i].away) {   // a place off the site doesn't latch: the switch springs back to the one that's in
+            setTimeout(() => items.forEach((it, k) => it.querySelector('.m-push').setAttribute('aria-checked', k === pg.at())), 180);
+            return;
+          }
+          items.forEach((it, k) => { it.classList.toggle('is-current', k === i); it.querySelector('.m-push').setAttribute('aria-checked', k === i); });
+          dock.classList.remove('is-small');
+          setTimeout(() => { pg.show(i, true); here.lastChild.textContent = PLACES[i].name; }, still ? 0 : 140);
+        });
+        // down the page it shrinks to the lit switch; any way back up, it opens out again
+        let lastY = 0;
+        pg.scroll.addEventListener('scroll', () => {
+          const y = pg.scroll.scrollTop, d = y - lastY;
+          if (Math.abs(d) < 6) return;
+          dock.classList.toggle('is-small', d > 0 && y > 80);
+          lastY = y;
+        }, { passive: true });
+        dock.addEventListener('click', e => { if (dock.classList.contains('is-small') && e.target.closest('.is-current')) dock.classList.remove('is-small'); }, true);
+      }
+
+      const stages = [...document.querySelectorAll('.stage')];
+      [unfold, rotary, bank].forEach((build, k) => build(stages[k].querySelector('.screen')));
+      // the phone's picker: one stage at a time
+      const pick = document.querySelector('.lab__pick');
+      Matte.init(pick);
+      pick.addEventListener('click', e => {
+        const b = e.target.closest('[data-show]'); if (!b) return;
+        stages.forEach((s, k) => s.classList.toggle('is-shown', k === +b.dataset.show));
+        pick.querySelectorAll('[data-show]').forEach(x => x.setAttribute('aria-checked', x === b));
+      });
+    })();
+  </script>
+</body>
+</html>

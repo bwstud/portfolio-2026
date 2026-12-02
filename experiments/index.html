@@ -18,8 +18,8 @@
     .tinkering { max-width: none; margin: 0; padding: var(--space-7) 0 0; }
     @media (min-width: 1100px) { .tinkering { padding-top: 160px; } }   /* the title starts where the work page's board does */
     .tinkering__head { margin-bottom: var(--space-7); }
-    .tinkering__name { margin: 0 0 var(--space-3); font-family: var(--font-mono); letter-spacing: 0.02em; }
-    .tinkering__title { font: 600 var(--step-4)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; max-width: 22ch; }
+    .tinkering__title { font: 600 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; }   /* the Bio page's title and the Work page's taglines */
+    @media (min-width: 761px) { .tinkering__title { max-width: calc((100% - 11 * var(--grid-gutter)) / 12 * 8 + 7 * var(--grid-gutter)); } }   /* eight of the twelve columns, as on Bio */
     .tinkering__intro { display: none; }
 
     /* the card itself, a Matte housing, is in matte-page.css */
@@ -39,7 +39,6 @@
     <nav class="nav__links">
       <a class="chip" href="../bio.html"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Bio</a>
       <a class="chip" href="./" aria-current="page"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg>Experiments</a>
-      <a class="chip" href="design-system/"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z"/><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7"/><path d="M7 17h.01"/><path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8"/></svg>Matte</a>
       <a class="chip" href="https://www.linkedin.com/in/bwstudwell" target="_blank" rel="noopener"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
       <a class="chip" href="../llms.txt" download="brian.md" title="Download a Markdown summary to give to your agent">brian.md<svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></a>
       <div class="dropdown dropdown--controls">
@@ -57,6 +56,7 @@
           <li><a href="lift-lab/">Lift Lab</a></li>
           <li><a href="bison-lab/">Bison Lab</a></li>
           <li><a href="reveal-lab/">Reveal Lab</a></li>
+          <li><a href="design-system/">Matte</a></li>
         </ul>
       </div>
     </nav>
@@ -64,7 +64,6 @@
   <div class="home" id="top">
     <main class="tinkering">
       <header class="tinkering__head">
-        <p class="tinkering__name mono">Experiments</p>
         <h1 class="tinkering__title">Experiments, sketches, and things I built to see what would happen.</h1>
       </header>
 
@@ -339,7 +338,6 @@
           </span>
         </a>
       </li>
-      <li class="card card--soon" aria-hidden="true"><span>More soon</span></li>
     </ul>
     </main>
   </div>

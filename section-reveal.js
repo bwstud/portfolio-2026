@@ -1,6 +1,7 @@
 /* Section reveal: a page's sections alternate between light and coloured grounds, and the change from one to the next is a
-   soft, shaped gradient pushed up through the view by the scroll. Going into a coloured section, the colour rises as a hill,
-   its middle leading; going into a light one, the light rises as a bowl, its sides leading (the "alternate" shape). On the way back up the page, both turn over and lead the other way. The edge
+   soft, shaped gradient pushed up through the view by the scroll. The shape points the way the scroll goes: on the way
+   down the page every edge points down, its middle trailing below its sides; on the way back up every edge points up.
+   Into colour it is narrow (width), into light wide (bowlWidth): the "alternate" shape. The edge
    between them is a wide gradient with a tint in it, close to the coloured side, like light through coloured glass.
 
    One canvas, behind the scrolling content, paints every ground. The sections themselves are transparent; each gets
@@ -157,7 +158,10 @@
         if (t[i] === t[i - 1]) continue;                                          // two of the same ground in a row: no edge to draw
         const intoColour = t[i] === 'colour';
         const kind = cfg.shape === 'alternate' ? (intoColour ? 'hill' : 'bowl') : cfg.shape;
-        const amp = kind === 'flat' ? 0 : (kind === 'hill' ? 1 : -1) * turn * cfg.amp * vh * Math.pow(Math.sin(Math.PI * p), cfg.swell);
+        // alternate: whatever the grounds, the middle trails the way the view travels (points down going down, up going up);
+        // a fixed 'hill' or 'bowl' keeps its own sign and only turns over with the direction
+        const sign = cfg.shape === 'alternate' ? -1 : (kind === 'hill' ? 1 : -1);
+        const amp = kind === 'flat' ? 0 : sign * turn * cfg.amp * vh * Math.pow(Math.sin(Math.PI * p), cfg.swell);
         edges.push([b, amp, Math.max(0.02, kind === 'bowl' ? cfg.bowlWidth : cfg.width), intoColour ? 1 : 0, i]);
       }
       // the ground under the middle of the view, for words that sit over several sections (a sticky column): data-ground on the layer

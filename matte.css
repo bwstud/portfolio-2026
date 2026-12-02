@@ -449,6 +449,10 @@ select.m-input { appearance: none; -webkit-appearance: none; padding-right: 30px
 /* Popover: a small module that opens from its trigger. <div class="m-pop m-panel" popover id>, opened by popovertarget */
 .m-pop { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; overflow: visible; color: inherit; }
 .m-pop:not(:popover-open) { display: none; }
+/* closing, it leaves the way it came, a step quicker; display and overlay hold it in the top layer until it has gone */
+.m-pop { opacity: 0; transform: translateY(-4px);
+  transition: opacity var(--m-exit) var(--m-ease-exit), transform var(--m-exit) var(--m-ease-exit),
+    overlay var(--m-exit) allow-discrete, display var(--m-exit) allow-discrete; }
 .m-pop:popover-open { opacity: 1; transform: none; transition: opacity var(--m-enter) var(--m-ease), transform var(--m-enter) var(--m-ease); }
 @starting-style { .m-pop:popover-open { opacity: 0; transform: translateY(-4px); } }
 /* Menu: a popover holding a list of rows. Each row is divided from the next by a recessed seam that runs the menu's
@@ -487,10 +491,21 @@ select.m-input { appearance: none; -webkit-appearance: none; padding-right: 30px
 /* Dialog and drawer: native <dialog> as a module above the bench. Open with data-dialog="id"; close with data-close */
 dialog.m-dialog { position: fixed; margin: auto; padding: 0; border: 0; flex-direction: column; width: min(420px, calc(100vw - 32px)); color: inherit; overflow: visible; }
 dialog.m-dialog:not([open]) { display: none; }
-dialog.m-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+/* Closing, the dialog and its shade go a step quicker than they came, the dialog settling back a little as it fades;
+   display and overlay hold it in the top layer until it has gone. A browser without allow-discrete closes it at once.
+   The backdrop's times carry fallbacks, as a browser that doesn't let ::backdrop inherit won't see the tokens. */
+dialog.m-dialog { opacity: 0; transform: scale(0.98);
+  transition: opacity var(--m-exit) var(--m-ease-exit), transform var(--m-exit) var(--m-ease-exit),
+    overlay var(--m-exit) allow-discrete, display var(--m-exit) allow-discrete; }
+dialog.m-dialog::backdrop { background: rgb(0 0 0 / 0);
+  transition: background var(--m-exit, 160ms) var(--m-ease-exit, ease-in),
+    overlay var(--m-exit, 160ms) allow-discrete, display var(--m-exit, 160ms) allow-discrete; }
 dialog.m-dialog[open] { opacity: 1; transform: none; transition: opacity var(--m-enter-lg) var(--m-ease), transform var(--m-enter-lg) var(--m-ease); }
-@starting-style { dialog.m-dialog[open] { opacity: 0; transform: scale(0.96); } }
-dialog.m-drawer { margin: 0 0 0 auto; width: min(360px, 100vw); height: 100dvh; max-height: none; border-radius: var(--m-radius) 0 0 var(--m-radius); }
+dialog.m-dialog[open]::backdrop { background: rgb(0 0 0 / 0.6);   /* the page dims behind it; no frosting */
+  transition: background var(--m-enter-lg, 320ms) var(--m-ease, ease-out); }
+@starting-style { dialog.m-dialog[open] { opacity: 0; transform: scale(0.96); } dialog.m-dialog[open]::backdrop { background: rgb(0 0 0 / 0); } }
+dialog.m-drawer { margin: 0 0 0 auto; width: min(360px, 100vw); height: 100dvh; max-height: none; border-radius: var(--m-radius) 0 0 var(--m-radius);
+  opacity: 1; transform: translateX(100%); }   /* a drawer goes back out the side it came from */
 @starting-style { dialog.m-drawer[open] { opacity: 1; transform: translateX(100%); } }
 .m-title { margin: 0; font: 600 var(--m-text-title)/1.2 var(--font-display, var(--m-font-text)); letter-spacing: -0.005em; color: var(--m-print-hi); }
 .m-prose { margin: 0; font: 400 var(--m-text-body)/1.5 var(--m-font-text); color: var(--m-print); text-wrap: pretty; }
@@ -522,7 +537,6 @@ dialog.m-drawer { margin: 0 0 0 auto; width: min(360px, 100vw); height: 100dvh; 
    The cap is Rust (--m-rust, the site's original warm), powder-coated with the body's speckle, unless --m-notice-cap says otherwise. Open it with showModal(); focus the dialog itself (tabindex="-1") so its key shows no focus ring until the reader tabs to it. */
 dialog.m-notice { width: min(560px, calc(100vw - 2 * var(--space-4, 16px))); color: var(--m-print); user-select: text; -webkit-user-select: text; }
 dialog.m-notice:focus { outline: none; }
-dialog.m-notice::backdrop { background: rgb(0 0 0 / 0.6); }   /* the page dims behind it; no frosting */
 .m-notice__cap { --cap: var(--m-notice-cap, var(--m-rust)); position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 32px; border-radius: var(--m-radius) var(--m-radius) 0 0;
   background: linear-gradient(180deg, color-mix(in srgb, var(--cap) 88%, #fff), var(--cap) 45%, color-mix(in srgb, var(--cap) 86%, #000)); color: var(--m-on-rust);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 -1px 0 rgb(0 0 0 / 0.3) inset; }

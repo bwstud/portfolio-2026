@@ -1420,14 +1420,6 @@
         frame.focus();
       });
     });
-
-    // ---- the rail's first button sits level with the top of the heading ----
-    const place = () => {
-      let top = 0;
-      for (let el = document.querySelector('.ds__head'); el; el = el.offsetParent) top += el.offsetTop;
-      root.style.setProperty('--rail-top', top + 'px');
-    };
-    place(); addEventListener('resize', place);
   })();
   </script>
   <script src="../../nav.js"></script>

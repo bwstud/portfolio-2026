@@ -47,9 +47,10 @@
     recordDrop: 24,             // px it starts above its resting place; negative starts below
     recordLeadMs: 450,          // it starts this long before the board's last flap lands
     recordBlur: 0,              // px of blur it starts with
-    // Touch: hover(index, t, { half, amount }) lifts a resting module's upper or lower flap, part or all of the way; spinCell(..., { flips }) turns it
-    liftDeg: 36,                // how far a flap swings out under the cursor, at its fullest
-    liftMs: 160,                // how long it takes to lift and to drop back
+    // Touch: hover(index, t, { half, amount }) presses a resting module's upper or lower flap back into the frame, part or
+    // all of the way, as a finger would; spinCell(..., { flips }) turns it
+    liftDeg: 16,                // how far a flap tips back under the cursor, at its fullest
+    liftMs: 160,                // how long it takes to go in and to come back
 
     recordEase: [0.23, 1, 0.32, 1],   // how it settles: a named ease or a cubic-bezier array
 
@@ -403,10 +404,12 @@
         const more = span > 0 ? Math.max(0, Math.min(hs / span, hs, edge - (sy + hs))) : 0;
         g.drawImage(img, 0, sy, tw, hs + more, x, y, w, span * (hs + more) / hs);
       }
-      // shading: the falling top leaf turns away from the light, the landing bottom leaf faces it. Laid over the whole
-      // leaf in one piece: shaded strip by strip, the pixel where two strips overlap took it twice and showed as a line.
-      const near = proj(0), far = proj(h);
-      g.fillStyle = leaf.half === 'top' ? `rgba(0, 0, 0, ${cfg.topShade * sin})` : `rgba(255, 255, 255, ${cfg.bottomShine * sin})`;
+      // shading: the falling top leaf turns away from the light, the landing bottom leaf faces it. Pressed back into the
+      // frame (a negative angle) it's the other way round: the top leaf tips up toward the light, the bottom one away.
+      // Laid over the whole leaf in one piece: shaded strip by strip, the pixel where two strips overlap took it twice
+      // and showed as a line.
+      const near = proj(0), far = proj(h), shade = (leaf.half === 'top') === (sin > 0);
+      g.fillStyle = shade ? `rgba(0, 0, 0, ${cfg.topShade * Math.abs(sin)})` : `rgba(255, 255, 255, ${cfg.bottomShine * Math.abs(sin)})`;
       g.beginPath();
       g.moveTo(cx - tw * near.sc / 2, near.y); g.lineTo(cx + tw * near.sc / 2, near.y);
       g.lineTo(cx + tw * far.sc / 2, far.y); g.lineTo(cx - tw * far.sc / 2, far.y);
@@ -423,6 +426,10 @@
       g.clearRect(0, 0, tw + pad * 2, th);
       g.drawImage(tile(st.top), 0, 0, tw, th / 2, pad, 0, tw, th / 2);
       g.drawImage(tile(st.bottom), 0, th / 2, tw, th / 2, pad, th / 2, tw, th / 2);
+      if (st.gap) {   // a flap pressed back leaves the dark of the housing where it sat
+        g.fillStyle = cfg.slotColor;
+        g.fillRect(pad, st.gap === 'top' ? 0 : th / 2, tw, th / 2);
+      }
       if (st.leaf) drawLeaf(g, st.leaf, slices);
       g.fillStyle = cfg.slotColor;   // the slot between the halves
       g.fillRect(pad, th / 2 - th * cfg.slotSize / 2, tw, th * cfg.slotSize);
@@ -435,15 +442,11 @@
       if (!moving) {
         const st = stateAt(m, t), up = liftAt(m, t), key = st.top + st.bottom + (up !== 0 ? up.toFixed(3) : '');
         if (m.drawn === key) return;
-        // A resting module under the cursor. Its lower flap swings up, showing the lower half of the leaf before it on
-        // the drum; or its upper flap swings forward, showing the upper half of the leaf after it.
-        const at = cfg.chars.indexOf(st.top), len = cfg.chars.length;
-        if (up > 0) {
-          const n = m.seq.length - 1;
-          const behind = n > 0 ? m.seq[n - 1] : cfg.chars[(at - 1 + len) % len];
-          drawState(m.ctx, { top: st.top, bottom: behind, leaf: { half: 'bottom', ch: st.bottom, deg: cfg.liftDeg * up } });
-        } else if (up < 0) {
-          drawState(m.ctx, { top: cfg.chars[(at + 1) % len], bottom: st.bottom, leaf: { half: 'top', ch: st.top, deg: cfg.liftDeg * -up } });
+        // A resting module under the cursor: its lower or upper flap tips back about the hinge, into the frame, as if
+        // pressed, its free edge going in furthest
+        if (up !== 0) {
+          const half = up > 0 ? 'bottom' : 'top';
+          drawState(m.ctx, { ...st, gap: half, leaf: { half, ch: half === 'top' ? st.top : st.bottom, deg: -cfg.liftDeg * Math.abs(up) } });
         } else drawState(m.ctx, st);
         m.drawn = key;
         return;
@@ -469,8 +472,8 @@
       const u = cfg.liftMs > 0 ? Math.min(Math.max((t - l.t0) / cfg.liftMs, 0), 1) : 1;
       return l.from + (l.to - l.from) * (1 - (1 - u) ** 3);
     }
-    // Lift one module's flap (index as in spinCell) and let every other one drop; null drops all. half is 'top' or
-    // 'bottom', the flap to lift, and amount is how far, from 0 (resting) to 1 (liftDeg). Calling again for the same
+    // Press one module's flap back into the frame (index as in spinCell) and let every other one come back; null releases all. half is 'top' or
+    // 'bottom', the flap to press, and amount is how far, from 0 (resting) to 1 (liftDeg). Calling again for the same
     // module moves its flap to the new amount, through rest if the other flap is asked for.
     // Returns the time the motion ends, so the caller knows how long to keep seeking.
     function hover(index, t, { half = 'bottom', amount = 1 } = {}) {

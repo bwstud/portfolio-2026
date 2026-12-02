@@ -2,7 +2,7 @@
    The signal colour, the page column, the nav as a rail of Matte keys, the off-black speckled ground,
    and the footer on its field of Slate. Each page adds its own content styles on top. */
 :root { --signal: #e08a3c; }                              /* Matte's copper: status and Result, nothing else */
-:root[data-theme="light"] { --signal: #8b5625; }           /* the same copper, darkened to read on paper */
+:root[data-theme="light"] { --signal: #ff5a00; }           /* on paper, high-viz safety orange: darkened copper read as grey-brown on the grey panels */
 
 
 .home, .foot-col { max-width: 76rem; margin: 0 auto; padding: 0 max(var(--space-4), 4vw); }
@@ -44,7 +44,7 @@
 @media (min-width: 1100px) {
   :root { --rail-w: 156px; }
   .nav { position: fixed; inset: 0 auto 0 0; height: auto; flex-direction: column; justify-content: flex-start; align-items: flex-start;
-    gap: var(--chip-gap); padding: var(--rail-top, var(--space-6)) 0 var(--space-6) var(--space-5);   /* first button level with the top of the board */ background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    gap: var(--chip-gap); padding: var(--space-6) 0 var(--space-6) var(--space-5);   /* the same on every page, the first button level with the top of the Work page's board */ background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .nav__start, .nav__links { flex-direction: column; align-items: stretch; align-self: auto; width: var(--rail-w); }
   .nav__links { flex: 1; }
   .nav .chip { width: 100%; justify-content: flex-start; }
@@ -54,7 +54,7 @@
   .nav a.chip[download] { padding-left: calc(var(--chip-px) + var(--chip-fs) + 1px + 6px); }   /* the icon (styles.css) and the gap after it */
   /* A hairline between the rail and the page, from the top of the rail's first button to the bottom of its last. It
      belongs to the page, not the rail, so that it lies under the footer: the halftone's dots close over it. */
-  body::before { content: ""; position: fixed; top: var(--rail-top, var(--space-6)); bottom: var(--space-6); width: 1px;
+  body::before { content: ""; position: fixed; top: var(--space-6); bottom: var(--space-6); width: 1px;
     left: calc(var(--space-5) + var(--rail-w) + var(--space-4)); background: var(--line); pointer-events: none; }
   /* Controls is pushed to the bottom of the rail, and its menu opens upward */
   .nav .dropdown--controls { margin-top: auto; }
@@ -148,7 +148,11 @@
 .cards.matte .card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   opacity: calc(var(--m-speckle) * var(--m-speckle-gain)); filter: var(--m-speckle-ink);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.42'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.cards.matte a.card:hover, .cards.matte a.card:focus-visible { transform: translateY(-2px); }
+/* a card lifts toward a mouse (not a finger, where the lift would stick after the tap) and goes down under a press, as a key does */
+@media not ((hover: hover) and (pointer: fine)) { .cards.matte a.card:hover, .cards.matte a.card:hover .card__thumb img { transform: none; } }   /* over styles.css's lift and zoom */
+@media (hover: hover) and (pointer: fine) { .cards.matte a.card:hover { transform: translateY(-2px); } }
+.cards.matte a.card:focus-visible { transform: translateY(-2px); }
+.cards.matte a.card:active { transform: translateY(0); transition-duration: var(--m-press); }
 .cards.matte a.card:focus-visible { outline: 2px solid var(--m-signal); outline-offset: 3px; }
 .cards.matte .card__thumb { border-radius: calc(var(--m-radius) - 8px); background: var(--m-well);
   box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))), 0 0 0 1px var(--m-edge); }

@@ -380,13 +380,6 @@
   <script src="../bison.js"></script>
   <script>
     if (window.Bison) Bison.mount(document.querySelector('.bison-run canvas'), { src: 'bison-lab/bison.png', marks: 'bison-lab/bison-marks.png', config: Bison.activeConfig() });
-    /* the rail's first button sits level with the top of the heading */
-    const place = () => {
-      let top = 0;
-      for (let el = document.querySelector('.tinkering__head'); el; el = el.offsetParent) top += el.offsetTop;
-      document.documentElement.style.setProperty('--rail-top', top + 'px');
-    };
-    place(); addEventListener('resize', place);
   </script>
 </body>
 </html>

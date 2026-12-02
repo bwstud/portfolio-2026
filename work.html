@@ -402,7 +402,8 @@
     .fields > div { grid-column: span 4; }   /* three fields of four columns, under the record's grid */
     .fields dt { padding-bottom: var(--space-2); }
     .fields dd { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
-    .fields .m-panel dt { color: var(--signal); }
+    .fields .m-panel dt { color: var(--signal); font-weight: 500; }   /* Söhne Mono Kräftig: Buch was too thin to carry the colour */
+    :root[data-theme="light"] .fields .m-panel dt { --signal: #ff2d00; }   /* on the grey card the page's high-viz orange washes out; a redder one holds */
     .fields dd + dd { margin-top: var(--space-2); }   /* a second result, on its own line */
     /* each field is the design system's Module (matte.css): a raised body, its label in a header cell, a seam, then the words */
     .fields .m-panel { display: flex; user-select: text; -webkit-user-select: text; }   /* the three side by side share a height */
@@ -1285,15 +1286,6 @@
         const x = col => flap.cell(first + col).getBoundingClientRect().left - from;
         head.style.setProperty('--project-x', x(0) + 'px');
         head.style.setProperty('--released-x', x(cols.nameCols + cols.statusCols - longest) + 'px');
-        // the rail's first button sits level with the top of the board's plate (offsets, so the arrival's rise doesn't skew it)
-        // A sticky ancestor (#work) counts where it sits unstuck: stuck, its offset includes how far the page has
-        // scrolled, which pushed the rail off the bottom of the window after a reload part way down.
-        let top = 0;
-        for (let el = document.querySelector('.sf-board.is-framed') || document.getElementById('flap'); el; el = el.offsetParent) {
-          if (getComputedStyle(el).position !== 'sticky') { top += el.offsetTop; continue; }
-          const was = el.style.position; el.style.position = 'relative'; top += el.offsetTop; el.style.position = was;
-        }
-        document.documentElement.style.setProperty('--rail-top', top + 'px');
         const rowEls = boardRows();
         // the lamps: half way across the plate's left margin, each level with the middle of its row
         const plate = keys.getBoundingClientRect();

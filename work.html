@@ -52,7 +52,7 @@
       .from-cover .endband, .from-cover .foot-col { animation: arrive-fade var(--dur-6) var(--ease-out) 360ms both; }
     }
     /* the record's field names are printed legends too */
-    .fields dt.mono, .bay__name.mono, .bay__meta.mono { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .fields dt.mono, .bay__name.mono, .bay__meta.mono, .bay__brief dt.mono, .bay__specs dt.mono { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 
     @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
     @keyframes arrive-fade { from { opacity: 0; } }
@@ -109,6 +109,9 @@
       transition: clip-path 180ms cubic-bezier(0.23, 1, 0.32, 1) 130ms, visibility 0s linear 310ms; }
     .board__dock.is-open .board__stage { visibility: visible; pointer-events: auto; clip-path: inset(-40px round var(--m-radius));
       transition: clip-path 260ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s; }
+    /* The open board's row in view is lit; the docked row under it isn't. Closing, the board stays up while it folds
+       (310ms), so its light goes at once, as the pointer's does, and the fold shows what the docked row will. */
+    :root:root .board.matte .board__dock:not(.is-open) .board__stage .board__flap .sf canvas { filter: grayscale(1); transition: filter 90ms cubic-bezier(0.23, 1, 0.32, 1); }
     .board__stage .sf-row ~ .sf-row { opacity: 0; transition: opacity 160ms ease-out; }
     .board__dock.is-open .board__stage .sf-row ~ .sf-row { opacity: 1; transition: opacity 200ms ease-out 90ms; }
     @media (prefers-reduced-motion: reduce) {
@@ -120,8 +123,8 @@
     /* A project's record */
     .bay { margin-top: var(--space-7);
       display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-7) var(--grid-gutter); scroll-margin-top: var(--space-5); }
-    .bay > div:first-child { grid-column: 1 / span 4; }   /* the words on four columns, the picture on the other eight, */
-    .bay > .bay__media { grid-column: 5 / -1; }           /* its left edge in line with the second field under it */
+    .bay > div:first-child { grid-column: 1 / span 4; grid-row: 1 / span 2; }   /* the words on four columns, down beside the picture and the fields, */
+    .bay > .bay__media { grid-column: 5 / -1; grid-row: 1; }                    /* the picture on the other eight, its left edge in line with the first field under it */
     /* With the rail (1100px and up) the page column sits beside the rail's hairline and runs to --space-5 from the window's
        edge (matte-page.css); the board runs the whole width (its script adds columns to fill it). */
     @media (min-width: 1100px) {
@@ -160,7 +163,7 @@
        picture, 320ms for each card, 60ms apart. Without the script (no .has-reveal), the records are simply there. */
     @media (prefers-reduced-motion: no-preference) {
       .has-reveal .bay:not(:first-of-type) > div:first-child > * { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--j, 0) * 50ms) both paused; }
-      .bay > div:first-child > :nth-child(2) { --j: 1; } .bay > div:first-child > :nth-child(3) { --j: 2; }   /* the name, the title, the tags: in reading order */
+      .bay > div:first-child > :nth-child(2) { --j: 1; } .bay > div:first-child > :nth-child(3) { --j: 2; } .bay > div:first-child > :nth-child(4) { --j: 3; } .bay > div:first-child > :nth-child(5) { --j: 4; }   /* the name, the title, the tags: in reading order */
       .has-reveal .bay:not(:first-of-type) > div:first-child > h2 { animation: none; }   /* the title inks in instead (below) */
       .has-reveal .bay:not(:first-of-type) .bay__media { animation: bay-drop 700ms cubic-bezier(0.23, 1, 0.32, 1) both paused; }
       .has-reveal .bay:not(:first-of-type) .fields > div { animation: bay-resolve 320ms var(--ease-out) calc(80ms + var(--i, 0) * 60ms) both paused; }
@@ -398,8 +401,20 @@
     .bay__media img { border-radius: var(--radius-sm); max-height: 26rem; width: auto; max-width: 100%; height: auto; }
     .bay__media img.is-phone { border-radius: 30px; max-height: 30rem; }
     .bay__media.is-empty { aspect-ratio: 16 / 10; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); }
-    .fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-6) var(--grid-gutter); margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--line); }
-    .fields > div { grid-column: span 4; }   /* three fields of four columns, under the record's grid */
+    .fields { grid-column: 5 / -1; grid-row: 2; align-self: start; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-6) var(--grid-gutter); margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--line); }
+    .fields > div { grid-column: span 4; }   /* two fields of four columns, under the picture */
+    /* Under the tags, the case in brief (the problem, then the theory) and the facts (role, team, time), each part
+       divided from the one before by the same hairline */
+    .bay__brief, .bay__specs { margin: var(--space-6) 0 0; }
+    .bay__brief > div { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+    .bay__brief > div + div { margin-top: var(--space-5); }
+    .bay__brief dt { padding-bottom: var(--space-2); color: var(--signal); }
+    .bay__brief dd { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
+    .bay__specs { border-bottom: 1px solid var(--line); }
+    .bay__specs > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline;
+      padding-block: var(--space-3); border-top: 1px solid var(--line); }
+    .bay__specs dt { color: var(--muted); }
+    .bay__specs dd { margin: 0; font-size: var(--step--1); line-height: 1.5; }
     .fields dt { padding-bottom: var(--space-2); }
     .fields dd { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
     .fields .m-panel dt { color: var(--signal); font-weight: 500; }   /* Söhne Mono Kräftig: Buch was too thin to carry the colour */
@@ -438,7 +453,7 @@
 
     @media (max-width: 760px) {
       .bay { row-gap: var(--space-5); }
-      .bay > div:first-child, .bay > .bay__media, .fields > div { grid-column: 1 / -1; }
+      .bay > div:first-child, .bay > .bay__media, .fields, .fields > div { grid-column: 1 / -1; grid-row: auto; }
       .fields { row-gap: var(--space-5); }
     }
   </style>
@@ -474,6 +489,10 @@
           <li><a href="cover/cymascope.html">Cymascope cover</a></li>
         </ul>
       </div>
+      <button class="theme-toggle chip" type="button" aria-label="Light mode" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
     </nav>
   </header>
   <div class="home" id="top">
@@ -508,6 +527,15 @@
           <p class="bay__name mono">Groom Lake</p>
           <h2 id="groom-lake-h">Overhauling a flagship to compete in the AI era</h2>
           <ul class="bay__meta mono"><li>Platform Redesign</li><li>Agentic Design Systems</li><li>Pervasive AI</li></ul>
+          <dl class="bay__brief">
+            <div><dt class="mono">Problem</dt><dd>Legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.</dd></div>
+            <div><dt class="mono">Theory</dt><dd><span class="slot">Theory to come</span></dd></div>
+          </dl>
+          <dl class="bay__specs">
+            <div><dt class="mono">Role</dt><dd>Lead designer</dd></div>
+            <div><dt class="mono">Team</dt><dd>Two designers and me</dd></div>
+            <div><dt class="mono">Time</dt><dd>July–October 2026</dd></div>
+          </dl>
         </div>
         <figure class="bay__media" data-hold data-wall="images/groom-lake-wall/" data-count="24" data-clips="all" data-focus data-hd data-compare="images/groom-lake-compare/"
                 data-film="images/groom-lake-hero.mp4?v=2" data-film-poster="images/groom-lake-hero-poster.webp?v=2"
@@ -518,7 +546,6 @@
                alt="The redesigned Ideagen home dashboard: a personal greeting, quick actions, an equipment calibration chart and quality indicators">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">Problem</dt><dd>Legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.</dd></div>
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a down-to-the-studs redesign of our flagship EHSQ application: an agent-first design system and overhauled core features, designed in code instead of Figma by a team I taught to work that way.</dd></div>
           <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>A working prototype in two months, in pilot customers’ hands two months later</li><li>An agentic design system that was adopted immediately by four other products</li><li>SUS increased 18 points</li></ul></dd></div>
         </dl>
@@ -601,6 +628,15 @@
           <p class="bay__name mono">Blackbird</p>
           <h2 id="blackbird-h">Agents that help workers stay safe, informed, and on task.</h2>
           <ul class="bay__meta mono"><li>Design lead, 0–1</li><li>Agentic triage</li><li>Product strategy</li><li>Offline patterns</li></ul>
+          <dl class="bay__brief">
+            <div><dt class="mono">Problem</dt><dd>Workers in far-flung, dirty and dangerous places need to react and respond to their environment, across a portfolio of separate EHS products.</dd></div>
+            <div><dt class="mono">Theory</dt><dd><span class="slot">Theory to come</span></dd></div>
+          </dl>
+          <dl class="bay__specs">
+            <div><dt class="mono">Role</dt><dd>Design lead, 0–1</dd></div>
+            <div><dt class="mono">Team</dt><dd><span class="slot">Team to come</span></dd></div>
+            <div><dt class="mono">Time</dt><dd><span class="slot">Dates to come</span></dd></div>
+          </dl>
         </div>
         <figure class="bay__media" data-reel="images/blackbird-screens/" data-light="17" data-dark="16" data-clips="mazlan-intake inspection evacuation search gate-pass mazlan-actions scan-machine home inbox tabs appearance site-admin"
                 data-label="A slowly turning ring of phones running the Blackbird mobile app in light and dark: Mazlan working out an incident report, a machine inspection, an evacuation alert, search, a gate pass, a site admin's home and more">
@@ -610,7 +646,6 @@
                alt="The Blackbird mobile app's New screen: Mazlan asks “Hi Maya, how can I help?” above a voice-first prompt, with assistants to report an incident, record an observation or mark a hazard">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">Problem</dt><dd>Workers in far-flung, dirty and dangerous places need to react and respond to their environment, across a portfolio of separate EHS products.</dd></div>
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a 0–1 project designing a new, unified app for Ideagen’s EHS portfolio. Mazlan, Ideagen’s AI, is embedded strategically throughout the experience.</dd></div>
           <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><span class="slot">A measured result goes here.</span></dd></div>
         </dl>
@@ -687,6 +722,15 @@
           <p class="bay__name mono">Mazlan Builder</p>
           <h2 id="mazlan-builder-h">Professional Services on demand, on point, ready to help.</h2>
           <ul class="bay__meta mono"><li>AX Patterns</li><li>Autonomy Levels</li><li>Judgment Gates</li></ul>
+          <dl class="bay__brief">
+            <div><dt class="mono">Problem</dt><dd>By man-hours spent, configuration was the biggest bucket of work our company had.</dd></div>
+            <div><dt class="mono">Theory</dt><dd><span class="slot">Theory to come</span></dd></div>
+          </dl>
+          <dl class="bay__specs">
+            <div><dt class="mono">Role</dt><dd>Sole designer</dd></div>
+            <div><dt class="mono">Team</dt><dd>Me and the Director of Product</dd></div>
+            <div><dt class="mono">Time</dt><dd>6 months</dd></div>
+          </dl>
         </div>
         <figure class="bay__media" data-wall="images/mazlan-wall/" data-count="21" data-clips="all" data-tilt="56" data-turn="40" data-focus data-hd
                 data-label="A drifting wall of screens from Mazlan Builder: conversations with Mazlan, module snapshots, process diagrams, requirements and specifications, in light and dark">
@@ -694,7 +738,6 @@
                alt="Mazlan Builder: a conversation with Mazlan beside the requirements it is gathering for a configuration change">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">Problem</dt><dd>By man-hours spent, configuration was the biggest bucket of work our company had.</dd></div>
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I designed Ideagen’s agentic configuration tool, Mazlan Builder, which puts the power of self-serve customization in the customers’ hands.</dd></div>
           <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd>Benchmark tasks went from hours to minutes, without losing an ounce of capability.</dd></div>
         </dl>
@@ -819,7 +862,7 @@
   <script src="split-flap-versions.js"></script>
   <script src="sheet-versions.js"></script>   <!-- the project sheet's peek, as tuned in the Peek Lab -->
   <script src="section-reveal-versions.js"></script>   <!-- the project sheet's sections: their change of ground, as tuned in the Reveal Lab -->
-  <script src="section-reveal.js?v=2"></script>
+  <script src="section-reveal.js?v=4"></script>
   <script>
     /* Each record comes in as one tight sequence, in reading order: its name flips in, then its title inks in, then its
        tags slide in, then the cards below resolve. A record below the first starts when its words come an eighth of the

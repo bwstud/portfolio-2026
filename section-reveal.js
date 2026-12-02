@@ -1,6 +1,6 @@
 /* Section reveal: a page's sections alternate between light and coloured grounds, and the change from one to the next is a
    soft, shaped gradient pushed up through the view by the scroll. Going into a coloured section, the colour rises as a hill,
-   its middle leading; going into a light one, the light rises as a bowl, its sides leading (the "alternate" shape). The edge
+   its middle leading; going into a light one, the light rises as a bowl, its sides leading (the "alternate" shape). On the way back up the page, both turn over and lead the other way. The edge
    between them is a wide gradient with a tint in it, close to the coloured side, like light through coloured glass.
 
    One canvas, behind the scrolling content, paints every ground. The sections themselves are transparent; each gets
@@ -115,6 +115,9 @@
     // each section's ground: its own data-tone, or alternating from the first
     const tones = () => sections.map((s, i) => s.dataset.srTone || (((i % 2 === 0) === (cfg.first !== 'light')) ? 'colour' : 'light'));
     let W = 0, H = 0, dpr = 1, queued = false;
+    // which way the view is travelling: a hill leads the way it goes, up through the view on the way down the page, down
+    // through it on the way back up. turn eases between 1 and -1 so a reversal part way through a change doesn't snap.
+    let lastY = null, heading = 1, turn = 1, turnAt = 0;
     function size() {
       const r = win ? { width: innerWidth, height: innerHeight } : layer.getBoundingClientRect();
       W = Math.max(1, r.width); H = Math.max(1, r.height); dpr = Math.min(devicePixelRatio || 1, 1.5);   // a soft gradient needs few pixels
@@ -127,6 +130,11 @@
       const t = tones(), top0 = win ? 0 : layer.getBoundingClientRect().top;
       const view = win ? { top: 0, h: innerHeight } : (() => { const r = scroller.getBoundingClientRect(); return { top: r.top - top0, h: r.height }; })();
       const vh = view.h, soft = cfg.soft * vh, reach = soft + cfg.amp * vh;
+      const sy = win ? scrollY : scroller.scrollTop, nowT = performance.now();
+      if (lastY !== null && Math.abs(sy - lastY) > 0.5) heading = sy > lastY ? 1 : -1;
+      lastY = sy;
+      turn += (heading - turn) * Math.min(1, Math.min(32, nowT - turnAt) / 120); turnAt = nowT;
+      if (Math.abs(heading - turn) < 0.01) turn = heading; else update();
       const edges = [];
       let above = 0;
       for (let i = 1; i < sections.length; i++) {
@@ -149,7 +157,7 @@
         if (t[i] === t[i - 1]) continue;                                          // two of the same ground in a row: no edge to draw
         const intoColour = t[i] === 'colour';
         const kind = cfg.shape === 'alternate' ? (intoColour ? 'hill' : 'bowl') : cfg.shape;
-        const amp = kind === 'flat' ? 0 : (kind === 'hill' ? 1 : -1) * cfg.amp * vh * Math.pow(Math.sin(Math.PI * p), cfg.swell);
+        const amp = kind === 'flat' ? 0 : (kind === 'hill' ? 1 : -1) * turn * cfg.amp * vh * Math.pow(Math.sin(Math.PI * p), cfg.swell);
         edges.push([b, amp, Math.max(0.02, kind === 'bowl' ? cfg.bowlWidth : cfg.width), intoColour ? 1 : 0, i]);
       }
       // the ground under the middle of the view, for words that sit over several sections (a sticky column): data-ground on the layer

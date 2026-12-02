@@ -1,8 +1,8 @@
 /* The Matte page: what the work page and the Experiments page share. Load after styles.css and matte.css.
    The signal colour, the page column, the nav as a rail of Matte keys, the off-black speckled ground,
    and the footer on its field of Slate. Each page adds its own content styles on top. */
-:root { --signal: #e08a3c; }                              /* Matte's copper: status and Result, nothing else */
-:root[data-theme="light"] { --signal: #ff5a00; }           /* on paper, high-viz safety orange: darkened copper read as grey-brown on the grey panels */
+:root { --signal: #e05544; }                              /* Matte's vermilion: status and Result, nothing else */
+:root[data-theme="light"] { --signal: #b34436; }           /* on paper, vermilion deepened to 80% so labels in it read (4.9:1) */
 
 
 .home, .foot-col { max-width: 76rem; margin: 0 auto; padding: 0 max(var(--space-4), 4vw); }
@@ -48,6 +48,7 @@
   .nav__start, .nav__links { flex-direction: column; align-items: stretch; align-self: auto; width: var(--rail-w); }
   .nav__links { flex: 1; }
   .nav .chip { width: 100%; justify-content: flex-start; }
+  .nav .theme-toggle.chip { justify-content: center; }   /* the light/dark key is a square with only an icon: it sits in the middle */
   /* LinkedIn and brian.md have no lamp (they leave the site or download), but keep the lamp's room empty, so every
      label in the rail starts on one line. brian.md's icon comes after its label, so it keeps the icon's room too. */
   .nav a.chip:is([target], [download])::before { content: ""; flex: none; width: 5px; margin-right: 2px; }
@@ -58,7 +59,7 @@
     left: calc(var(--space-5) + var(--rail-w) + var(--space-4)); background: var(--line); pointer-events: none; }
   /* Controls is pushed to the bottom of the rail, and its menu opens upward */
   .nav .dropdown--controls { margin-top: auto; }
-  .nav .dropdown--controls .dropdown__menu { top: auto; bottom: calc(100% + var(--space-3)); left: 0; right: auto; }
+  .nav .dropdown--controls .dropdown__menu { top: auto; bottom: calc(100% + var(--space-3)); left: 0; right: auto; --m-from-y: 4px; }   /* it opens upward, so it comes up from its key */
   /* the column starts one --space-4 past the hairline, the same gap as between the rail's buttons and the hairline */
   .home, .foot-col { max-width: none; margin-left: calc(var(--space-5) + var(--rail-w) + var(--space-4) + 1px); margin-right: 0;
     padding-left: var(--space-4); padding-right: var(--space-5); }

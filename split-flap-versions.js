@@ -344,9 +344,9 @@ window.SPLIT_FLAP_VERSIONS = {
       "savedAt": "2026-11-18T18:00:43.289Z",
       "config": {
         "lines": [
-          "GROOM LAKE|1014",
-          "BLACKBIRD|DELAYED",
-          "MAZLAN BUILDER|1002"
+          "GROOM LAKE|LIVE",
+          "BLACKBIRD|PILOT",
+          "MAZLAN BUILDER|LIVE"
         ],
         "chars": " ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
         "flipMs": 100,

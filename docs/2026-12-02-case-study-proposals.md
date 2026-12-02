@@ -76,6 +76,8 @@ Problem: *By man-hours spent, configuration was the biggest bucket of work our c
 
 ## 2. Timeline
 
+> **Applied to `work.html` and `bio.html` on 2 December, not yet committed.** Final dates: Mazlan Builder design February–June 2026, beta August, live October; Groom Lake design July–August, implementation September–October, live November; Blackbird August–October (3 months: "In four months" became "In three months", and "fall 2026" was dropped). Still open: the board's last column (A, B or C below). The proposals below are kept as written for the record.
+
 **The order:** Mazlan Builder (February–June 2026) → Groom Lake (July–August, all of your attention; live now) → Blackbird (September–October, main project). Alongside Blackbird, you supported Groom Lake's implementation and Mazlan Builder's launch.
 
 **The principle:** each project gets a *main focus* period and, where it applies, a *then* period. The order is told once, in plain words, in each intro and in the Bio.

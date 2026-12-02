@@ -1,8 +1,8 @@
 /* The Matte page: what the work page and the Experiments page share. Load after styles.css and matte.css.
    The signal colour, the page column, the nav as a rail of Matte keys, the off-black speckled ground,
    and the footer on its field of Slate. Each page adds its own content styles on top. */
-:root { --signal: #e05544; }                              /* Matte's vermilion: status and Result, nothing else */
-:root[data-theme="light"] { --signal: #b34436; }           /* on paper, vermilion deepened to 80% so labels in it read (4.9:1) */
+:root { --signal: #e08a3c; }                              /* Matte's copper: status and Result, nothing else */
+:root[data-theme="light"] { --signal: #e05544; }           /* in light mode, Matte's vermilion */
 
 
 .home, .foot-col { max-width: 76rem; margin: 0 auto; padding: 0 max(var(--space-4), 4vw); }
@@ -90,7 +90,8 @@
    Everything mixed from Night (lines, surfaces, muted text) follows, so the greys stay neutral. */
 :root:not([data-theme="light"]) { --c-night: #0d0d0e; }
 :root:not([data-theme="light"]) { --page-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .126 -.059'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }   /* the ground's grain, for surfaces that match it (the Work page's project sheet) */
-:root:not([data-theme="light"]) body { background: var(--ground) var(--page-speckle); }
+:root[data-theme="light"] { --page-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 -.09'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }   /* in light mode the same grain as dark flecks on the paper */
+body { background: var(--ground) var(--page-speckle); }
 
 .foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-6) var(--grid-gutter); }
 .foot > * { grid-column: span 4; }   /* three columns of four */
@@ -136,7 +137,10 @@
   background: var(--m-well); box-shadow: 0 0 0 1px var(--m-edge), 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))); overflow: hidden; }
 .bison-run__window::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;   /* the recess's lip, over the picture */
   box-shadow: 0 2px 4px rgb(0 0 0 / calc(0.9 * var(--m-shade))) inset, 0 0 0 1px rgb(0 0 0 / 0.35) inset; }
-:root[data-theme="light"] .bison-run__window { color: var(--c-night); }
+:root[data-theme="light"] .bison-run.m-panel { background: linear-gradient(var(--chip-angle, 180deg), var(--chip-top-l), color-mix(in srgb, var(--chip-top-l) 72%, var(--chip-bottom-l))); box-shadow: var(--chip-shadow-l); }   /* the buttons' paint, as the Work page's cards */
+:root[data-theme="light"] .bison-run.m-panel::before { opacity: var(--chip-grain, 0); }
+:root[data-theme="light"] .bison-run__window { --bison-gain: 1.9; color: var(--c-night); background: hsl(var(--m-hue) 95%); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 1px 0 rgb(255 255 255 / 0.8); }   /* in light mode a pale screen, so the dark type reads */
+:root[data-theme="light"] .bison-run__window::after { box-shadow: 0 2px 4px rgb(0 0 0 / 0.12) inset, 0 0 0 1px rgb(0 0 0 / 0.08) inset; }
 .bison-run canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---- The card: one experiment on the Experiments wall, and the design system's specimen of it. ---- */

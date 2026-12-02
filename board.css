@@ -58,6 +58,11 @@
 .board.matte .sf-board.is-framed::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   opacity: calc(var(--m-speckle) * var(--m-speckle-gain)); filter: var(--m-speckle-ink);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.42'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* in light mode the plate takes the nav buttons' paint (the Button Lab's light colours and shadow, styles.css): near-white,
+   a soft lip and shadow, no grain, so it reads as one family with the keys */
+:root[data-theme="light"] .board.matte:not(.matte--dark) .sf-board.is-framed { background: linear-gradient(var(--chip-angle, 180deg), var(--chip-top-l, #fff), var(--chip-bottom-l, #dedede));
+  box-shadow: var(--chip-shadow-l, inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1.5px 0 rgb(106 106 108 / 0.15), 0 2.5px 10px rgb(0 0 0 / 0.11)); }
+:root[data-theme="light"] .board.matte:not(.matte--dark) .sf-board.is-framed::before { opacity: var(--chip-grain, 0); }
 .board.matte .is-framed .sf { background: var(--m-well); box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))), 0 0 0 1px var(--m-edge); }
 .board.matte .board__flap .sf canvas { filter: grayscale(1); }
 .board.matte .board__flap .sf-row.is-hover .sf canvas { filter: grayscale(1) contrast(.9657) brightness(1.0175); }

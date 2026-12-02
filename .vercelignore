@@ -29,6 +29,8 @@
 !bb-reel.css
 !vendor
 !board.css
+!card-tune.js
+!card-versions.js
 !sheet-versions.js
 !halftone-versions.js
 !bison.js

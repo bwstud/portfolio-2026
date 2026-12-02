@@ -26,7 +26,7 @@
   --m-speckle: 0.16;                  /* how much grain shows in the paint */
   --m-speckle-gain: 1;                /* a grey body needs more of it to show */
   --m-speckle-ink: none;              /* pale flecks on a dark body; invert(1) turns them dark for a grey one */
-  --m-accent: #e08a3c;                /* copper: the accent as a fill, on keys, pads and badges */
+  --m-accent: #e08a3c;                /* copper: the accent as a fill, on keys, pads and badges. In light mode it is vermilion (below) */
   --m-signal: var(--m-accent);        /* the accent as a mark on the body: value rings, lamps, focus, links */
   --m-radius: var(--radius-2xl, 16px);     /* body corners. Shape, space, type and motion come from the site's tokens */
   --m-radius-key: var(--radius-sm, 6px);
@@ -53,9 +53,10 @@
   --m-light-off: var(--dur-4, 220ms);
   --m-enter: var(--dur-4, 220ms);
   --m-enter-lg: var(--dur-5, 320ms);
-  --m-exit: var(--dur-3, 160ms);
+  --m-exit: var(--dur-3, 160ms);      /* each exit is one step quicker than its entrance: --m-enter leaves in --m-exit, */
+  --m-exit-lg: var(--dur-4, 220ms);   /* --m-enter-lg in --m-exit-lg */
   --m-ease: var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
-  --m-ease-exit: var(--ease-in, cubic-bezier(0.4, 0, 1, 1));
+  --m-ease-exit: var(--m-ease);       /* leaving takes the same strong ease-out: the person has decided, so it goes at once */
   --m-ease-detent: var(--ease-detent, cubic-bezier(0.34, 1.3, 0.64, 1));
 
   --m-layer-sticky: 10;               /* stacking order. Popovers and dialogs use the browser's top layer */
@@ -68,6 +69,13 @@
   --m-body-lo: hsl(var(--m-hue) calc((var(--m-tone) - 2) * 1%));
   --m-cap-hi: hsl(var(--m-hue) calc((var(--m-tone) + 7.5) * 1%));   /* raised parts: knob caps, keys, thumbs */
   --m-cap: hsl(var(--m-hue) calc((var(--m-tone) + 1.5) * 1%));
+  --m-key-hi: var(--m-cap-hi);        /* a key's cap, its outline, the wall under it and its shadow: the finish can make keys lighter */
+  --m-key-lo: var(--m-cap);
+  --m-key-edge: var(--m-edge);
+  --m-key-wall: var(--m-wall);
+  --m-key-depth: 3px;
+  --m-key-drop: 0 6px 7px rgb(0 0 0 / calc(0.5 * var(--m-shade)));
+  --m-key-drop-down: 0 2px 3px rgb(0 0 0 / calc(0.5 * var(--m-shade)));   /* pressed */
   --m-knurl-hi: hsl(var(--m-hue) calc((var(--m-tone) + 4) * 1%));
   --m-knurl-lo: hsl(var(--m-hue) calc((var(--m-tone) - 2) * 1%));
   --m-well: #0a0a0a;                  /* recesses cut into the body: slots, the groove under a knob */
@@ -132,7 +140,7 @@
   --m-gloss: 4.5;
   --m-speckle-gain: 2.2;
   --m-speckle-ink: invert(1);
-  --m-iron: #4c4d52; --m-iron-lift: 0;   /* the filings in a key's paint (filings.js): dark iron on a grey body, darker still at the tips */
+  --m-iron: #8a8b90; --m-iron-lift: 0;   /* marks the light finish for the filings in a key's paint (filings.js); their colour and lift are tuned in the Button Lab (lightColor, lightLift) */
   --m-metal-hi: #fbfbfc;              /* silver */
   --m-metal: #b4b5b9;
   --m-metal-lo: #77787d;
@@ -159,8 +167,17 @@
   --m-warn: #5d3d00;
   --m-danger: #802213;
   --m-info: #1a4862;
-  --m-signal: color-mix(in srgb, var(--m-accent) 50%, #000);   /* copper is too pale to mark a pale body */
+  --m-accent: #e05544;               /* in light mode the accent is vermilion, the red-orange of a record key */
+  --m-signal: var(--m-accent);
   --m-hover-lift: 0.965;
+  /* keys in pale paint: near the paper, a soft outline and a shallow wall, so they don't sit heavy and dark on a light page */
+  --m-key-hi: hsl(var(--m-hue) calc((var(--m-tone) + 19) * 1%));
+  --m-key-lo: hsl(var(--m-hue) calc((var(--m-tone) + 13) * 1%));
+  --m-key-edge: rgb(0 0 0 / 0.16);
+  --m-key-wall: hsl(var(--m-hue) calc((var(--m-tone) - 6) * 1%));
+  --m-key-depth: 2px;
+  --m-key-drop: 0 2px 3px rgb(0 0 0 / 0.1);
+  --m-key-drop-down: 0 1px 1px rgb(0 0 0 / 0.08);
 }
 
 .matte button { appearance: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; background: none; }
@@ -290,12 +307,12 @@
 
 /* ---- Key: a low soft key that sinks when pressed. A latching key carries a lamp; a pad lights whole. ---- */
 .matte .m-key { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 40px; height: 28px; margin-bottom: 3px; padding: 0 12px;
-  border-radius: var(--m-radius-key); color: var(--m-print); background: linear-gradient(180deg, var(--m-cap-hi), var(--m-cap));
+  border-radius: var(--m-radius-key); color: var(--m-print); background: linear-gradient(180deg, var(--m-key-hi), var(--m-key-lo));
   font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; touch-action: manipulation;
-  box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-edge), 0 3px 0 var(--m-wall), 0 6px 7px rgb(0 0 0 / calc(0.5 * var(--m-shade)));
+  box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-key-edge), 0 var(--m-key-depth) 0 var(--m-key-wall), var(--m-key-drop);
   transition: color var(--m-hover), background var(--m-hover), transform var(--m-release) var(--m-ease), box-shadow var(--m-release) var(--m-ease); }
 .matte .m-key:hover, .matte .m-key.is-hover { color: var(--m-print-hi); }
-.matte .m-key:active, .matte .m-key.is-down { transition-duration: var(--m-press); transform: translateY(2px); box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))) inset, 0 0 0 1px var(--m-edge), 0 1px 0 var(--m-wall), 0 2px 3px rgb(0 0 0 / calc(0.5 * var(--m-shade))); }
+.matte .m-key:active, .matte .m-key.is-down { transition-duration: var(--m-press); transform: translateY(calc(var(--m-key-depth) - 1px)); box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))) inset, 0 0 0 1px var(--m-key-edge), 0 1px 0 var(--m-key-wall), var(--m-key-drop-down); }
 .m-key svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .matte .m-key--pad { width: 34px; min-width: 0; height: 34px; padding: 0; }
 .matte .m-key--pad[aria-pressed="true"] { background: linear-gradient(180deg, var(--m-pad-on-hi), var(--m-pad-on-lo)); box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 0 0 1px var(--m-edge), 0 3px 0 var(--m-wall), 0 0 12px color-mix(in srgb, var(--m-pad-on-hi) 30%, transparent); }
@@ -446,15 +463,29 @@ select.m-input { appearance: none; -webkit-appearance: none; padding-right: 30px
 .matte .m-tabs [role="tab"][aria-selected="true"] { color: var(--m-print-hi); }
 .m-tabs [role="tab"][aria-selected="true"]::after { background: var(--m-signal); box-shadow: 0 0 5px color-mix(in srgb, var(--m-signal) 70%, transparent); }
 
+/* ---- Coming and going. A part that appears and disappears says once where it comes from, and it arrives from there and
+        leaves back to it: --m-from-x, --m-from-y, --m-from-scale, and --m-from-opacity (0 unless it slides in solid).
+        Leaving is one step quicker than arriving (--m-in and --m-out: --m-enter and --m-exit, or the -lg pair for a
+        big part), on the same strong ease-out. Popovers, dialogs, drawers and toasts are built on it; any other part
+        takes it with .m-appear. A part shows by its own state ([open], :popover-open, .is-open) or by Matte.show(el),
+        and Matte.leave(el) sends it off and hides or removes it once it has gone. display and overlay hold a closing
+        part in place until it has gone. With reduced motion, parts still fade both ways but do not move. */
+.m-appear, .m-pop, dialog.m-dialog, .m-toast { --m-in: var(--m-enter); --m-out: var(--m-exit);
+  opacity: var(--m-from-opacity, 0); translate: var(--m-from-x, 0px) var(--m-from-y, 0px); scale: var(--m-from-scale, 1);
+  transition: opacity var(--m-out) var(--m-ease-exit), translate var(--m-out) var(--m-ease-exit), scale var(--m-out) var(--m-ease-exit),
+    overlay var(--m-out) allow-discrete, display var(--m-out) allow-discrete; }
+:is(.m-appear, .m-pop, dialog.m-dialog, .m-toast):is(.is-in, .is-open, [open], :popover-open) { opacity: 1; translate: 0 0; scale: 1;
+  transition-duration: var(--m-in); transition-timing-function: var(--m-ease); }
+@starting-style { :is(.m-appear, .m-pop, dialog.m-dialog, .m-toast):is(.is-in, .is-open, [open], :popover-open) {
+  opacity: var(--m-from-opacity, 0); translate: var(--m-from-x, 0px) var(--m-from-y, 0px); scale: var(--m-from-scale, 1); } }
+.m-appear[hidden] { display: none; }   /* over a panel's own display, so hidden holds */
+:is(.m-appear, .m-pop, dialog.m-dialog, .m-toast).is-leaving { opacity: var(--m-from-opacity, 0); translate: var(--m-from-x, 0px) var(--m-from-y, 0px); scale: var(--m-from-scale, 1);
+  transition-duration: var(--m-out); transition-timing-function: var(--m-ease-exit); }
+
 /* Popover: a small module that opens from its trigger. <div class="m-pop m-panel" popover id>, opened by popovertarget */
 .m-pop { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; overflow: visible; color: inherit; }
 .m-pop:not(:popover-open) { display: none; }
-/* closing, it leaves the way it came, a step quicker; display and overlay hold it in the top layer until it has gone */
-.m-pop { opacity: 0; transform: translateY(-4px);
-  transition: opacity var(--m-exit) var(--m-ease-exit), transform var(--m-exit) var(--m-ease-exit),
-    overlay var(--m-exit) allow-discrete, display var(--m-exit) allow-discrete; }
-.m-pop:popover-open { opacity: 1; transform: none; transition: opacity var(--m-enter) var(--m-ease), transform var(--m-enter) var(--m-ease); }
-@starting-style { .m-pop:popover-open { opacity: 0; transform: translateY(-4px); } }
+.m-pop { --m-from-y: -4px; }   /* it comes down a little from its trigger (coming and going, above) */
 /* Menu: a popover holding a list of rows. Each row is divided from the next by a recessed seam that runs the menu's
    full width, so a menu reads as a stack of fitted parts, never a bare list. A menu can open with a head
    (.m-menu__head, with .m-legend .m-legend--dim): it is as tall as a row, sits on the same left edge as the rows' text,
@@ -491,22 +522,18 @@ select.m-input { appearance: none; -webkit-appearance: none; padding-right: 30px
 /* Dialog and drawer: native <dialog> as a module above the bench. Open with data-dialog="id"; close with data-close */
 dialog.m-dialog { position: fixed; margin: auto; padding: 0; border: 0; flex-direction: column; width: min(420px, calc(100vw - 32px)); color: inherit; overflow: visible; }
 dialog.m-dialog:not([open]) { display: none; }
-/* Closing, the dialog and its shade go a step quicker than they came, the dialog settling back a little as it fades;
-   display and overlay hold it in the top layer until it has gone. A browser without allow-discrete closes it at once.
-   The backdrop's times carry fallbacks, as a browser that doesn't let ::backdrop inherit won't see the tokens. */
-dialog.m-dialog { opacity: 0; transform: scale(0.98);
-  transition: opacity var(--m-exit) var(--m-ease-exit), transform var(--m-exit) var(--m-ease-exit),
-    overlay var(--m-exit) allow-discrete, display var(--m-exit) allow-discrete; }
+/* A dialog is a big part: it grows a little into place, and settles back as it goes (coming and going, above). Its shade
+   comes and goes with it. The backdrop's times carry fallbacks, as a browser that doesn't let ::backdrop inherit won't
+   see the tokens. A browser without allow-discrete closes it at once. */
+dialog.m-dialog { --m-in: var(--m-enter-lg); --m-out: var(--m-exit-lg); --m-from-scale: 0.96; }
 dialog.m-dialog::backdrop { background: rgb(0 0 0 / 0);
-  transition: background var(--m-exit, 160ms) var(--m-ease-exit, ease-in),
-    overlay var(--m-exit, 160ms) allow-discrete, display var(--m-exit, 160ms) allow-discrete; }
-dialog.m-dialog[open] { opacity: 1; transform: none; transition: opacity var(--m-enter-lg) var(--m-ease), transform var(--m-enter-lg) var(--m-ease); }
+  transition: background var(--m-exit-lg, 220ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1)),
+    overlay var(--m-exit-lg, 220ms) allow-discrete, display var(--m-exit-lg, 220ms) allow-discrete; }
 dialog.m-dialog[open]::backdrop { background: rgb(0 0 0 / 0.6);   /* the page dims behind it; no frosting */
-  transition: background var(--m-enter-lg, 320ms) var(--m-ease, ease-out); }
-@starting-style { dialog.m-dialog[open] { opacity: 0; transform: scale(0.96); } dialog.m-dialog[open]::backdrop { background: rgb(0 0 0 / 0); } }
+  transition: background var(--m-enter-lg, 320ms) var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+@starting-style { dialog.m-dialog[open]::backdrop { background: rgb(0 0 0 / 0); } }
 dialog.m-drawer { margin: 0 0 0 auto; width: min(360px, 100vw); height: 100dvh; max-height: none; border-radius: var(--m-radius) 0 0 var(--m-radius);
-  opacity: 1; transform: translateX(100%); }   /* a drawer goes back out the side it came from */
-@starting-style { dialog.m-drawer[open] { opacity: 1; transform: translateX(100%); } }
+  --m-from-x: 100%; --m-from-scale: 1; --m-from-opacity: 1; }   /* a drawer slides in solid from the side, and goes back out it */
 .m-title { margin: 0; font: 600 var(--m-text-title)/1.2 var(--font-display, var(--m-font-text)); letter-spacing: -0.005em; color: var(--m-print-hi); }
 .m-prose { margin: 0; font: 400 var(--m-text-body)/1.5 var(--m-font-text); color: var(--m-print); text-wrap: pretty; }
 .m-cell--end { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
@@ -527,9 +554,7 @@ dialog.m-drawer { margin: 0 0 0 auto; width: min(360px, 100vw); height: 100dvh; 
 .m-toasts { position: fixed; z-index: var(--m-layer-toast); left: 50%; bottom: 24px; translate: -50% 0; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .m-toast { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--m-radius-well); background: var(--m-glass); color: var(--m-lit);
   font: 400 var(--m-text-small)/1 var(--m-font); letter-spacing: 0.04em; box-shadow: 0 0 0 1px var(--m-edge), 0 12px 24px rgb(0 0 0 / calc(0.5 * var(--m-shade)));
-  animation: m-toast-in var(--m-enter) var(--m-ease); }
-.m-toast.is-leaving { opacity: 0; transform: translateY(8px); transition: opacity var(--m-exit) var(--m-ease-exit), transform var(--m-exit) var(--m-ease-exit); }
-@keyframes m-toast-in { from { opacity: 0; transform: translateY(8px); } }
+  --m-from-y: 8px; }   /* it rises a little from the foot of the screen, and sinks back as it goes */
 
 /* Notice: a dialog that holds the reader for one thing they should know before they go on. A coloured cap carries a large
    title; the words sit on the body below; a Matte key at the foot puts it away.
@@ -586,11 +611,9 @@ progress.m-progress::-moz-progress-bar { background: var(--m-meter-on); }
 .m-list li > :last-child:not(:first-child) { margin-left: auto; font: 400 var(--m-text-small)/1 var(--m-font); color: var(--m-print-dim); }
 
 @media (prefers-reduced-motion: reduce) {
-  .matte { --m-press: 0ms; --m-release: 0ms; --m-travel: 0ms; --m-travel-lg: 0ms; --m-exit: 0ms; --m-light-off: var(--dur-2, 110ms); }
-  .m-pop:popover-open, dialog.m-dialog[open] { transition-property: opacity; }      /* overlays fade and do not move */
-  .m-toast { animation-name: m-fade-in; }
-  .m-toast.is-leaving { transform: none; }
+  .matte { --m-press: 0ms; --m-release: 0ms; --m-travel: 0ms; --m-travel-lg: 0ms; --m-light-off: var(--dur-2, 110ms); }
+  /* parts that come and go fade in and out, and do not move */
+  .m-appear, .m-pop, dialog.m-dialog, .m-toast { --m-from-x: 0px !important; --m-from-y: 0px !important; --m-from-scale: 1 !important; --m-from-opacity: 0 !important; }
   .m-led--busy, .m-skeleton { animation: none; }
   .m-led--busy { background: var(--m-signal); }
 }
-@keyframes m-fade-in { from { opacity: 0; } }

@@ -17,22 +17,26 @@
   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="matte.css?v=16">   <!-- the Matte system: the nav keys and the menu -->
+  <link rel="stylesheet" href="matte.css?v=17">   <!-- the Matte system: the nav keys and the menu -->
   <link rel="stylesheet" href="matte-page.css">                          <!-- the page shared with the work page: rail nav, off-black ground -->
   <style>
     /* Bio: a page of its own, laid out like the work page (work.html), with the same nav rail.
        Colours, spacing and type come from the tokens in styles.css. */
     .home { padding-bottom: var(--space-9); }
     .top { padding-top: calc(var(--space-7) + var(--space-5)); }
-    /* 110px, eased down on narrow screens so it fits; trimmed to its capitals so the letters, not the line box, sit on the top line */
-    .page h1 { font: 600 var(--step-7)/1.05 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0;
+    /* the size of a project's tagline on the work page (work.html .bay h2); trimmed to its capitals so the letters, not the line box, sit on the top line */
+    .page h1 { font: 600 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0;
       text-box: trim-both cap alphabetic; }
     .page__body { margin-top: var(--space-8); }   /* its columns: .page in matte-page.css */
     .page__body.is-empty { opacity: .6; }
-    .page__body p { margin: 0; font-size: var(--step-2); line-height: 1.35; text-wrap: pretty; }
+    /* the words in the work page's record style (work.html .bay__brief): body at step 0 on an open leading */
+    .page__body p { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
     .page__body p + p { margin-top: var(--space-4); }
     /* the time-period legends that break the story into eras: a small mono legend, more room above than below */
-    .page__era { margin: var(--space-8) 0 var(--space-3); letter-spacing: 0.1em; text-transform: uppercase; }
+    /* the eras as the records' legends (Problem, Theory): mono capitals in the signal colour, each era divided from the
+       one before by the same hairline */
+    .page__era { margin: var(--space-6) 0 0; padding: var(--space-4) 0 var(--space-2); border-top: 1px solid var(--line);
+      font: 400 var(--step--1)/1.5 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--signal); }
     .page__era:first-child { margin-top: 0; }
     .page h1:focus { outline: none; }   /* focus lands here after Back to top, for keyboards; it is not a control */
     /* the keys: Download resume under the photo, Back to top after the last paragraph */
@@ -40,7 +44,7 @@
     .page__photo .page__keys { justify-content: flex-end; }
     .home .page__keys a { text-decoration: none; }   /* a key, not a text link */
     .page__body .page__keys { margin-top: var(--space-7); }
-    @media (min-width: 1100px) { .top { padding-top: var(--space-9); } }   /* the headline sits well down from the top edge, below the rail's first button */
+    @media (min-width: 1100px) { .top { padding-top: var(--space-9); } }   /* the title sits well down from the top edge, below the rail's first button */
 
     /* the photo: under the heading on phones; beside the text from 761px, four columns wide, its top level with the
        first paragraph, and it stays in view while the text scrolls past */
@@ -63,7 +67,9 @@
     .page__photo .page__keys { margin: 0; padding: var(--space-4) var(--space-4) calc(var(--space-4) + 3px); }   /* + the key's 3px wall */
     @media (min-width: 761px) {
       .page > .page__body { grid-row: 2; }
-      .page > .page__photo { grid-row: 2; grid-column: 9 / -1; align-self: start; position: sticky; top: var(--space-7);
+      .page > h1 { grid-row: 1; grid-column: 1 / 9; }   /* beside the photo, not across it */
+      .page > .page__photo { grid-row: 1 / span 2; grid-column: 9 / -1;   /* level with the title: its top on the title's capitals */
+        align-self: start; position: sticky; top: var(--space-7); margin-top: 0;
         max-width: none; }
     }
     /* from 1300px: the text one column wider than matte-page.css sets it, and the photo one column further right */

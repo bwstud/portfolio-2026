@@ -22,7 +22,7 @@
     const stage = view.parentElement, ctx = view.getContext('2d');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     let sheet = null, frames = 0, grid = [], T, Hh, M, K;
-    let cols = 0, rws = 0, ox = 0, oy = 0, W = 0, H = 0, dpr = 1, font = '', ink = '#fff';
+    let cols = 0, rws = 0, ox = 0, oy = 0, W = 0, H = 0, dpr = 1, font = '', ink = '#fff', gain = 1;   // gain: the page can strengthen the type (light mode)
     let at = 0, last = 0, enterAt = null, seen = false, inView = false, dirty = true, px = -1e5, py = -1e5;
 
     const picture = src => new Promise((done, fail) => { const img = new Image(); img.onload = () => done(img); img.onerror = fail; img.src = src; });
@@ -32,7 +32,7 @@
     function face() {
       const css = getComputedStyle(view);
       const family = css.getPropertyValue('--font-mono').trim() || 'ui-monospace, Menlo, monospace';
-      font = `500 ${((cfg.cellNow || cfg.cell) * cfg.glyph / 100).toFixed(2)}px ${family}`; ink = css.color || '#fff'; dirty = true;
+      font = `500 ${((cfg.cellNow || cfg.cell) * cfg.glyph / 100).toFixed(2)}px ${family}`; ink = css.color || '#fff'; gain = Number(css.getPropertyValue('--bison-gain')) || 1; dirty = true;
     }
     // the grid over the animal's frame, as large as the stage allows, and every frame of the stride averaged down to it
     function layout() {
@@ -125,11 +125,11 @@
       ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ink;
       for (let l = 0; l < levels; l++) {
         const list = buckets[l], ch = ramp[l], bright = levels > 1 ? cfg.dim + (cfg.bright - cfg.dim) * l / (levels - 1) : cfg.bright;
-        for (let j = 0; j < list.length; j += 3) { ctx.globalAlpha = bright * list[j + 2]; ctx.fillText(ch, list[j], list[j + 1]); }
+        for (let j = 0; j < list.length; j += 3) { ctx.globalAlpha = Math.min(1, gain * bright * list[j + 2]); ctx.fillText(ch, list[j], list[j + 1]); }
       }
       for (let l = 0; l < wlevels; l++) {
         const list = wbuckets[l], ch = wramp[l];
-        for (let j = 0; j < list.length; j += 3) { ctx.globalAlpha = Math.min(1, list[j + 2]); ctx.fillText(ch, list[j], list[j + 1]); }
+        for (let j = 0; j < list.length; j += 3) { ctx.globalAlpha = Math.min(1, gain * list[j + 2]); ctx.fillText(ch, list[j], list[j + 1]); }
       }
       ctx.globalAlpha = 1;
     }

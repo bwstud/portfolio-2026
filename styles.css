@@ -336,17 +336,23 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  /* it comes and goes as Matte's popovers do (matte.css, "Coming and going"): from a little above its key, back there
+     one step quicker, on the strong ease-out. Visibility holds it until it has gone. */
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-4px);
-  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+  translate: 0 var(--m-from-y, -4px);
+  transition: opacity var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1)),
+    translate var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1)), visibility var(--m-exit, 160ms);
 }
 
 .dropdown.is-open .dropdown__menu {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  translate: 0 0;
+  transition-duration: var(--m-enter, 220ms);
+  transition-timing-function: var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1));
 }
+@media (prefers-reduced-motion: reduce) { .dropdown__menu { translate: none; } }
 
 .dropdown__menu a {
   display: block;
@@ -410,7 +416,7 @@ a { color: inherit; text-decoration: none; }
 .nav .chip[aria-current="page"],
 .nav .chip.is-current,
 .nav .dropdown.is-open .chip { filter: brightness(var(--chip-current)); }
-/* the nav buttons that go to a page of this site carry a small lamp before their label, in Matte's copper: lit on
+/* the nav buttons that go to a page of this site carry a small lamp before their label, in Matte's copper (vermilion in light mode): lit on
    the current page's button, dark on the rest. Buttons that leave the site, download or open a menu have none. */
 .nav a.chip:not([target]):not([download])::before,
 .nav .chip.chip.chip.is-current::before {
@@ -431,7 +437,7 @@ a { color: inherit; text-decoration: none; }
 }
 :root[data-theme="light"] .nav a.chip:not([target]):not([download])::before { background: #8f8f92; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.6); }
 :root[data-theme="light"] .nav a.chip:not([target]):not([download])[aria-current="page"]::before,
-:root[data-theme="light"] .nav .chip.chip.chip.is-current::before { background: #e07a1f; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 5px color-mix(in srgb, #e07a1f 60%, transparent); }
+:root[data-theme="light"] .nav .chip.chip.chip.is-current::before { background: var(--signal, #e05544); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 5px color-mix(in srgb, var(--signal, #e05544) 60%, transparent); }
 .nav .theme-toggle.chip { width: var(--chip-h); padding: 0; }
 .nav .chip svg { width: 17px; height: 17px; }
 /* Lucide icons beside the labels, sized to the label and inheriting its colour */
@@ -1032,13 +1038,16 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    /* it comes and goes as Matte's popovers do: down a little from the bar, back there one step quicker */
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    translate: 0 -6px;
+    scale: 0.98;
     transform-origin: top right;
-    transition: opacity 0.16s ease-out, transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    transition: opacity var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1)),
+      translate var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1)), scale var(--m-exit, 160ms) var(--m-ease-exit, cubic-bezier(0.23, 1, 0.32, 1));
   }
   .nav__menu[hidden] { display: none; }
-  .nav__menu.is-open { opacity: 1; transform: none; }
+  .nav__menu.is-open { opacity: 1; translate: 0 0; scale: 1; transition-duration: var(--m-enter, 220ms); transition-timing-function: var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
   /* menu rows: the chips, stretched full width and a finger's height */
   .nav .nav__menu .chip { width: 100%; height: 48px; justify-content: flex-start; gap: 10px; padding: 0 var(--space-4); font-size: var(--step-0); }
   .nav .nav__menu .chip .chip__icon { width: 18px; height: 18px; }

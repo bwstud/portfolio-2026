@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Lab</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../matte.css?v=17">
+  <style>
+    /* Card Lab: tune the work page's light-mode cards (What I did, Outcome) and the board's flap windows. The stage is
+       the work page itself in a frame, in light mode, scrolled to the first project's cards with the board above them,
+       so the real thing is what changes. The faders are card-tune.js's settings; a saved version marked "on the site"
+       is what the work page uses (card-versions.js). Saving needs the local server (dvs). */
+    body { margin: 0; min-height: 100vh; background: var(--c-night); color: var(--c-mist); font: 400 var(--step-0)/1.5 var(--font-sans); }
+    .lab { display: grid; grid-template-columns: minmax(0, 1fr) 372px; min-height: 100vh; }
+    .stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+    .stage__head { display: flex; align-items: baseline; gap: 20px; padding: 20px 28px; }
+    .stage__head h1 { margin: 0; font: 600 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; }
+    .stage__view { position: relative; overflow: hidden; }
+    /* the page at a desktop width (1440), scaled to fit, so it shows the rail and the board strip as on a desktop */
+    .stage__page { position: absolute; top: 0; left: 0; width: 1440px; border: 0; display: block; background: #f5f3ed; transform-origin: 0 0; }
+    .side { display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #08090b; border-left: 1px solid rgb(255 255 255 / 0.06); overflow-y: auto; max-height: 100vh; box-sizing: border-box; }
+    .side .m-panel { display: flex; }
+    .group { display: grid; gap: 14px; justify-items: stretch; }
+    .group h2 { margin: 0; }
+    .row { display: grid; grid-template-columns: 1fr 68px; align-items: center; gap: 4px 10px; }
+    .row label { grid-area: 1 / 1; align-self: end; }
+    .row .m-fader, .row__swatch { grid-area: 2 / 1; }
+    /* every fader has a number field beside it: type a value in place of dragging; a colour has its hex */
+    .matte .row__num { grid-area: 2 / 2; width: 100%; height: 24px; padding: 0 6px; text-align: right; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+    .matte .row__reset { grid-area: 1 / 2; justify-self: end; align-self: end; height: 16px; margin-right: -5px; padding: 0 5px; border-radius: 3px; color: var(--m-signal); font: 400 var(--step--2)/16px var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; }
+    .matte .row__reset:hover { color: var(--m-print-hi); background: color-mix(in srgb, var(--m-print) 12%, transparent); }
+    .matte .row__reset[hidden] { display: none; }
+    .row.is-changed .row__num { color: var(--m-signal); }
+    .row .m-fader { width: 100%; }
+    .row__swatch { width: 100%; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+    .row__swatch::-webkit-color-swatch-wrapper { padding: 0; }
+    .row__swatch::-webkit-color-swatch { border: 1px solid rgb(255 255 255 / 0.15); border-radius: 4px; }
+    .saved { display: grid; gap: 10px; }
+    .saved__row { display: flex; gap: 8px; align-items: center; }
+    .saved__row .m-input { flex: 1; min-width: 0; }
+    #status { min-height: 1.4em; }
+    @media (max-width: 900px) { .lab { grid-template-columns: 1fr; } .stage { position: static; height: 78vh; } .side { max-height: none; border-left: 0; } }
+  </style>
+</head>
+<body class="matte matte--dark">
+  <div class="lab">
+    <section class="stage" aria-label="Preview">
+      <header class="stage__head">
+        <a class="m-legend" href="../../work.html">← Work</a>
+        <h1>Card Lab</h1>
+        <span class="m-legend m-legend--dim">The work page in light mode</span>
+      </header>
+      <div class="stage__view" id="view"><iframe class="stage__page" id="page" title="The work page"></iframe></div>
+    </section>
+
+    <aside class="side" aria-label="Settings">
+      <div class="m-panel m-panel--col m-panel--flat"><div class="m-cell group saved">
+        <h2 class="m-legend m-legend--lg">Saved versions</h2>
+        <select class="m-input" id="versions" aria-label="Saved version"></select>
+        <div class="saved__row">
+          <button class="m-key" id="use" type="button">Use on the site</button>
+          <button class="m-key" id="remove" type="button">Delete</button>
+        </div>
+        <div class="saved__row">
+          <input class="m-input" id="name" type="text" placeholder="Name for a new version" aria-label="Name for a new version">
+          <button class="m-key" id="save" type="button">Save</button>
+        </div>
+        <button class="m-key m-key--quiet" id="reset" type="button">Reset the faders to the original</button>
+        <p class="m-legend m-legend--dim" id="status" role="status"></p>
+      </div></div>
+      <div id="groups"></div>
+    </aside>
+  </div>
+
+  <script src="../../filings-versions.js"></script>
+  <script src="../../filings.js"></script>
+  <script src="../../matte.js?v=9"></script>
+  <script src="../../card-versions.js?t=1"></script>
+  <script src="../../card-tune.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    Matte.init();
+    document.documentElement.removeAttribute('style');   // card-tune.js set its properties on this page too; they belong to the frame
+    const DEFAULTS = CardTune.DEFAULTS;
+    // [key, label, min, max, step], or [key, label, 'colour'], in groups
+    const GROUPS = [
+      ['Paint', [
+        ['top', 'Top', 'colour'],
+        ['bottom', 'Bottom', 'colour'],
+        ['grain', 'Grain', 0, 1, 0.01],
+        ['radius', 'Corner radius, px', 0, 32, 1],
+      ]],
+      ['Edges', [
+        ['shine', 'Light on the top edge', 0, 1, 0.01],
+        ['outline', 'Outline', 0, 0.4, 0.01],
+        ['lip', 'Edge below, px', 0, 6, 0.5],
+        ['lipA', 'Edge below, how dark', 0, 0.6, 0.01],
+      ]],
+      ['Shadow', [
+        ['dropY', 'Down, px', 0, 30, 0.5],
+        ['dropBlur', 'Softness, px', 0, 60, 1],
+        ['dropA', 'How dark', 0, 0.5, 0.01],
+      ]],
+      ['Seam under the title', [
+        ['seamDark', 'Dark line', 0, 0.4, 0.01],
+        ['seamLight', 'Light line', 0, 1, 0.01],
+      ]],
+      ['The board’s flap windows', [
+        ['well', 'Well round the tile', 'colour'],
+        ['wellEdge', 'Outline', 0, 0.6, 0.01],
+        ['wellShadow', 'Shadow into the window', 0, 1.5, 0.01],
+      ]],
+    ];
+    const ROWS = GROUPS.flatMap(([, rows]) => rows);
+    const KEYS = ROWS.map((r) => r[0]);
+    const COLOUR = new Set(ROWS.filter((r) => r[2] === 'colour').map((r) => r[0]));
+    const RANGE = Object.fromEntries(ROWS.filter((r) => r[2] !== 'colour').map(([k, , min, max]) => [k, [min, max]]));
+    const HEX = /^#[0-9a-f]{6}$/i;
+    let store = JSON.parse(JSON.stringify(window.CARD_VERSIONS || { active: 'original', versions: [{ id: 'original', name: 'Original', savedAt: null, config: {} }] }));
+    let config = { ...DEFAULTS, ...(store.versions.find((v) => v.id === store.active) || {}).config };
+
+    $('groups').innerHTML = GROUPS.map(([title, rows]) => `
+      <div class="m-panel m-panel--col m-panel--flat" style="margin-bottom: 16px"><div class="m-cell group">
+        <h2 class="m-legend m-legend--lg">${title}</h2>
+        ${rows.map(([key, label, min, max, step]) => min === 'colour' ? `
+          <div class="row" id="r-${key}"><label class="m-legend m-legend--dim" for="f-${key}">${label}</label>
+            <button class="row__reset" id="x-${key}" type="button" hidden aria-label="Reset ${label}">Reset</button>
+            <input class="row__swatch" type="color" id="f-${key}">
+            <input class="m-input row__num" type="text" id="o-${key}" spellcheck="false" aria-label="${label}, typed hex"></div>` : `
+          <div class="row" id="r-${key}"><label class="m-legend m-legend--dim" for="f-${key}">${label}</label>
+            <button class="row__reset" id="x-${key}" type="button" hidden aria-label="Reset ${label.replace(/, px$/, '')}">Reset</button>
+            <input class="m-fader" type="range" id="f-${key}" min="${min}" max="${max}" step="${step}">
+            <input class="m-input row__num" type="number" id="o-${key}" min="${min}" max="${max}" step="${step}" aria-label="${label}, typed"></div>`).join('')}
+      </div></div>`).join('');
+
+    // ---- the page in the frame: light mode, the notice put away, scrolled to the first project's cards ----
+    const frame = $('page');
+    const fit = () => { const v = $('view'), k = v.clientWidth / 1440; frame.style.transform = `scale(${k})`; frame.style.height = v.clientHeight / k + 'px'; };
+    new ResizeObserver(fit).observe($('view')); fit();
+    try { sessionStorage.setItem('wip-closed', '1'); } catch (e) {}   // the work-in-progress notice stays away in the frame
+    frame.src = '../../work.html';
+    const doc = () => { try { return frame.contentDocument; } catch (e) { return null; } };
+    function push() {
+      const d = doc(), w = frame.contentWindow;
+      if (d && w && w.CardTune) w.CardTune.apply(d.documentElement, config);
+    }
+    frame.addEventListener('load', () => {
+      const d = doc(); if (!d) return;
+      d.documentElement.dataset.theme = 'light';   // the frame only: the site's saved choice is left alone
+      d.dispatchEvent(new CustomEvent('themechange'));   // the board and the bison repaint for light
+      d.querySelectorAll('dialog[open]').forEach((x) => x.close());
+      push();
+      setTimeout(() => {
+        const cards = d.querySelector('.bay .fields');
+        if (cards) frame.contentWindow.scrollTo(0, cards.getBoundingClientRect().top + frame.contentWindow.scrollY - frame.offsetHeight / 2 + cards.offsetHeight / 2);
+      }, 600);
+    });
+
+    // base is what the faders were last loaded with or saved as: a control off its base value shows its Reset
+    let base = { ...config };
+    function mark(k) {
+      const off = config[k] !== base[k];
+      $('x-' + k).hidden = !off;
+      $('x-' + k).title = off ? `Back to ${base[k]}` : '';
+      $('r-' + k).classList.toggle('is-changed', off);
+    }
+    // a control and its typed field show the same value; put(k, v) sets it from either, or from a Reset
+    function put(k, v, from) {
+      config[k] = v;
+      if (from !== 'fader') $('f-' + k).value = v;
+      if (from !== 'number') $('o-' + k).value = v;
+      mark(k);
+    }
+    function show() { for (const k of KEYS) put(k, config[k]); push(); }
+    const rebase = () => { base = { ...config }; show(); };
+    for (const k of KEYS) {
+      if (COLOUR.has(k)) {
+        $('f-' + k).addEventListener('input', (e) => { put(k, e.target.value.toLowerCase(), 'fader'); push(); });
+        $('o-' + k).addEventListener('input', (e) => { const v = e.target.value.trim(); if (HEX.test(v)) { put(k, v.toLowerCase(), 'number'); push(); } });
+        $('o-' + k).addEventListener('change', () => { put(k, config[k]); });
+      } else {
+        $('f-' + k).addEventListener('input', (e) => { put(k, Number(e.target.value), 'fader'); push(); });
+        // typed: a number inside the fader's range takes effect as it is typed; leaving the field (or Enter) tidies it,
+        // bringing anything outside the range to its nearest end and an empty field back to the current value
+        $('o-' + k).addEventListener('input', (e) => {
+          const v = e.target.valueAsNumber;
+          if (Number.isFinite(v) && v >= RANGE[k][0] && v <= RANGE[k][1]) { put(k, v, 'number'); push(); }
+        });
+        $('o-' + k).addEventListener('change', (e) => {
+          const v = e.target.valueAsNumber;
+          put(k, Number.isFinite(v) ? Math.min(RANGE[k][1], Math.max(RANGE[k][0], v)) : config[k]); push();
+        });
+      }
+      $('x-' + k).addEventListener('click', () => { put(k, base[k]); push(); $('f-' + k).focus(); });
+    }
+    show();
+
+    // ---- saved versions: kept in card-versions.js, written by the local server ----
+    const say = (text) => { $('status').textContent = text; };
+    const changed = (c) => Object.fromEntries(KEYS.filter((k) => c[k] !== DEFAULTS[k]).map((k) => [k, c[k]]));   // a version stores only what differs
+    function list(selected) {
+      $('versions').innerHTML = store.versions.map((v) => `<option value="${v.id}">${v.name.replace(/[<&]/g, '')}${v.id === store.active ? ' · on the site' : ''}</option>`).join('');
+      $('versions').value = selected || store.active;
+    }
+    async function write(message) {
+      try {
+        const res = await fetch('/__lab/cards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(store) });
+        say(res.ok ? message : `Not saved: ${await res.text()}`);
+        return res.ok;
+      } catch (err) { say('Not saved: this only works on the local server (dvs).'); return false; }
+    }
+    $('versions').addEventListener('change', () => {
+      const v = store.versions.find((x) => x.id === $('versions').value);
+      config = { ...DEFAULTS, ...v.config }; rebase(); say(`Loaded “${v.name}”.`);
+    });
+    $('save').addEventListener('click', async () => {
+      const name = $('name').value.trim() || `Version ${store.versions.length}`;
+      const at = store.versions.find((v) => v.name === name && v.id !== 'original');   // the same name overwrites
+      const v = at || { id: Date.now().toString(36), name };
+      v.savedAt = new Date().toISOString(); v.config = changed(config);
+      if (!at) store.versions.push(v);
+      list(v.id); $('name').value = ''; rebase();
+      await write(`Saved “${name}”. Press “Use on the site” to make it the one the work page uses.`);
+    });
+    $('use').addEventListener('click', async () => {
+      store.active = $('versions').value; list(store.active);
+      await write(`The work page now uses “${store.versions.find((v) => v.id === store.active).name}”.`);
+    });
+    $('remove').addEventListener('click', async () => {
+      const id = $('versions').value;
+      if (id === 'original') return say('The original stays.');
+      if (id === store.active) return say('That version is on the site. Put another on the site first.');
+      store.versions = store.versions.filter((v) => v.id !== id); list();
+      await write('Deleted.');
+    });
+    $('reset').addEventListener('click', () => { config = { ...DEFAULTS }; show(); say('Faders reset. Nothing is saved until you press Save.'); });
+    list();
+  </script>
+</body>
+</html>

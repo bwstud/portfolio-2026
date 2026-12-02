@@ -1,6 +1,6 @@
 /* Written by the Button Lab (Experiments). The site's nav buttons get the iron filings version named by "active"; "off" means none. */
 window.FILINGS_VERSIONS = {
-  "active": "mwffzrqc",
+  "active": "mx6jc75g",
   "versions": [
     {
       "id": "off",
@@ -40,6 +40,24 @@ window.FILINGS_VERSIONS = {
         "push": 7,
         "speed": 580,
         "color": "#2f3032"
+      }
+    },
+    {
+      "id": "mx6jc75g",
+      "name": "Tune 3",
+      "savedAt": "2026-12-02T19:45:06.100Z",
+      "config": {
+        "count": 4600,
+        "reach": 36,
+        "size": 0.8,
+        "glow": 1,
+        "push": 7,
+        "speed": 580,
+        "lightLift": 255,
+        "lightShadow": 0.31,
+        "lightDepth": 0.05,
+        "color": "#2f3032",
+        "lightColor": "#f0f0f0"
       }
     }
   ]

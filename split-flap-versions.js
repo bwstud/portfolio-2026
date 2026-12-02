@@ -345,7 +345,7 @@ window.SPLIT_FLAP_VERSIONS = {
       "config": {
         "lines": [
           "GROOM LAKE|1014",
-          "BLACKBIRD|0120",
+          "BLACKBIRD|DELAYED",
           "MAZLAN BUILDER|1002"
         ],
         "chars": " ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",

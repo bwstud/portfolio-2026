@@ -141,6 +141,7 @@
       .home main { margin-right: calc(-1 * var(--space-5)); padding-right: var(--space-5); }
     }
     .has-board .bay { margin-top: 100px; }   /* clear air under the board; the stacked small-screen records keep the tighter gap */
+    @media (max-width: 760px) { .top { padding-top: var(--space-4); } .has-board .bay { margin-top: var(--space-7); } }   /* phones: the board close under the top bar, the records close under the board */
     /* On load the records stay unseen until the board's last flaps land, then the first comes in as a piece of
        choreography (the others are further down the page and are simply there).
        First, together and on one curve: the words slide in from the left and the picture drops in from above.
@@ -243,11 +244,11 @@
     .bay__open:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
     .bay__media .wall__pause { z-index: 1; }
     /* what the press does, said in the corner of the wall when the pointer or the focus is on it */
-    .bay__open span { position: absolute; left: 12px; bottom: 12px; padding: 7px 10px; border-radius: 4px; background: rgb(8 10 10 / 0.72); color: #fff;
+    .bay__open > span { position: absolute; left: 12px; bottom: 12px; padding: 7px 10px; border-radius: 4px; background: rgb(8 10 10 / 0.72); color: #fff;
       font: 400 var(--step--1)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0; translate: 0 4px; transition: opacity 160ms ease-out, translate 160ms ease-out; }
-    .bay__open:focus-visible span { opacity: 1; translate: 0 0; }
-    @media (hover: hover) and (pointer: fine) { .bay__open:hover span { opacity: 1; translate: 0 0; } }
-    @media (hover: none), (pointer: coarse) { .bay__open span { opacity: 1; translate: 0 0; } }   /* no hover to bring it up, so it stays */
+    .bay__open:focus-visible > span { opacity: 1; translate: 0 0; }
+    @media (hover: hover) and (pointer: fine) { .bay__open:hover > span { opacity: 1; translate: 0 0; } }
+    @media (hover: none), (pointer: coarse) { .bay__open > span { opacity: 1; translate: 0 0; } }   /* no hover to bring it up, so it stays */
     /* On a wall whose screens can be picked up (data-focus), a press on a screen is for the screen, so opening the
        project is its own key in the corner, always showing, beside the pause key */
     /* It sits at the right, against the pause key (30px + an 8px gap),
@@ -255,13 +256,36 @@
     .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { inset: auto 10px 10px auto; z-index: 2; height: 30px; border-radius: 4px; }   /* Blackbird's ring too: its phones can be picked up */
     .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { right: 48px; }   /* Blackbird's reel has its own pause key in that corner */
     @media (prefers-reduced-motion: reduce) { .wall--focus > .bay__open, .bay__media[data-reel] > .bay__open { right: 10px; } }   /* no pause key then */
-    :is(.wall--focus, .bay__media[data-reel]) > .bay__open span { position: static; display: block; opacity: 1; translate: 0 0; padding: 0 10px; line-height: 30px; height: 30px; box-sizing: border-box;
+    :is(.wall--focus, .bay__media[data-reel]) > .bay__open > span { position: static; display: block; opacity: 1; translate: 0 0; padding: 0 10px; line-height: 30px; height: 30px; box-sizing: border-box;
       display: flex; align-items: center; gap: 6px; border: 0; color: #140806; background: #e05544; font-weight: 500;
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.35);
       transition: background-color 120ms ease-out; }
     .bay__open svg { width: 18px; height: 18px; flex: none; margin-right: -2px; }
-    @media (hover: hover) and (pointer: fine) { :is(.wall--focus, .bay__media[data-reel]) > .bay__open:hover span { background: #ea6656; } }
-    :is(.wall--focus, .bay__media[data-reel]) > .bay__open:active span { background: #cf4a3a; }
+    @media (hover: hover) and (pointer: fine) { :is(.wall--focus, .bay__media[data-reel]) > .bay__open:hover > span { background: #ea6656; } }
+    :is(.wall--focus, .bay__media[data-reel]) > .bay__open:active > span { background: #cf4a3a; }
+    /* The key's lit edge, after Groom Lake's Mazlan border glow, in Matte's warm light: at rest a quiet 1px line in a
+       pale amber, copper and pale vermilion gradient; under the pointer a spot that follows it (--glow-x/y, kept by the
+       script that builds the key) shows that line 2px thick at full strength, with a soft halo, as if the edge were
+       catching a light held close. ::before the resting line, ::after the bright line in the spot, .glow__halo the halo. */
+    .bay__open .glow { --glow-grad: linear-gradient(90deg in oklab, #ffd59a, #f0a052 40%, #ffb39c 75%, #ffe2cf);
+      --glow-x: 50%; --glow-y: 50%;
+      --glow-spot: radial-gradient(circle 48px at var(--glow-x) var(--glow-y), #000 0%, rgb(0 0 0 / 0.6) 40%, transparent 100%);
+      position: relative; isolation: isolate; }
+    .bay__open .glow::before, .bay__open .glow::after, .bay__open .glow__halo::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px; background: var(--glow-grad);
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    .bay__open .glow::before { opacity: 0.45; }
+    .bay__open .glow::after { padding: 2px; mask: var(--glow-spot), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: intersect, exclude; }
+    .bay__open .glow__halo { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: -1; filter: blur(6px); mask: var(--glow-spot); }
+    .bay__open .glow__halo::before { padding: 3px; }
+    .bay__open .glow::after, .bay__open .glow__halo { opacity: 0; transition: opacity 500ms cubic-bezier(0.23, 1, 0.32, 1); }
+    @media (hover: hover) and (pointer: fine) {
+      .bay__open:hover .glow::after { opacity: 1; transition-duration: 160ms; }
+      .bay__open:hover .glow__halo { opacity: 0.9; transition-duration: 160ms; }
+    }
+    .bay__open:focus-visible .glow::after { opacity: 1; }   /* a key reached by keyboard shows its lit edge, the spot in the middle */
+    :root:not([data-theme="light"]) .bay__open .glow__halo { mix-blend-mode: plus-lighter; }
+    @media (prefers-reduced-motion: reduce) { .bay__open .glow::after, .bay__open .glow__halo { transition: none; } }
 
     .sheet { --sheet-left: 0px; --sheet-ms: var(--sheet-leave-ms, 520ms); position: fixed; inset: 0 0 0 auto; width: calc(100vw - var(--sheet-left)); max-width: none; height: 100dvh; max-height: none;
       margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--fg); background: color-mix(in srgb, var(--ground) 95%, #fff);
@@ -544,7 +568,6 @@
     <nav class="nav__links">
       <a class="chip" href="bio.html"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Bio</a>
       <a class="chip" href="experiments/"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg>Experiments</a>
-      <a class="chip" href="experiments/design-system/"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z"/><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7"/><path d="M7 17h.01"/><path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8"/></svg>Matte</a>
       <a class="chip" href="https://www.linkedin.com/in/bwstudwell" target="_blank" rel="noopener"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
       <a class="chip" href="llms.txt" download="brian.md" title="Download a Markdown summary to give to your agent">brian.md<svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></a>
       <div class="dropdown dropdown--controls">
@@ -562,6 +585,7 @@
           <li><a href="experiments/lift-lab/">Lift Lab</a></li>
           <li><a href="experiments/bison-lab/">Bison Lab</a></li>
           <li><a href="experiments/reveal-lab/">Reveal Lab</a></li>
+          <li><a href="experiments/design-system/">Matte</a></li>
           <li class="dropdown__seam" role="presentation"></li>
           <li><a href="./">Chladni sand cover</a></li>
           <li><a href="cover/cymascope.html">Cymascope cover</a></li>
@@ -582,7 +606,7 @@
       <section id="work" aria-label="Work">
         <ul class="rows">
           <li><a href="work.html#groom-lake"><span>Groom Lake</span><span>1014</span></a></li>
-          <li><a href="work.html#blackbird"><span>Blackbird</span><span>0120</span></a></li>
+          <li><a href="work.html#blackbird"><span>Blackbird</span><span>Delayed</span></a></li>
           <li><a href="work.html#mazlan-builder"><span>Mazlan Builder</span><span>1002</span></a></li>
         </ul>
         <div class="board matte">
@@ -1865,7 +1889,14 @@
         open.type = 'button';
         open.setAttribute('aria-haspopup', 'dialog');
         open.setAttribute('aria-label', 'Open the ' + (bay.querySelector('.bay__name .vh') || bay.querySelector('.bay__name')).textContent.trim() + ' project');
-        const label = make('span', '', 'Open project');
+        const label = make('span', 'glow', 'Open project');
+        // the lit edge's halo, and the spot kept on the pointer (the CSS for .glow)
+        const halo = make('span', 'glow__halo'); halo.setAttribute('aria-hidden', 'true'); label.prepend(halo);
+        open.addEventListener('pointermove', e => {
+          const r = label.getBoundingClientRect();
+          label.style.setProperty('--glow-x', Math.round(e.clientX - r.left) + 'px');
+          label.style.setProperty('--glow-y', Math.round(e.clientY - r.top) + 'px');
+        }, { passive: true });
         label.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9a1 1 0 0 0 1-1V5.061a1 1 0 0 1 1.811-.75l6.836 6.836a1.207 1.207 0 0 1 0 1.707l-6.836 6.835a1 1 0 0 1-1.811-.75V16a1 1 0 0 0-1-1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M4 9v6"/></svg>');   // Lucide arrow-big-right-dash
         open.append(label);
         open.addEventListener('click', () => { fill(bay); show(); toProject(bay.id); });

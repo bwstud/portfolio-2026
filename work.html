@@ -253,14 +253,15 @@
        (Matte's large key, 36px), dark ink in both themes */
     .bay__open { position: relative; flex: none; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--m-radius-key, 6px); }
     .bay__open:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    .bay__open:focus-visible > span { color: #fff; }
     .bay__open > span { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 18px; box-sizing: border-box; border-radius: inherit;
-      font: 500 var(--m-text-legend-lg, 13px)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-paper); background: #e05544;
+      font: 500 var(--m-text-legend-lg, 13px)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(245 243 237 / 0.9); background: #e05544;
       box-shadow: inset 0 1px 0 var(--m-shine), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 2px 0 #a8382b, var(--m-lift);
       transition: background-color 120ms ease-out; }
     .bay__open svg { width: 18px; height: 18px; flex: none; margin-right: -2px; }
-    @media (hover: hover) and (pointer: fine) { .bay__open:hover > span { background: #ea6656; } }
+    @media (hover: hover) and (pointer: fine) { .bay__open:hover > span { background: #ea6656; color: #fff; } }   /* the legend brightens under the pointer, as a Matte key's does */
     .bay__open:active > span { background: #cf4a3a; }
-    .bay__open > span { transition: background-color 120ms ease-out, translate var(--m-release, 110ms) var(--m-ease), box-shadow var(--m-release, 110ms) var(--m-ease); }
+    .bay__open > span { transition: background-color 120ms ease-out, color var(--m-hover, 120ms), translate var(--m-release, 110ms) var(--m-ease), box-shadow var(--m-release, 110ms) var(--m-ease); }
     .bay__open:active > span { translate: 0 1px; transition-duration: var(--m-press, 60ms); box-shadow: inset 0 1px 0 var(--m-shine), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 0 #a8382b, var(--m-key-drop-down); }   /* it sinks as a Matte key does */
     /* The key's lit edge, after Groom Lake's Mazlan border glow, in Matte's warm light: at rest a quiet 1px line in a
        pale amber, copper and pale vermilion gradient; under the pointer a spot that follows it (--glow-x/y, kept by the
@@ -1135,6 +1136,9 @@
         requestAnimationFrame(step);
       }
 
+      // the record's Matte keys have iron in their paint, as the nav's buttons do (filings.js, the version tuned in the Button Lab)
+      const ironOn = window.Filings && !matchMedia('(prefers-reduced-motion: reduce)').matches, ironCfg = ironOn ? Filings.activeConfig() : null;
+      if (ironOn) document.querySelectorAll('.bay__keys .m-key').forEach(el => Filings.attach(el, ironCfg));   // Try the prototype. Open project has none: its lit edge and highlight are its effect
       // Open project: a vermilion key under Role, Team and Time, first in the keys row (beside Try the prototype where there
       // is one), for a record with a sheet to open: a wall, or its own sections. The sheet's script makes it open the sheet.
       document.querySelectorAll('.bay').forEach(bay => {
@@ -1579,6 +1583,28 @@
       barKey.addEventListener('click', e => { if (touched && e.detail !== 0 && !dock.classList.contains('is-open')) { held = false; open(); } });
       document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && dock.classList.contains('is-open') && !dock.contains(e.target)) shut(); });
       dock.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.classList.contains('is-open')) { shut(); barKey.focus(); } });
+      // The docked row's modules turn under a click too: one full turn of the drum, back to the letter it shows. A click
+      // on the open board chooses its row and folds the board away, so a module clicked in the row the docked one shows
+      // turns there as well, where it can be seen.
+      function barModule(x, y) {
+        for (let i = 0; i < bar.count; i++) {
+          const box = bar.cell(i).getBoundingClientRect();
+          if (x >= box.left && x < box.right && (y === null || (y >= box.top && y < box.bottom))) return i;
+        }
+        return null;
+      }
+      function spinBar(i) {
+        if (i === null || still) return;
+        const t = now();
+        bar.spinCell(i, bar.states(t)[i].top, t, { flips: bar.chars.length, delay: 0, speed: 3 });
+        busyUntil = Math.max(busyUntil, bar.duration);
+        run();
+      }
+      barKey.addEventListener('click', e => { if (e.detail !== 0 && !touched) spinBar(barModule(e.clientX, e.clientY)); });
+      keys.addEventListener('click', e => {
+        const i = moduleAt(e.clientX, e.clientY);
+        if (i !== null && Math.floor(i / flap.grid.cols) - cols.padY === barAt) spinBar(barModule(e.clientX, null));
+      });
 
       // The headings start where their columns' first characters do: Project at the first name
       // module, Released at the first module the longest release value reaches (they end at the right).
@@ -2119,7 +2145,10 @@
         gone = setTimeout(() => document.documentElement.classList.remove('has-sheet'), tune.leaveMs + 80);   // once it has left
       }
       sheet.addEventListener('close', hide);     // Escape closes it without coming through here first
-      const beside = e => e.clientX < sheet.getBoundingClientRect().left;
+      // Beside the sheet: left of where its edge comes to rest (offsetLeft leaves out the slide), or, once it has scooted
+      // over for the peek, left of where the edge is now. Measured from the moving edge alone, a pointer anywhere on the
+      // page counted as beside it while the sheet was still sliding in, and the sheet stopped at the peek.
+      const beside = e => e.clientX < (sheet.classList.contains('is-peek') ? sheet.getBoundingClientRect().left : sheet.offsetLeft);
       document.addEventListener('pointermove', e => { if (sheet.open && e.pointerType !== 'touch') peek(beside(e), e); });
       document.documentElement.addEventListener('pointerleave', () => { if (sheet.open) peek(false); });
       sheet.querySelector('.sheet__close').addEventListener('click', hide);

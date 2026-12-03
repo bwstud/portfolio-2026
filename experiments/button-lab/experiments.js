@@ -86,19 +86,21 @@
   ];
   const COLOURS = [['color', 'Filing colour']];
   const KEYS = [...TUNE.map((t) => t[0]), ...COLOURS.map((c) => c[0])];
-  const MODES = [['dark', 'Dark mode'], ['light', 'Light mode']];
   const cfg = Filings.activeConfig();                              // one live object, { dark, light }: the keys and the previews all read it
-  const tune = $('xp-tune');
-  tune.innerHTML = MODES.map(([mode, title]) => `<div class="xp__tune" role="group" aria-labelledby="xp-${mode}-title"><h3 id="xp-${mode}-title">${title}</h3>`
+  // [id prefix, title, the set it edits, where its controls go]
+  const SETS = [
+    ['dark', 'Dark mode', cfg.dark, 'xp-tune'], ['light', 'Light mode', cfg.light, 'xp-tune'],
+  ];
+  for (const [mode, title, , into] of SETS) $(into).insertAdjacentHTML('beforeend', `<div class="xp__tune" role="group" aria-labelledby="xp-${mode}-title"><h3 id="xp-${mode}-title">${title}</h3>`
     + TUNE.map(([key, label, min, max, step]) =>
       `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}" aria-label="${title}: ${label}, typed">`).join('')
     + COLOURS.map(([key, label]) => `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="color"><output></output>`).join('')
-    + '</div>').join('');
+    + '</div>');
   // beside each slider is a number field showing the same value (beside the colour, its hex as text)
   const readout = (input, v) => { const next = input.nextElementSibling; if (next.matches('input')) next.value = v; else next.textContent = v; };
-  function show() { for (const [mode] of MODES) for (const k of KEYS) { const input = $(`xp-${mode}-${k}`); input.value = cfg[mode][k]; readout(input, cfg[mode][k]); } Filings.wake(); }
-  for (const [mode] of MODES) for (const k of KEYS) {
-    const set = cfg[mode], input = $(`xp-${mode}-${k}`), num = input.nextElementSibling.matches('input') ? input.nextElementSibling : null;
+  function show() { for (const [mode, , set] of SETS) for (const k of KEYS) { const input = $(`xp-${mode}-${k}`); input.value = set[k]; readout(input, set[k]); } Filings.wake(); }
+  for (const [mode, , set] of SETS) for (const k of KEYS) {
+    const input = $(`xp-${mode}-${k}`), num = input.nextElementSibling.matches('input') ? input.nextElementSibling : null;
     input.addEventListener('input', () => { set[k] = input.type === 'color' ? input.value : Number(input.value); readout(input, input.value); Filings.wake(); });
     if (!num) continue;
     // typed: a number inside the slider's range takes effect as it is typed; leaving the field (or Enter) tidies it,

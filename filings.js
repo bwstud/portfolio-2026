@@ -7,7 +7,7 @@
    On release the field comes back over most of a second.
 
    This is how a Matte key answers the pointer (experiments/design-system/): with this file loaded, Matte.init() puts it on
-   every plain .m-key.
+   every plain .m-key. The field reaches a button before the pointer does: see move().
 
    The settings come in two whole sets, one for the dark finish and one for the light: { dark: {...}, light: {...} },
    every property in both, and nothing shared between them. A key uses the light set where Matte's light finish is
@@ -95,6 +95,7 @@
     let pulses = [], clock = 0, seen = 0, raf = 0, held = false;
     const magnet = { x: 0, y: 0, on: false, power: 0 };            // power eases in and out, so the field arrives and leaves softly
 
+    let over = false;                                              // the pointer is on the button itself, not only near it
     let m = cfg.dark, finish = '';                                 // the set in use: the light one where the light finish is
     const within = (v, hi) => Math.min(hi, Math.max(0, Number(v) || 0));
     const shadeKey = () => `${m.color} ${m.lift} ${m.shadow} ${m.depth}`;   // a change to any of these paints the iron again
@@ -247,16 +248,20 @@
     const inst = {
       el, wake,
       reshade() { shaded = ''; finish = ''; if (held) tick(0); else wake(); },      // the finish changed: take the other set, and paint the iron again
-      move(cx, cy) {                                                 // the pointer, in viewport px: only the button it is over feels the magnet
+      // The pointer, in viewport px. Its field has a radius (reach), so it gets to the face before the pointer does: from
+      // a reach away the nearest filings stand, and the patch of them grows as the pointer comes in. over: it is on the button.
+      move(cx, cy) {
         if (held) return;
-        const r = el.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
-        const near = x >= 0 && x <= r.width && y >= 0 && y <= r.height;
+        const r = el.getBoundingClientRect(), x = cx - r.left - fx, y = cy - r.top - fy;
+        over = cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
+        const away = Math.hypot(Math.max(-x, 0, x - W), Math.max(-y, 0, y - H));   // how far outside the face it is
+        const near = W > 0 && H > 0 && away < m.reach;
         if (!near && !magnet.on) return;
-        magnet.x = x - fx; magnet.y = y - fy; magnet.on = near; wake();
+        magnet.x = x; magnet.y = y; magnet.on = near; wake();
       },
-      leave() { if (!held && magnet.on) { magnet.on = false; wake(); } },
+      leave() { over = false; if (!held && magnet.on) { magnet.on = false; wake(); } },
       press(cx, cy) {                                                // a press on this button
-        if (held || !magnet.on || opts.pulse === false) return;
+        if (held || !magnet.on || !over || opts.pulse === false) return;   // a press beside the button is not a press on it
         const r = el.getBoundingClientRect();
         pulses.push({ x: cx - r.left - fx, y: cy - r.top - fy, born: clock, freed: clock, holding: true, rad: 0, force: 1, dead: 0 }); wake();
       },

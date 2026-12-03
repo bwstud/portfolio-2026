@@ -303,6 +303,10 @@
        same reason. The tagline beside it inks in on the same curve and lands with it (goo() in the sheet's script). */
     .sheet[open] :is(.sheet__lead img, .sheet__film video) { filter: blur(0px); transition: filter var(--sheet-focus-ms, 1500ms) cubic-bezier(0.3, 0, 0.3, 1) var(--sheet-focus-wait, 0ms); }
     @starting-style { .sheet[open] :is(.sheet__lead img, .sheet__film video) { filter: blur(var(--sheet-blur, 8px)); } }
+    /* Arriving at a project's address (a reload with the sheet open, or a link to it), the sheet is simply there: no
+       slide, no dimming in, no blur to lift. Its entrance would otherwise play while the page behind it is still
+       loading and building, and stutter. The script takes the class off again once it has been painted. */
+    .sheet.is-instant, .sheet.is-instant::backdrop, .sheet.is-instant :is(.sheet__lead img, .sheet__film video) { transition: none; }
     .sheet__goo { display: block; }   /* a line of the tagline while it inks in; plain text again once it has */
     /* Reduced motion: nothing slides, scales or blurs, but the sheet and its dimming still fade, so it doesn't snap */
     @media (prefers-reduced-motion: reduce) {
@@ -2008,9 +2012,10 @@
         const wait = on ? tune.outDelay : tune.backDelay;
         if (wait > 0) peekTimer = setTimeout(move, wait); else move();
       }
-      function show() {
+      function show(instant = false) {   // instant: already in place, with no entrance (arriving at a project's address)
         clearTimeout(peekTimer); want = false;
         sheet.classList.remove('is-peek', 'is-settled', 'is-over-nav');
+        sheet.classList.toggle('is-instant', instant);
         sheet.classList.toggle('has-cue', canCue && tune.cue > 0);
         clearTimeout(gone);
         document.documentElement.classList.add('has-sheet');   // the board keeps shut under it (see the board's script)
@@ -2018,10 +2023,12 @@
         scroller.scrollTop = 0;
         glide?.scrollTo(0, { immediate: true, force: true });
         lightIndex();
-        goo();
+        if (instant) gooStop(); else goo();   // in place already, the tagline is plain text
         if (canCue) { try { cue.showPopover(); } catch (e) { /* already showing */ } }
         clearTimeout(settle);
-        settle = setTimeout(() => { sheet.classList.add('is-settled'); sheet.classList.toggle('is-peek', want || held); }, arrivedMs());   // once the arrival looks done, the quicker scoot
+        const arrived = () => { sheet.classList.add('is-settled'); sheet.classList.toggle('is-peek', want || held); };   // once the arrival looks done, the quicker scoot
+        if (instant) { arrived(); requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.remove('is-instant'))); }   // painted in place, then its moves are its own again
+        else settle = setTimeout(arrived, arrivedMs());
       }
       /* The tagline inks in. Each line gets an SVG filter of its own: a blur, then a colour matrix that makes any pixel
          over about 40% opaque solid and drops the rest (alpha × 20 − 8). Heavily blurred, nothing gets over the line, so
@@ -2169,7 +2176,7 @@
       // arriving at a project's address: open its sheet; an address for a project that isn't here becomes the page's own
       if (projectId() && !lab) {
         const bay = document.getElementById(projectId());
-        if (bay && bay.querySelector('.bay__open')) { fill(bay); show(); }
+        if (bay && bay.querySelector('.bay__open')) { fill(bay); show(true); }
         else history.replaceState(null, '', '/work.html' + location.search);
       }
     })();

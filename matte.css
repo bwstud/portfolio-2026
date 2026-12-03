@@ -125,6 +125,9 @@
 
   --m-font: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   --m-drop: 0 26px 46px rgb(0 0 0 / calc(0.55 * var(--m-shade))), 0 5px 10px rgb(0 0 0 / calc(0.4 * var(--m-shade)));   /* a body resting on the bench */
+  /* one height for parts that lie on a page together (the Work page's keys, cards and board): a contact shadow under
+     the edge and a cast shadow that falls 6px and blurs twice as far, from the one light above */
+  --m-lift: 0 1px 2px rgb(0 0 0 / calc(0.45 * var(--m-shade))), 0 6px 12px rgb(0 0 0 / calc(0.5 * var(--m-shade)));
 }
 
 /* ---- Light finish: the same parts in pale powder coat. It follows the site's light theme, or is forced with
@@ -178,6 +181,7 @@
   --m-key-depth: 2px;
   --m-key-drop: 0 2px 3px rgb(0 0 0 / 0.1);
   --m-key-drop-down: 0 1px 1px rgb(0 0 0 / 0.08);
+  --m-lift: 0 1px 2px rgb(70 52 28 / 0.12), 0 6px 12px rgb(70 52 28 / 0.16);   /* on paper the shadow is a warm brown */
 }
 
 .matte button { appearance: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; background: none; }

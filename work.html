@@ -27,7 +27,7 @@
   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="matte.css?v=18">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
+  <link rel="stylesheet" href="matte.css?v=19">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
   <link rel="stylesheet" href="board.css?v=3">   <!-- the project board's finish, shared with the Split-Flap Lab -->
   <script src="card-versions.js"></script>   <!-- the Card Lab's versions: light-mode cards and flap windows -->
   <script src="card-tune.js"></script>   <!-- in the head, so a tuned version is there at first paint -->
@@ -106,8 +106,12 @@
     /* the strip's shadow: the page fades in under the board, 72% at the board's edge to nothing at the shadow's foot, on a
        smootherstep, flat at both ends, so it has no line where it starts or where it ends. It is the strip's only shadow:
        the docked plate's own drop shadow, which stacked a dark band under its edge, is off here */
-    .has-board .board__bar .sf-board.is-framed { box-shadow: 0 1px 0 var(--m-shine) inset, 0 -1px 0 rgb(0 0 0 / calc(0.6 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge); }
-    :root[data-theme="light"] .has-board .board__bar .sf-board.is-framed { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.06); }
+    .has-board .board__bar .sf-board.is-framed { box-shadow: 0 1px 0 var(--m-shine) inset, 0 -1px 0 rgb(0 0 0 / calc(0.6 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge), var(--m-lift); }
+    :root[data-theme="light"] .has-board .board__bar .sf-board.is-framed { box-shadow: inset 0 1px 0 var(--m-shine), 0 0 0 1px rgb(0 0 0 / 0.06), var(--m-lift); }
+    /* The keys, the cards and the docked board lie at one height under one light: each takes Matte's --m-lift for its
+       drop shadow and --m-shine for its lit top edge. The two keys share a 2px wall. */
+    .bay__keys .m-key { --m-key-drop: var(--m-lift); --m-key-depth: 2px; }
+    .fields .m-panel { --m-drop: var(--m-lift); }
     .board__dock { position: relative; }
     .board__bar { position: relative; }
     .board__bar .board__keys button { cursor: default; }
@@ -128,7 +132,10 @@
     @media (prefers-reduced-motion: reduce) {
       .board__stage, .board__dock.is-open .board__stage, .board__stage .sf-row ~ .sf-row, .board__dock.is-open .board__stage .sf-row ~ .sf-row { transition: none; }
     }
-    .has-board .bay { scroll-margin-top: calc(var(--dock-h, 0px) + var(--space-6)); }
+    /* --board-clear: the air between the docked board and a record, enough that the record's title sits past the foot
+       of the board's shadow (the 140px fade under the strip). The gap on load, and where a jump to a record leaves it. */
+    .has-board { --board-clear: 124px; }
+    .has-board .bay { scroll-margin-top: calc(var(--dock-h, 0px) + var(--board-clear)); }
     /* the board's own look (housing, labels, lamps, lit row) is in board.css, which the Split-Flap Lab shares */
 
     /* A project's record */
@@ -142,25 +149,24 @@
     @media (min-width: 1100px) {
       .home main { margin-right: calc(-1 * var(--space-5)); padding-right: var(--space-5); }
     }
-    .has-board .bay { margin-top: 100px; }   /* clear air under the board; the stacked small-screen records keep the tighter gap */
+    .has-board .bay { margin-top: var(--board-clear); }   /* clear air under the board; the stacked small-screen records keep the tighter gap */
     @media (max-width: 760px) { .top { padding-top: var(--space-4); } .has-board .bay { margin-top: var(--space-7); } }   /* phones: the board close under the top bar, the records close under the board */
     /* On load the records stay unseen until the board's last flaps land, then the first comes in as a piece of
        choreography (the others are further down the page and are simply there).
        First, together and on one curve: the words slide in from the left and the picture drops in from above.
-       Then the three fields along the bottom resolve out of a blur, one after another.
+       Then the cards along the bottom resolve out of a blur, together.
        All of it follows the Split-Flap Lab's project panel settings: Duration (--record-ms) and the curve (--record-ease)
        time the first movement, Drop (--record-drop) is how far the words and the picture travel, and Blur (--record-blur)
        is what the fields resolve from. The fields keep a fixed share of the Duration: they start a tenth of the way in,
-       0.03 apart, and each takes 0.16 of it (200, 60 and 320ms at a Duration of 2000). */
+       together, and take 0.16 of it (200 and 320ms at a Duration of 2000). */
     .is-arriving .bay:not(:first-of-type), .is-arriving .bay:first-of-type > :not(.bay__media) { opacity: 0; }   /* the first picture comes in with the board (below) */
     @media (prefers-reduced-motion: no-preference) {
       .has-board:not(.is-arriving) .bay { --bay-ms: var(--record-ms, 700ms); --bay-ease: var(--record-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
       .has-board:not(.is-arriving) .bay:first-of-type > div:first-child > * { animation: bay-left var(--bay-ms) var(--bay-ease) both; }
       .has-board:not(.is-arriving) .bay:first-of-type .fields { animation: bay-fade calc(var(--bay-ms) * 0.11) linear calc(var(--bay-ms) * 0.1) both; }   /* the rule above the fields */
-      .has-board:not(.is-arriving) .bay:first-of-type .fields > div { animation: bay-resolve calc(var(--bay-ms) * 0.16) var(--ease-out) calc(var(--bay-ms) * (0.1 + var(--i, 0) * 0.03)) both paused; }
-      .has-board:not(.is-arriving) .bay:first-of-type .fields > div.is-go { animation-play-state: running; }   /* each card as it comes into view (the script's flow) */
+      .has-board:not(.is-arriving) .bay:first-of-type .fields > div { animation: bay-resolve calc(var(--bay-ms) * 0.16) var(--ease-out) calc(var(--bay-ms) * 0.1) both paused; }   /* the cards together */
+      .has-board:not(.is-arriving) .bay:first-of-type .fields > div.is-go { animation-play-state: running; }   /* both cards, once the fields are in view (the script) */
       .has-board .bay:first-of-type .fields.is-shown > div { animation: none; }
-      .fields > div:nth-child(2) { --i: 1; } .fields > div:nth-child(3) { --i: 2; }
       /* the first record's name doesn't slide: it comes up out of a blur on the title's focus curve, and is sharp as the
          title finishes inking in (--ink-ends, set by the sequence script) */
       .has-board:not(.is-arriving) .bay:first-of-type > div:first-child > .bay__name { animation: name-resolve var(--ink-ends, 1850ms) cubic-bezier(0.3, 0, 0.3, 1) both; }
@@ -173,15 +179,15 @@
     /* Further down the page, each record plays the same entrance as a short timed movement, in one sequence the script
        at the end of the page runs (it says when each part goes): the name flips in as the words slide in from the left,
        the title inks in, the tags follow (.is-up), then the rule over the cards is drawn left to right and the cards
-       resolve out of the blur one after another (.fields.is-in). The picture drops into place as it comes into the
+       resolve out of the blur together (.fields.is-in). The picture drops into place as it comes into the
        window (.is-in). The timing is the page's own, quicker than the first record's: 700ms for the words and the
-       picture, 320ms for each card, 60ms apart. Without the script (no .has-reveal), the records are simply there. */
+       picture, 320ms for the cards. Without the script (no .has-reveal), the records are simply there. */
     @media (prefers-reduced-motion: no-preference) {
       .has-reveal .bay:not(:first-of-type) > div:first-child > * { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--j, 0) * 50ms) both paused; }
       .bay > div:first-child > :nth-child(2) { --j: 1; } .bay > div:first-child > :nth-child(3) { --j: 2; } .bay > div:first-child > :nth-child(4) { --j: 3; } .bay > div:first-child > :nth-child(5) { --j: 4; }   /* the name, the title, the tags: in reading order */
       .has-reveal .bay:not(:first-of-type) > div:first-child > h2 { animation: none; }   /* the title inks in instead (below) */
       .has-reveal .bay:not(:first-of-type) .bay__media { animation: bay-drop 700ms cubic-bezier(0.23, 1, 0.32, 1) both paused; }
-      .has-reveal .bay:not(:first-of-type) .fields > div { animation: bay-resolve 320ms var(--ease-out) calc(80ms + var(--i, 0) * 60ms) both paused; }
+      .has-reveal .bay:not(:first-of-type) .fields > div { animation: bay-resolve 320ms var(--ease-out) 80ms both paused; }   /* the cards together */
       /* the rule over the fields, drawn like a dimension line */
       .has-reveal .bay:not(:first-of-type) .fields { position: relative; border-top-color: transparent; }
       .has-reveal .bay:not(:first-of-type) .fields::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line);
@@ -249,11 +255,13 @@
     .bay__open:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
     .bay__open > span { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 18px; box-sizing: border-box; border-radius: inherit;
       font: 500 var(--m-text-legend-lg, 13px)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-paper); background: #e05544;
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.35);
+      box-shadow: inset 0 1px 0 var(--m-shine), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 2px 0 #a8382b, var(--m-lift);
       transition: background-color 120ms ease-out; }
     .bay__open svg { width: 18px; height: 18px; flex: none; margin-right: -2px; }
     @media (hover: hover) and (pointer: fine) { .bay__open:hover > span { background: #ea6656; } }
     .bay__open:active > span { background: #cf4a3a; }
+    .bay__open > span { transition: background-color 120ms ease-out, translate var(--m-release, 110ms) var(--m-ease), box-shadow var(--m-release, 110ms) var(--m-ease); }
+    .bay__open:active > span { translate: 0 1px; transition-duration: var(--m-press, 60ms); box-shadow: inset 0 1px 0 var(--m-shine), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 0 #a8382b, var(--m-key-drop-down); }   /* it sinks as a Matte key does */
     /* The key's lit edge, after Groom Lake's Mazlan border glow, in Matte's warm light: at rest a quiet 1px line in a
        pale amber, copper and pale vermilion gradient; under the pointer a spot that follows it (--glow-x/y, kept by the
        script that builds the key) shows that line 2px thick at full strength, with a soft halo, as if the edge were
@@ -309,7 +317,7 @@
     .sheet:focus-visible, .sheet__scroll:focus-visible { outline: none; }   /* the sheet takes focus as it opens; the site's focus ring is for controls, not for the whole sheet's edge */
     html:has(.sheet[open]) { overflow: hidden; }   /* the page behind holds still */
     @media (min-width: 760px) { .sheet { --sheet-left: var(--sheet-rest, 40px); --sheet-peek: 8px; border-radius: var(--sheet-radius, 16px) 0 0 0; } }
-    @media (min-width: 1100px) { .sheet { --sheet-peek: calc(var(--space-5) + var(--rail-w) + var(--space-4) + 1px + var(--sheet-past, 0px) - var(--sheet-left)); } }   /* over to the rail's divider, or a little past it */
+    @media (min-width: 1100px) { .sheet { --sheet-peek: calc(var(--space-5) + var(--rail-to) + var(--space-4) + 1px + var(--sheet-past, 0px) - var(--sheet-left)); } }   /* over to the rail's divider, or a little past it */
     /* The cue: a small round key with a return arrow that rides on the pointer while it is over the page beside the
        sheet, saying what a press there does. A popover of its own, so it sits above the sheet's dimming. */
     .sheet-cue { position: fixed; inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; width: var(--cue-size, 40px); height: var(--cue-size, 40px); border-radius: 50%; overflow: visible; pointer-events: none;
@@ -353,22 +361,7 @@
     .sheet h3 { font: 600 var(--step-1)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.005em; text-transform: none; color: var(--muted); margin: 0 0 var(--space-5); }   /* a section's title, after its number, both in grey */
     .sheet section { scroll-margin-top: var(--space-7); }
     .sheet section p { margin: 0; max-width: 38em; font-size: var(--step-1); line-height: 1.45; text-wrap: pretty; }
-    /* the body copy: a serif on trial, chosen in the font switcher (Shift+F, or ?fonts), at a step of the type scale.
-       Facts, index and legends stay in Söhne */
-    .sheet section :is(p, li) { font-family: var(--sheet-serif, "Newsreader"), Georgia, serif; font-size: var(--sheet-serif-step, var(--step-1)); }
-    @font-face { font-family: "Geist Serif"; font-weight: 400; font-display: swap; src: url("fonts/GeistSerif-Regular.woff2") format("woff2"); }        /* Vercel, OFL */
-    @font-face { font-family: "Newsreader"; font-weight: 200 800; font-display: swap; src: url("fonts/Newsreader-Variable.woff2") format("woff2"); } /* Production Type, OFL; Latin */
-    @font-face { font-family: "Neco"; font-weight: 400; font-display: swap; src: url("fonts/Neco-Regular.woff2") format("woff2"); }                  /* Indian Type Foundry, Fontshare free licence */
-    @font-face { font-family: "Vollkorn"; font-weight: 400 900; font-display: swap; src: url("fonts/Vollkorn-Variable.woff2") format("woff2"); }    /* OFL; Latin */
-    @font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-display: swap; src: url("fonts/STIXTwoText-Variable.woff2") format("woff2"); } /* OFL; Latin */
-    @font-face { font-family: "Spectral"; font-weight: 400; font-display: swap; src: url("fonts/Spectral-Regular.woff2") format("woff2"); }          /* Production Type, OFL; Latin */
-    @font-face { font-family: "Literata"; font-weight: 200 900; font-display: swap; src: url("fonts/Literata-Variable.woff2") format("woff2"); }    /* TypeTogether, OFL; Latin */
-    /* the font switcher: a Matte panel in the sheet's bottom-right corner (inside the dialog, so it can be used while the sheet is open) */
-    .fontpick { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 5; display: flex; width: 260px; }
-    .fontpick[hidden] { display: none; }
-    .fontpick .m-cell { width: 100%; box-sizing: border-box; justify-items: stretch; gap: 10px; }
-    .fontpick__row { display: grid; gap: 8px; }
-    .fontpick select { width: 100%; }
+    .sheet section li { font-size: var(--step-1); }   /* list items at the size of the paragraphs */
     .sheet section p + p { margin-top: var(--space-2); }   /* a second result, as on the record */
     .sheet .sheet__prose p + p { margin-top: var(--space-4); }   /* written paragraphs, a step further apart */
     .sheet__prose > .sheet__film { margin-bottom: var(--space-7); }
@@ -450,7 +443,7 @@
       /* the side is one window tall and scrolls on its own when a short window can't fit it, so the index is never cut off */
       .sheet__side { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; height: calc(100dvh - var(--sheet-top) - var(--space-8)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
       .sheet__side::-webkit-scrollbar { display: none; }   /* no scrollbar on the side, even while it scrolls (Safari reads this, not scrollbar-width) */
-      .sheet__index { display: grid; gap: var(--space-2); justify-items: start; margin-top: auto; padding-top: var(--space-7); }
+      .sheet__index { display: grid; gap: var(--space-2); justify-items: start; padding-top: var(--space-7); }   /* straight under the facts, not at the foot of the column */
       .sheet__index a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); text-decoration: none; transition: color var(--m-light-off); }
       .sheet__index a:hover, .sheet__index a:focus-visible, .sheet__index a[aria-current] { color: var(--fg); }
       .sheet__index a[aria-current] { transition-duration: var(--m-light-on); }
@@ -497,7 +490,7 @@
     :root[data-theme="light"] .fields .m-panel { border-radius: var(--card-radius, 16px);
       background: linear-gradient(180deg, var(--card-top, #fff), var(--card-bottom, #f6f6f6));
       box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--card-shine, 0.5)), 0 0 0 1px rgb(0 0 0 / var(--card-outline, 0)),
-        0 var(--card-lip, 1.5px) 0 rgb(106 106 108 / var(--card-lip-a, 0.15)), 0 var(--card-drop-y, 2.5px) var(--card-drop-blur, 10px) rgb(0 0 0 / var(--card-drop-a, 0.11)); }
+        0 var(--card-lip, 1.5px) 0 rgb(106 106 108 / var(--card-lip-a, 0.15)), var(--m-lift); }
     :root[data-theme="light"] .fields .m-panel::before { opacity: var(--card-grain, 0); }
     /* and the board's flap windows, from the Card Lab too: a pale well, a soft outline, a lighter shadow from the plate */
     :root[data-theme="light"] .board.matte .is-framed .sf { background: var(--flap-well, #d9d9dc);
@@ -518,8 +511,8 @@
           background-repeat: no-repeat; background-size: 60em 100%; background-position: -21em 0;
           background-image: linear-gradient(110deg, var(--signal) calc(50% - 1.6em), color-mix(in srgb, var(--signal) 45%, #fff) calc(50% - 0.35em),
             #fff8ee 50%, color-mix(in srgb, var(--signal) 45%, #fff) calc(50% + 0.35em), var(--signal) calc(50% + 1.6em));
-          animation: field-glint 900ms cubic-bezier(0.4, 0, 0.6, 1) calc(520ms + var(--i, 0) * 60ms) both paused; }
-        .has-reveal .fields.is-in .m-panel dt { animation-play-state: running; }
+          animation: field-glint 900ms cubic-bezier(0.4, 0, 0.6, 1) 520ms both paused; }
+        .has-reveal .fields.is-in > .is-go dt { animation-play-state: running; }   /* with its card, so it never runs unseen */
         .has-reveal .fields.is-shown .m-panel dt { animation: none; }
         @keyframes field-glint { from { background-position: -32.5em 0; } }
       }
@@ -625,7 +618,7 @@
             <div><dt class="mono">Theory</dt><dd>We weren’t losing deals on capability. We were losing them in the demo. If the product looked and felt as capable as it was, and put AI where it saved real work, it would win those deals back without making loyal users relearn it.</dd></div>
           </dl>
           <dl class="bay__specs">
-            <div><dt class="mono">Role</dt><dd>Lead designer</dd></div>
+            <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
             <div><dt class="mono">Team</dt><dd>Two designers and me</dd></div>
             <div><dt class="mono">Time</dt><dd>July–August 2026 · live in November</dd></div>
           </dl>
@@ -729,7 +722,7 @@
             <div><dt class="mono">Theory</dt><dd>A phone can do what a desk can’t: be there when something happens. One app built around capturing the moment, with an agent that shows its work, would get better data from frontline workers than three apps ever had.</dd></div>
           </dl>
           <dl class="bay__specs">
-            <div><dt class="mono">Role</dt><dd>Design lead</dd></div>
+            <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
             <div><dt class="mono">Team</dt><dd>3 designers, 6 PMs, SMEs, Lead Engineer</dd></div>
             <div><dt class="mono">Time</dt><dd>August–October 2026</dd></div>
           </dl>
@@ -749,7 +742,7 @@
              the ring's corner, as on a wall whose screens can be picked up. Phones per section,
              in the ground's own mode as the sections alternate (coloured first: dark, then light) -->
         <template class="bay__facts">
-          <div><dt>Role</dt><dd>Design lead, working with the VP of Product for EHSQ</dd></div>
+          <div><dt>Role</dt><dd>Lead Designer, working with the VP of Product for EHSQ</dd></div>
           <div><dt>Team</dt><dd>3 designers, 6 PMs, SMEs, Lead Engineer</dd></div>
           <div><dt>When</dt><dd>August–October 2026</dd></div>
           <div><dt>Scope</dt><dd>Unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP</dd></div>
@@ -906,7 +899,7 @@
             <div><dt class="mono">Theory</dt><dd>Configuration wasn’t slow because changes were hard. It was slow because only a handful of experts could read the system. An agent can read it for everyone, so the work could move to the people who wanted the change. If customers could describe a change in their own words, and nothing changed without a spec a person approved, we could hand them self-service without handing them risk.</dd></div>
           </dl>
           <dl class="bay__specs">
-            <div><dt class="mono">Role</dt><dd>Sole designer</dd></div>
+            <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
             <div><dt class="mono">Team</dt><dd>Me and the Director of Product</dd></div>
             <div><dt class="mono">Time</dt><dd>February–June 2026 · live in October</dd></div>
           </dl>
@@ -922,7 +915,7 @@
         </dl>
         <!-- the project sheet, section by section, as for Groom Lake: pressing the picture opens it -->
         <template class="bay__facts">
-          <div><dt>Role</dt><dd>Sole designer</dd></div>
+          <div><dt>Role</dt><dd>Lead Designer</dd></div>
           <div><dt>Design</dt><dd>February–June 2026</dd></div>
           <div><dt>Launch</dt><dd>Beta in August, live in October 2026</dd></div>
           <div><dt>Partner</dt><dd>Director of Product</dd></div>
@@ -1041,8 +1034,12 @@
   <script src="split-flap.js"></script>
   <script src="split-flap-versions.js"></script>
   <script src="sheet-versions.js"></script>   <!-- the project sheet's peek, as tuned in the Peek Lab -->
-  <script src="section-reveal-versions.js"></script>   <!-- the project sheet's sections: their change of ground, as tuned in the Reveal Lab -->
+  <!-- Off: the project sheet's sections changing ground one to the next, as tuned in the Reveal Lab. Everything that
+       drives it is still on this page (.sheet.is-reveal, and the sheet script's revealCfg); it only runs when the
+       engine is loaded. To bring it back, restore these two lines:
+  <script src="section-reveal-versions.js"></script>
   <script src="section-reveal.js?v=5"></script>
+  -->
   <script>
     /* Each record comes in as one tight sequence, in reading order: its name flips in, then its title inks in, then its
        tags slide in, then the cards below resolve. A record below the first starts when its words come an eighth of the
@@ -1169,11 +1166,12 @@
       });
       // A flow: parts that play in order, each once it is in the window (the watch line) and the flow has been opened.
       // Opened, those already in view go together, stepping on from where the opener says (--k); any that come into view
-      // later go as they arrive. A part already above the window goes with the first lot.
-      const flow = (els, cls = 'is-go') => {
+      // later go as they arrive. A part already above the window goes with the first lot. A part can be tied to another
+      // (lead says which): it isn't watched, and goes when its lead goes, wherever it is on the page.
+      const flow = (els, cls = 'is-go', lead = () => null) => {
         const seen = new Set();
         let open = false;
-        const fire = (list, from) => list.sort((a, b) => els.indexOf(a) - els.indexOf(b)).forEach((el, n) => { el.style.setProperty('--k', from + n); el.classList.add(cls); });
+        const fire = (list, from) => els.filter(el => list.includes(el) || list.includes(lead(el))).forEach((el, n) => { el.style.setProperty('--k', from + n); el.classList.add(cls); });
         const io = new IntersectionObserver(entries => {
           const now = [];
           entries.forEach(e => {
@@ -1183,7 +1181,7 @@
           });
           if (now.length) fire(now, 0);
         }, LINE);
-        els.forEach(el => io.observe(el));
+        els.filter(el => !lead(el)).forEach(el => io.observe(el));
         return {
           open(from = 0) { if (open) return; open = true; fire(els.filter(el => seen.has(el)), from); },
           all() { open = true; io.disconnect(); els.forEach(el => el.classList.add(cls)); },
@@ -1197,16 +1195,18 @@
         const words = bay.querySelector(':scope > div:first-child'), title = words.querySelector('h2'),
               tags = words.querySelector('.bay__meta'), media = bay.querySelector('.bay__media'), fields = bay.querySelector('.fields');
         let tagsDone = false, fieldsSeen = false, started = false;
-        // after the tags: Problem, Theory, Role, Team, Time and the keys, then the cards, each as it comes into view
-        const rowFlow = flow([...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')]);
-        const cardFlow = flow([...fields.children]);
+        // after the tags: Problem, Theory, Role, Team and Time, each as it comes into view, and the keys straight after the
+        // last of those (they don't wait to be scrolled to); then the cards, together
+        const lastSpec = [...words.querySelectorAll('.bay__specs > div')].pop() || null;
+        const rowFlow = flow([...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')], 'is-go',
+          el => el.parentElement.classList.contains('bay__keys') ? lastSpec : null);
         const tagCount = tags ? tags.children.length : 0;
-        const cards = () => { if (tagsDone && fieldsSeen && !fields.classList.contains('is-in')) { fields.classList.add('is-in'); cardFlow.open(); bay.dispatchEvent(new CustomEvent('recordcards')); } };
+        const cards = () => { if (tagsDone && fieldsSeen && !fields.classList.contains('is-in')) { fields.classList.add('is-in'); [...fields.children].forEach(c => c.classList.add('is-go')); bay.dispatchEvent(new CustomEvent('recordcards')); } };
         const showAll = () => {   // above the window: everything as it ends up, at once
           if (started) return;
           started = true; before(k);
           [words, media, fields].forEach(el => el.classList.add('is-in', 'is-shown'));
-          title.classList.add('is-inked'); tags?.classList.add('is-up'); rowFlow.all(); cardFlow.all();
+          title.classList.add('is-inked'); tags?.classList.add('is-up'); rowFlow.all(); [...fields.children].forEach(c => c.classList.add('is-go'));
           bay.dataset.revealed = 'instant'; bay.dispatchEvent(new CustomEvent('recordreveal', { detail: { instant: true } }));
         };
         const go = () => {
@@ -2162,45 +2162,6 @@
         if (bay && bay.querySelector('.bay__open')) { fill(bay); show(); }
         else history.replaceState(null, '', '/work.html' + location.search);
       }
-    })();
-
-    /* ---- The font switcher, for choosing the sheet's body face: Shift+F, or ?fonts in the address. A face, and a step of
-       the type scale to set it at; the choice is remembered on this browser. Visitors never see it. ---- */
-    (function () {
-      const sheet = document.querySelector('.sheet');
-      if (!sheet) return;
-      const FACES = ['Söhne', 'Geist Serif', 'Newsreader', 'Neco', 'Vollkorn', 'STIX Two Text', 'Spectral', 'Literata'];
-      const STEPS = [['0', 'Step 0 · 16px'], ['1', 'Step 1 · 19–21px'], ['2', 'Step 2 · 23–28px']];
-      const pick = document.createElement('div');
-      pick.className = 'fontpick m-panel m-panel--col matte';
-      pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Body font');
-      pick.hidden = true;
-      pick.innerHTML = `<div class="m-cell">
-        <div class="fontpick__row"><label class="m-legend" for="fontpick-face">Body font</label>
-          <select class="m-input" id="fontpick-face">${FACES.map(n => `<option>${n}</option>`).join('')}</select></div>
-        <div class="fontpick__row"><label class="m-legend" for="fontpick-step">Size</label>
-          <select class="m-input" id="fontpick-step">${STEPS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>
-      </div>`;
-      sheet.append(pick);
-      const face = pick.querySelector('#fontpick-face'), step = pick.querySelector('#fontpick-step');
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem('sheet-serif') || '{}'); } catch (e) { /* the defaults */ }
-      const state = { face: FACES.includes(saved.face) ? saved.face : 'Newsreader', step: STEPS.some(([v]) => v === saved.step) ? saved.step : '1' };
-      const apply = () => {
-        sheet.style.setProperty('--sheet-serif', `"${state.face}"`);
-        sheet.style.setProperty('--sheet-serif-step', `var(--step-${state.step})`);
-        face.value = state.face; step.value = state.step;
-        try { localStorage.setItem('sheet-serif', JSON.stringify(state)); } catch (e) { /* not remembered */ }
-      };
-      face.addEventListener('change', () => { state.face = face.value; apply(); });
-      step.addEventListener('change', () => { state.step = step.value; apply(); });
-      apply();
-      const toggle = () => { pick.hidden = !pick.hidden; };
-      document.addEventListener('keydown', e => {
-        if (e.key !== 'F' || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
-        toggle();
-      });
-      if (new URLSearchParams(location.search).has('fonts')) toggle();
     })();
 
     /* ---- The work-in-progress notice: it comes up as the first record arrives (with the project section, once the board

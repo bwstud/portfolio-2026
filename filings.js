@@ -7,9 +7,12 @@
    On release the field comes back over most of a second.
 
    This is how a Matte key answers the pointer (experiments/design-system/): with this file loaded, Matte.init() puts it on
-   every plain .m-key. Where Matte's light finish is (it sets --m-iron), the iron takes the tuned light colour and
-   lift (lightColor, lightLift) in place of the dark ones; elsewhere tips and resting specks lean toward
-   --m-iron-lift (255, paler, on a dark body).
+   every plain .m-key.
+
+   The settings come in two whole sets, one for the dark finish and one for the light: { dark: {...}, light: {...} },
+   every property in both, and nothing shared between them. A key uses the light set where Matte's light finish is
+   (it sets --m-iron), and the dark set elsewhere. A version saved before the sets were split (one flat list, with
+   lightColor, lightLift, lightShadow and lightDepth for the light finish) is read as both: see normalize().
 
    Tuned in the Button Lab (experiments/button-lab/, Experiments), which saves versions to filings-versions.js.
    On a page that loads this file, every nav button gets the version named "active" there, unless that is "off".
@@ -27,7 +30,7 @@
      z              the canvas's z-index (default -1: over the paint, under a label). after: a child to put the canvas after.
    The config object is read live, so a lab can change it and call Filings.wake(). */
 (() => {
-  const DEFAULTS = {
+  const DARK = {
     count: 2600,       // filings on a 260 by 76 key; other sizes get the same density
     reach: 96,         // how far the magnet is felt, px
     length: 17,        // spike length, px
@@ -38,11 +41,27 @@
     push: 16,          // how far the pulse shoves a filing, px
     speed: 520,        // how fast the pulse ring travels, px/s
     color: '#8b8e95',  // the metal: spikes run from a darker shade of it to this, with paler tips
-    lightColor: '#8a8b90',   // the metal on a key in Matte's light finish (where the finish sets --m-iron)
-    lightLift: 0,      // in the light finish, what tips and resting specks lean toward: 0 darker, 255 paler
-    lightShadow: 0.12, // in the light finish, how dark the shadow under each filing is (the dark finish keeps 0.45)
-    lightDepth: 0.15,  // in the light finish, how far the spikes' lower shades fall toward black (the dark finish keeps 0.45)
+    lift: 255,         // what tips and resting specks lean toward: 0 darker, 255 paler
+    shadow: 0.45,      // how dark the shadow under each filing is
+    depth: 0.45,       // how far the spikes' lower shades fall toward black
   };
+  const LIGHT = { ...DARK, color: '#8a8b90', lift: 0, shadow: 0.12, depth: 0.15 };
+  const PROPS = Object.keys(DARK);
+  const DEFAULTS = { dark: DARK, light: LIGHT };
+  const pick = (from) => Object.fromEntries(PROPS.filter((k) => from && from[k] !== undefined).map((k) => [k, from[k]]));
+  // Any saved config as two whole sets. A split one fills what it leaves out from the defaults. A flat one (saved before
+  // the split) gave both finishes the same motion, and the light finish its own colour, lift, shadow and depth.
+  function normalize(config = {}) {
+    if (config.dark || config.light) return { dark: { ...DARK, ...pick(config.dark) }, light: { ...LIGHT, ...pick(config.light) } };
+    const shared = pick(config), light = { ...shared };
+    delete shared.lift; delete shared.shadow; delete shared.depth;                 // a flat config never set these for the dark finish
+    delete light.color; delete light.lift; delete light.shadow; delete light.depth;
+    if (config.lightColor !== undefined) light.color = config.lightColor;
+    if (config.lightLift !== undefined) light.lift = config.lightLift;
+    if (config.lightShadow !== undefined) light.shadow = config.lightShadow;
+    if (config.lightDepth !== undefined) light.depth = config.lightDepth;
+    return { dark: { ...DARK, ...shared }, light: { ...LIGHT, ...light } };
+  }
   const OFF = 'off';
   const REF = 260 * 76;                                            // the key the count is tuned on
   const MARGIN = 44;                                               // room round the element for spikes that lean over its edge
@@ -52,13 +71,14 @@
   function activeConfig() {
     const store = window.FILINGS_VERSIONS;
     const version = store && store.versions && store.versions.find((v) => v.id === store.active);
-    return { ...DEFAULTS, ...(version ? version.config : {}) };
+    return normalize(version ? version.config : {});
   }
   const isOn = () => { const store = window.FILINGS_VERSIONS; return !!store && store.active !== OFF && store.versions.some((v) => v.id === store.active); };
 
   const made = new WeakMap();
   function attach(el, cfg, opts = {}) {
     if (made.has(el)) return made.get(el);                         // one set of filings per element
+    if (!cfg.dark || !cfg.light) cfg = normalize(cfg);             // a flat config from an older caller
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
     cv.setAttribute('aria-hidden', 'true');
     cv.style.cssText = `position:absolute;left:50%;top:50%;pointer-events:none;z-index:${opts.z ?? -1}`;   // over the paint, under the label
@@ -75,16 +95,20 @@
     let pulses = [], clock = 0, seen = 0, raf = 0, held = false;
     const magnet = { x: 0, y: 0, on: false, power: 0 };            // power eases in and out, so the field arrives and leaves softly
 
-    const shadeKey = () => `${cfg.color} ${cfg.lightColor} ${cfg.lightLift} ${cfg.lightShadow} ${cfg.lightDepth}`;   // a change to any of these paints the iron again
+    let m = cfg.dark, finish = '';                                 // the set in use: the light one where the light finish is
+    const within = (v, hi) => Math.min(hi, Math.max(0, Number(v) || 0));
+    const shadeKey = () => `${m.color} ${m.lift} ${m.shadow} ${m.depth}`;   // a change to any of these paints the iron again
+    function mode() {                                              // which finish the key is in now (asked on a theme change, and at the start)
+      finish = getComputedStyle(el).getPropertyValue('--m-iron').trim() !== '' ? 'light' : 'dark';   // the light finish names an iron
+    }
     function shades() {
       shaded = shadeKey();
-      const style = getComputedStyle(el), light = style.getPropertyValue('--m-iron').trim() !== '';   // the light finish names an iron
-      const hex = light && /^#[0-9a-f]{6}$/i.test(cfg.lightColor) ? cfg.lightColor : cfg.color;
-      const lift = light ? Math.min(255, Math.max(0, Number(cfg.lightLift) || 0)) : Number(style.getPropertyValue('--m-iron-lift') || 255);
+      const hex = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : (m === cfg.light ? LIGHT : DARK).color;
+      const lift = within(m.lift, 255);
       const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
       const mix = (to, k) => c.map((v) => Math.round(v + (to - v) * k));
-      const depth = light ? Math.min(1, Math.max(0, Number(cfg.lightDepth) || 0)) : 0.45;
-      shadowA = light ? Math.min(1, Math.max(0, Number(cfg.lightShadow) || 0)) : 0.45;
+      const depth = within(m.depth, 1);
+      shadowA = within(m.shadow, 1);
       tones = [mix(0, depth), mix(0, depth / 2), c].map((v) => `rgb(${v.join(' ')})`);
       tipRgb = mix(lift, 0.4).join(' '); speckRgb = mix(lift, 0.75).join(' ');
     }
@@ -112,8 +136,8 @@
       return true;
     }
     function seed() {
-      seeded = cfg.count;
-      const n = Math.min(12000, Math.round(cfg.count * W * H / REF * (round ? 0.785 : 1)));
+      seeded = m.count;
+      const n = Math.min(12000, Math.round(m.count * W * H / REF * (round ? 0.785 : 1)));
       const spot = () => {                                                  // somewhere on the face: a rectangle, or a disc
         for (;;) {
           const x = 2 + Math.random() * (W - 4), y = 2 + Math.random() * (H - 4);
@@ -138,15 +162,17 @@
       const sliding = held || opts.snap ? place(true) : place(false);
       lay();
       if (!W || !H) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); return; }   // no face just now: nothing shows
-      if (seeded !== cfg.count) seed();
+      if (!finish) mode();
+      m = cfg[finish];                                               // read live: a lab may be changing either set
+      if (seeded !== m.count) seed();
       if (shaded !== shadeKey()) shades();
       clock += dt;
       const k = dt / 16.7;
       magnet.power += ((magnet.on ? 1 : 0) - magnet.power) * (magnet.on ? 0.22 : 0.07);
-      const R = cfg.reach, L = cfg.length;
+      const R = m.reach, L = m.length;
       for (const p of pulses) {
         if (p.holding) { p.x = magnet.x; p.y = magnet.y; }                   // while the button is down the reversed magnet follows the pointer
-        p.rad = (clock - p.born) / 1000 * cfg.speed; p.force = Math.max(0, 1 - p.rad / FAR);
+        p.rad = (clock - p.born) / 1000 * m.speed; p.force = Math.max(0, 1 - p.rad / FAR);
         p.dead = p.holding ? 0 : Math.min(1, (clock - p.freed) / 900);       // the field stays dead until the release, then comes back
       }
       pulses = pulses.filter((p) => p.holding || p.force > 0 || p.dead < 1);
@@ -165,17 +191,17 @@
           if (pd < p.rad) s *= p.dead * p.dead;                              // the ring has passed: the field is dead here, and comes back slowly
           if (p.holding && pd < p.rad) {                                     // and while the press is held it stays reversed: filings are kept shoved away, thrown outward
             const g = Math.max(0, 1 - pd / (R * 1.6));
-            f.kx += px / pd * cfg.push * g * 0.08 * k; f.ky += py / pd * cfg.push * g * 0.08 * k;
+            f.kx += px / pd * m.push * g * 0.08 * k; f.ky += py / pd * m.push * g * 0.08 * k;
             if (g > hit) { hit = g; hx = px / pd; hy = py / pd; }
           }
           const w = Math.exp(-off * off) * p.force;
           if (w > 0.01) {
-            f.kx += px / pd * cfg.push * w * 0.3 * k; f.ky += py / pd * cfg.push * w * 0.3 * k;
+            f.kx += px / pd * m.push * w * 0.3 * k; f.ky += py / pd * m.push * w * 0.3 * k;
             if (w > hit) { hit = w; hx = px / pd; hy = py / pd; }
           }
         }
         const kick = Math.hypot(f.kx, f.ky);
-        if (kick > cfg.push) { f.kx *= cfg.push / kick; f.ky *= cfg.push / kick; }
+        if (kick > m.push) { f.kx *= m.push / kick; f.ky *= m.push / kick; }
         f.kx *= Math.pow(0.95, k); f.ky *= Math.pow(0.95, k);
         if (kick > 0.05) busy = true;
         const thrown = hit > s;                                              // the ring has hold of it, not the magnet
@@ -187,12 +213,12 @@
           turn = Math.atan2(Math.sin(turn), Math.cos(turn)); f.ang += turn * (thrown ? 0.6 : 0.25);
         }
         const tilt = thrown ? 1 : Math.min(1, d / (R * 0.42));               // upright under the magnet, leaning further out
-        const want = cfg.pull * f.up * tilt;
+        const want = m.pull * f.up * tilt;
         f.ox += (-dx / d * want - f.ox) * 0.18; f.oy += (-dy / d * want - f.oy) * 0.18;
         const x = f.x + f.ox + f.kx, y = f.y + f.oy + f.ky;
         if (f.up < 0.03) {                                                   // lying flat: a speck in the paint, quiet until the field stirs it
-          if (cfg.rest <= 0 && f.up <= 0) continue;
-          const z = Math.max(0.6, cfg.size); ctx.fillStyle = `rgb(${speckRgb} / ${f.speck * Math.min(1, cfg.rest + f.up * 30)})`; ctx.fillRect(x - z / 2, y - z / 2, z, z);
+          if (m.rest <= 0 && f.up <= 0) continue;
+          const z = Math.max(0.6, m.size); ctx.fillStyle = `rgb(${speckRgb} / ${f.speck * Math.min(1, m.rest + f.up * 30)})`; ctx.fillRect(x - z / 2, y - z / 2, z, z);
           continue;
         }
         const reach = L * f.len * f.up * (0.18 + 0.82 * tilt), cx = Math.cos(f.ang), cy = Math.sin(f.ang);
@@ -202,11 +228,11 @@
         p.moveTo(x, y); p.lineTo(tx, ty);
         tips.push(tx, ty, f.up, tilt);
       }
-      ctx.strokeStyle = `rgb(0 0 0 / ${shadowA})`; ctx.lineWidth = 1.4 * cfg.size; ctx.stroke(shadows);
-      tones.forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = (0.9 + i * 0.15) * cfg.size; ctx.stroke(spikes[i]); });
+      ctx.strokeStyle = `rgb(0 0 0 / ${shadowA})`; ctx.lineWidth = 1.4 * m.size; ctx.stroke(shadows);
+      tones.forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = (0.9 + i * 0.15) * m.size; ctx.stroke(spikes[i]); });
       for (let i = 0; i < tips.length; i += 4) {                             // the tip catches the light, most of all when it points straight at you
-        const up = tips[i + 2], tilt = tips[i + 3], r = (0.4 + up * (0.85 - tilt * 0.55)) * cfg.size;
-        ctx.fillStyle = `rgb(${tipRgb} / ${(0.2 + 0.7 * up) * cfg.glow})`;
+        const up = tips[i + 2], tilt = tips[i + 3], r = (0.4 + up * (0.85 - tilt * 0.55)) * m.size;
+        ctx.fillStyle = `rgb(${tipRgb} / ${(0.2 + 0.7 * up) * m.glow})`;
         ctx.beginPath(); ctx.arc(tips[i], tips[i + 1], r, 0, 6.283); ctx.fill();
       }
       if (opts.cut) { const c = opts.cut(el); ctx.clearRect(c.x, c.y, c.w, c.h); }   // a mark in the paint that stays on top
@@ -220,7 +246,7 @@
 
     const inst = {
       el, wake,
-      reshade() { shaded = ''; if (held) tick(0); else wake(); },      // the finish changed: read the iron's colour again
+      reshade() { shaded = ''; finish = ''; if (held) tick(0); else wake(); },      // the finish changed: take the other set, and paint the iron again
       move(cx, cy) {                                                 // the pointer, in viewport px: only the button it is over feels the magnet
         if (held) return;
         const r = el.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
@@ -282,7 +308,7 @@
     return onSite;
   }
 
-  const Filings = window.Filings = { DEFAULTS, OFF, activeConfig, isOn, attach, site, manual: false, wake() { for (const i of all) i.wake(); } };
+  const Filings = window.Filings = { DEFAULTS, PROPS, OFF, normalize, activeConfig, isOn, attach, site, manual: false, wake() { for (const i of all) i.wake(); } };
 
   // On a page: the active version on every nav button. A lab sets Filings.manual and does this itself.
   const start = () => { if (!Filings.manual && isOn() && !matchMedia('(prefers-reduced-motion: reduce)').matches) site(activeConfig()); };

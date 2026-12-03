@@ -16,14 +16,83 @@ dropdowns.forEach(dropdown => {
 document.addEventListener('click', e => dropdowns.forEach(d => { if (!d.contains(e.target)) setOpen(d, false); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') dropdowns.forEach(d => setOpen(d, false)); });
 
-/* Light/dark switch. The choice is remembered; the page starts dark. An inline script in <head>
-   applies a saved choice before first paint. Pages listen for "themechange" to redraw canvases. */
-const themeToggle = document.querySelector('.theme-toggle');
-if (themeToggle) {
+/* Controls (the labs, the covers, Matte and the light/dark switch) are kept from visitors: Shift+C shows or hides the
+   menu, and the choice is remembered in this browser. Ignored while typing in a field. */
+(() => {
   const root = document.documentElement;
-  const sync = () => themeToggle.setAttribute('aria-pressed', root.dataset.theme === 'light');
+  try { if (localStorage.getItem('controls') === 'on') root.classList.add('show-controls'); } catch (e) {}
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'C' || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const on = root.classList.toggle('show-controls');
+    if (!on) dropdowns.forEach(d => setOpen(d, false));
+    try { localStorage.setItem('controls', on ? 'on' : 'off'); } catch (e) {}
+  });
+})();
+
+/* The rail folds to its lamps and icons, and back: a key at its foot (wide windows only, CSS). Remembered in this
+   browser; a script in each page's <head> applies it before the first paint. Folded, each button's name shows on hover. */
+(() => {
+  const nav = document.querySelector('header.nav'), links = nav?.querySelector('.nav__links');
+  if (!links) return;
+  const root = document.documentElement;
+  const fold = document.createElement('button');
+  fold.type = 'button';
+  fold.className = 'chip nav__fold';
+  fold.innerHTML = '<svg class="chip__icon fold-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>'
+    + '<svg class="chip__icon fold-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>';
+  links.insertBefore(fold, links.querySelector('.dropdown--controls'));
+  const chips = () => nav.querySelectorAll('.nav__start > a.chip, .nav__links > a.chip');
+  const sync = () => {
+    const folded = root.classList.contains('rail-collapsed');
+    fold.setAttribute('aria-label', folded ? 'Expand the menu' : 'Collapse the menu');
+    fold.setAttribute('aria-expanded', !folded);
+    chips().forEach(a => {   // a name on hover while only the icon shows
+      if (folded && !a.title) { a.title = a.textContent.trim(); a.dataset.foldTitle = ''; }
+      if (!folded && 'foldTitle' in a.dataset) { a.removeAttribute('title'); delete a.dataset.foldTitle; }
+    });
+  };
   sync();
-  themeToggle.addEventListener('click', () => {
+  let t;
+  fold.addEventListener('click', () => {
+    const folded = !root.classList.contains('rail-collapsed');
+    clearTimeout(t);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('rail-moving');
+      if (!folded) root.classList.add('rail-opening');
+    }
+    root.classList.toggle('rail-collapsed', folded);
+    try { localStorage.setItem('rail', folded ? 'collapsed' : 'open'); } catch (e) {}
+    sync();
+    t = setTimeout(() => root.classList.remove('rail-moving', 'rail-opening'), 240);
+  });
+})();
+
+/* Light/dark switch. The choice is remembered; the page starts dark. An inline script in <head>
+   applies a saved choice before first paint. Pages listen for "themechange" to redraw canvases.
+   It lives in the Controls menu (a "Light mode" row whose lamp is lit while the page is light), not in the bar;
+   a page's own .theme-toggle key is taken out and its place given to the row. */
+(() => {
+  const key = document.querySelector('.theme-toggle');
+  const menu = document.querySelector('.dropdown--controls .dropdown__menu');
+  if (!key) return;
+  const root = document.documentElement;
+  let toggle = key;
+  if (menu) {
+    const li = document.createElement('li');
+    toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'dropdown__theme';
+    toggle.innerHTML = '<span>Light mode</span><span class="dropdown__lamp" aria-hidden="true"></span>';
+    li.append(toggle);
+    const seam = document.createElement('li');
+    seam.className = 'dropdown__seam';
+    seam.setAttribute('role', 'presentation');
+    menu.prepend(li, seam);
+    key.remove();
+  }
+  const sync = () => toggle.setAttribute('aria-pressed', root.dataset.theme === 'light');
+  sync();
+  toggle.addEventListener('click', () => {
     const light = root.dataset.theme !== 'light';
     if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', light ? 'light' : 'dark');
@@ -31,11 +100,11 @@ if (themeToggle) {
     sync();
     document.dispatchEvent(new CustomEvent('themechange'));
   });
-}
+})();
 
 /* Phone menu. On a phone the bar keeps only Controls and the light/dark switch;
    every link moves into a Menu button whose housing unfolds into a panel under the bar. The panel is built here
-   from the links already on the page, so each page's nav stays written once. Wider than 600px, the
+   from the links already on the page, so each page's nav stays written once. From 1100px (the rail), the
    button and panel are hidden by CSS and the links show as before. */
 (() => {
   const nav = document.querySelector('header.nav');
@@ -114,7 +183,7 @@ if (themeToggle) {
   document.addEventListener('click', e => { if (!nav.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-menu-open')) { set(false); toggle.focus(); } });
   addEventListener('resize', () => { if (nav.classList.contains('is-menu-open')) measure(); });
-  matchMedia('(min-width: 601px)').addEventListener('change', e => { if (e.matches) set(false); });
+  matchMedia('(min-width: 1100px)').addEventListener('change', e => { if (e.matches) set(false); });
 })();
 
 // The site's grid (matte-page.css): Shift+G, or ?grid in the address, lays its twelve columns over the page column, to check

@@ -11,7 +11,7 @@
    columns, with this one gutter between them. Shift+G, or ?grid in the address, shows them (nav.js). */
 :root { --grid-gutter: var(--space-4); }
 @media (min-width: 761px) { :root { --grid-gutter: var(--space-5); } }
-@media (min-width: 1100px) { :root { --grid-gutter: var(--space-6); } }
+@media (min-width: 1100px) { :root { --grid-gutter: var(--space-4); } }   /* with the rail: the gutters match the rail's gaps (buttons to hairline, hairline to page, both --space-4) */
 .grid-overlay { position: fixed; top: 0; bottom: 0; z-index: 9999; pointer-events: none; display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); }
 .grid-overlay span { background: rgb(224 138 60 / 0.08); box-shadow: inset 1px 0 rgb(224 138 60 / 0.4), inset -1px 0 rgb(224 138 60 / 0.4); }
@@ -41,8 +41,22 @@
 /* Wide screens: the nav is a rail down the left of the page, the full height of the window, its buttons stacked and
    all one width (--rail-w). Controls sits at the foot of it. The page column starts just past the rail's hairline,
    however wide the window, and runs to --space-5 from its right edge. */
+/* The rail folds (nav.js, the key at its foot): to each button's lamp and icon, the labels gone. --rail-w is
+   registered so the rail and the page column beside it can move together. */
+@property --rail-w { syntax: '<length>'; inherits: true; initial-value: 156px; }
 @media (min-width: 1100px) {
-  :root { --rail-w: 156px; }
+  :root { --rail-w: 156px; --rail-w-folded: calc(var(--chip-px) * 2 + 7px + 6px + var(--icon-size) + 2 * var(--chip-bw)); }
+  :root.rail-collapsed { --rail-w: var(--rail-w-folded); }
+  :root.rail-moving { transition: --rail-w 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+  .nav .chip { transition: filter var(--chip-speed), transform var(--chip-speed), color 160ms ease-out; }
+  .rail-collapsed .nav .chip { font-size: 0; letter-spacing: 0; }   /* the label goes; the lamp and the icon (sized in px) stay */
+  .rail-collapsed .nav a.chip[download] { padding-left: calc(var(--chip-px) - 6px); }   /* its empty label still takes a gap before the icon */
+  .rail-collapsed .nav .chip .chip__label { display: none; }
+  .rail-opening .nav .chip { color: transparent; transition: none; }   /* unfolding: the labels wait for the room, then fade in */
+  .nav .chip.nav__fold { display: inline-flex; width: var(--chip-h); padding: 0; justify-content: center; margin-top: auto; }
+  .nav .nav__fold ~ .dropdown--controls { margin-top: 0; }
+  .nav__fold .fold-open, .rail-collapsed .nav__fold .fold-close { display: none; }
+  .rail-collapsed .nav__fold .fold-open { display: block; }
   .nav { position: fixed; inset: 0 auto 0 0; height: auto; flex-direction: column; justify-content: flex-start; align-items: flex-start;
     gap: var(--chip-gap); padding: var(--space-6) 0 var(--space-6) var(--space-5);   /* the same on every page, the first button level with the top of the Work page's board */ background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .nav__start, .nav__links { flex-direction: column; align-items: stretch; align-self: auto; width: var(--rail-w); }
@@ -52,7 +66,7 @@
   /* LinkedIn and brian.md have no lamp (they leave the site or download), but keep the lamp's room empty, so every
      label in the rail starts on one line. brian.md's icon comes after its label, so it keeps the icon's room too. */
   .nav a.chip:is([target], [download])::before { content: ""; flex: none; width: 5px; margin-right: 2px; }
-  .nav a.chip[download] { padding-left: calc(var(--chip-px) + var(--chip-fs) + 1px + 6px); }   /* the icon (styles.css) and the gap after it */
+  .nav a.chip[download] { padding-left: calc(var(--chip-px) + var(--icon-size) + 6px); }   /* the icon (styles.css) and the gap after it */
   /* A hairline between the rail and the page, from the top of the rail's first button to the bottom of its last. It
      belongs to the page, not the rail, so that it lies under the footer: the halftone's dots close over it. */
   body::before { content: ""; position: fixed; top: var(--space-6); bottom: var(--space-6); width: 1px;
@@ -64,16 +78,13 @@
   .home, .foot-col { max-width: none; margin-left: calc(var(--space-5) + var(--rail-w) + var(--space-4) + 1px); margin-right: 0;
     padding-left: var(--space-4); padding-right: var(--space-5); }
 }
+@media (max-width: 1099px) { .nav .nav__fold { display: none; } }   /* only the rail folds */
 /* Phones: one row, with the links in the Menu panel (styles.css and nav.js) */
 /* Below the rail the nav spans the window. The iron filings' canvas reaches past each key (filings.js), and past
    the window's edge on the last one, which made the page scroll sideways; the bar trims it at its sides. A clip-path,
    open above and below, not overflow-x: clip: on an iPhone, Safari let the Menu panel (which hangs below the bar) show
    while it animated open, then clipped it away, so the menu flashed open and shut. */
 @media (max-width: 1099px) { .nav { clip-path: inset(-100vh 0 -100vh 0); } html, body { overflow-x: clip; } }   /* the clip-path trims what shows; clipped on both, body keeps its own clip (not handed to the window), so nothing can widen the page */
-/* Between phone and rail the row can't hold every button, so it wraps */
-@media (min-width: 601px) and (max-width: 1099px) {
-  .nav { height: auto; min-height: var(--nav-h); flex-wrap: wrap; row-gap: var(--space-2); padding-block: var(--space-3); }
-}
 
 /* ---- Matte: the page's controls are the Matte system's parts (matte.css).
         The nav buttons are Matte keys through the Button Lab's active version, "Matte" (button-versions.js);
@@ -82,9 +93,9 @@
 .nav.matte .dropdown__menu { min-width: 200px; padding: 5px; border: 0; border-radius: var(--radius-md, 10px);
   background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo));
   box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-edge), var(--m-drop); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.nav.matte .dropdown__menu a { padding: 10px; border-radius: 4px; color: var(--m-print); font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; }
+.nav.matte .dropdown__menu :is(a, .dropdown__theme) { padding: 10px; border-radius: 4px; color: var(--m-print); font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; }
 .nav.matte .dropdown__seam { height: 2px; margin: 4px 0; background: linear-gradient(180deg, var(--m-well) 50%, rgb(255 255 255 / calc(0.055 * var(--m-gloss, 1))) 50%); }   /* a recessed seam, as between a Matte menu's groups */
-.nav.matte .dropdown__menu a:hover { background: color-mix(in srgb, var(--m-print) 12%, transparent); color: var(--m-print-hi); }
+.nav.matte .dropdown__menu :is(a, .dropdown__theme):hover { background: color-mix(in srgb, var(--m-print) 12%, transparent); color: var(--m-print-hi); }
 
 /* the page itself, in the dark theme: off-black with the same fine speckle as a Matte body, in place of Night.
    Everything mixed from Night (lines, surfaces, muted text) follows, so the greys stay neutral. */

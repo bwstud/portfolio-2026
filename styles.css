@@ -207,6 +207,7 @@
   --nav-h: 80px;
   /* Nav buttons ("chips"). buttons.js sets these from the Button Lab's active version; these
      defaults match its Original. Colours: the split-flap tiles (Deep Blue dark, built-in light). */
+  --icon-size: 18px;   /* the site's icons: nav buttons, menus, keys */
   --chip-h: 36px; --chip-px: 16px; --chip-radius: 18px; --chip-bw: 1px; --chip-gap: 10px;
   --chip-fs: var(--step--1); --chip-fw: 500; --chip-ls: 0em; --chip-tt: none; --chip-lift: 0px; --chip-angle: 180deg;
   --chip-top-d: #10202d; --chip-bottom-d: #0a161f; --chip-edge-d: #2c3b46; --chip-text-d: var(--c-mist);
@@ -303,7 +304,7 @@ a { color: inherit; text-decoration: none; }
   transition: color 0.15s, background-color 0.15s;
 }
 .theme-toggle:hover { color: var(--fg); background: var(--hover); }
-.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle svg { width: var(--icon-size); height: var(--icon-size); }
 /* show the mode you'd switch to: a moon in light mode, a sun in dark */
 .theme-toggle .icon-moon,
 :root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
@@ -364,6 +365,14 @@ a { color: inherit; text-decoration: none; }
 }
 
 .dropdown__menu a:hover { background: var(--hover); color: var(--fg); }
+/* Controls is hidden from visitors; Shift+C shows it (nav.js) */
+:root:not(.show-controls) .dropdown--controls { display: none; }
+/* the light/dark switch, as a Controls row (nav.js): its lamp lit while the page is light */
+.dropdown__theme { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius-sm);
+  background: none; font: inherit; font-size: var(--step--1); color: var(--muted); text-align: left; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.dropdown__theme:hover { background: var(--hover); color: var(--fg); }
+.dropdown__lamp { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #141415; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.1); }
+.dropdown__theme[aria-pressed="true"] .dropdown__lamp { background: var(--signal, #e05544); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 5px color-mix(in srgb, var(--signal, #e05544) 60%, transparent); }
 
 /* Controls: the utility menu, at the far right beside the theme switch; its menu opens leftward */
 .dropdown--controls .dropdown__menu { left: auto; right: 0; z-index: 1; }
@@ -439,14 +448,14 @@ a { color: inherit; text-decoration: none; }
 :root[data-theme="light"] .nav a.chip:not([target]):not([download])[aria-current="page"]::before,
 :root[data-theme="light"] .nav .chip.chip.chip.is-current::before { background: var(--signal, #e05544); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 5px color-mix(in srgb, var(--signal, #e05544) 60%, transparent); }
 .nav .theme-toggle.chip { width: var(--chip-h); padding: 0; }
-.nav .chip svg { width: 17px; height: 17px; }
+.nav .chip svg { width: var(--icon-size); height: var(--icon-size); }
 /* Lucide icons beside the labels, sized to the label and inheriting its colour */
-.nav .chip .chip__icon { flex: none; width: calc(var(--chip-fs) + 1px); height: calc(var(--chip-fs) + 1px); }
+.nav .chip .chip__icon { flex: none; width: var(--icon-size); height: var(--icon-size); }
 
 /* the phone menu (nav.js) only exists at phone width */
 .nav .nav__menu-toggle, .nav__menu, .nav__scrim { display: none; }
 @media (prefers-reduced-motion: reduce) { .nav__menu-bar { transition: none; } }
-@media (prefers-reduced-motion: reduce) and (max-width: 600px) {   /* the menu fades in place, its rows with it */
+@media (prefers-reduced-motion: reduce) and (max-width: 1099px) {   /* the menu fades in place, its rows with it */
   .nav__menu, .nav__menu.is-open { clip-path: none; opacity: 0; transition: opacity 160ms linear, visibility 0s linear 160ms; }
   .nav__menu.is-open { opacity: 1; transition: opacity 160ms linear, visibility 0s; }
   .nav .nav__menu .chip, .nav__menu.is-open .chip { translate: none; opacity: 1; transition: none; }
@@ -1019,9 +1028,9 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   }
 }
 
-/* Phones: one row. Menu, Controls and the theme switch on the right; every place, Work included, lives in
+/* Below the rail (phones and tablets): one row. Menu on the right; every place, Work included, lives in
    the Menu panel (built by nav.js) that unfolds under the bar. */
-@media (max-width: 600px) {
+@media (max-width: 1099px) {
   :root { --nav-h: 60px; }
   .nav {
     height: var(--nav-h);
@@ -1048,6 +1057,7 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
     visibility: hidden;
     transition: clip-path 180ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)), visibility 0s linear 180ms;
   }
+  @media (min-width: 601px) { .nav__menu { left: auto; width: 360px; } }   /* tablets: a panel the width of a phone's, under its key at the right */
   .nav__menu::after {   /* the keys' film grain, on the housing */
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
     background: url("images/grain.png") 0 0 / var(--chip-grain-size) var(--chip-grain-size); mix-blend-mode: var(--chip-grain-blend); opacity: var(--chip-grain);
@@ -1067,7 +1077,7 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   .nav .nav__menu .chip:active, .nav .nav__menu .chip.is-pressed { transform: none; translate: 0 1px; filter: brightness(0.9); transition-duration: 60ms; }
   .nav .nav__menu .chip:is([target], [download]) { padding-left: calc(18px + 7px + 14px); }   /* no lamp (they leave the site): the legend lines up with the rest */
   .nav .nav__menu .chip:not([download]) .chip__icon { display: none; }
-  .nav .nav__menu .chip[download] .chip__icon, .nav .nav__menu .chip .nav__menu-away { display: block; width: 16px; height: 16px; margin-left: auto; opacity: 0.55; }
+  .nav .nav__menu .chip[download] .chip__icon, .nav .nav__menu .chip .nav__menu-away { display: block; width: var(--icon-size); height: var(--icon-size); margin-left: auto; opacity: 0.55; }
   .nav__menu.is-open .chip { opacity: 1; translate: 0 0; transition: opacity 260ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)) calc(90ms + var(--n) * 22ms), translate 260ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)) calc(90ms + var(--n) * 22ms); }
   /* the page under the open menu dims */
   .nav__scrim { display: block; position: fixed; inset: var(--nav-h) 0 0; z-index: 9; background: rgb(0 0 0 / 0.4); opacity: 0; pointer-events: none; transition: opacity 180ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
@@ -1081,10 +1091,14 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   .nav.is-menu-open .nav__menu-toggle { filter: brightness(var(--chip-current)); }
   .nav .chip { padding: 0 min(var(--chip-px), 12px) calc(var(--chip-lift) * 2); font-size: var(--step--1); }
   .nav .theme-toggle.chip { padding: 0; }
-  /* Controls shrinks to its icon, so the second row fits */
-  .dropdown--controls { display: none; }   /* the labs' menu isn't for phones */
+  /* Controls shrinks to its icon */
+  .dropdown--controls { display: none; }   /* the labs' menu is only for the rail (Shift+C) */
   .dropdown--controls .chip__label { display: none; }
   .dropdown--controls .chip { width: var(--chip-h); padding: 0; }
+}
+
+/* Phones */
+@media (max-width: 600px) {
   /* the board: a thin plate and tight windows, so the width goes to the letters. The board
      sets its own spacing inline as custom properties, so override the properties themselves */
   .cover__name .sf-board.is-framed { padding: 5px; border-radius: 0; }

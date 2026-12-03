@@ -313,7 +313,7 @@
   transition: color var(--m-hover), background var(--m-hover), transform var(--m-release) var(--m-ease), box-shadow var(--m-release) var(--m-ease); }
 .matte .m-key:hover, .matte .m-key.is-hover { color: var(--m-print-hi); }
 .matte .m-key:active, .matte .m-key.is-down { transition-duration: var(--m-press); transform: translateY(calc(var(--m-key-depth) - 1px)); box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))) inset, 0 0 0 1px var(--m-key-edge), 0 1px 0 var(--m-key-wall), var(--m-key-drop-down); }
-.m-key svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.m-key svg { width: var(--icon-size, 18px); height: var(--icon-size, 18px); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .matte .m-key--pad { width: 34px; min-width: 0; height: 34px; padding: 0; }
 .matte .m-key--pad[aria-pressed="true"] { background: linear-gradient(180deg, var(--m-pad-on-hi), var(--m-pad-on-lo)); box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 0 0 1px var(--m-edge), 0 3px 0 var(--m-wall), 0 0 12px color-mix(in srgb, var(--m-pad-on-hi) 30%, transparent); }
 .matte .m-key--accent { background: linear-gradient(180deg, color-mix(in srgb, var(--m-accent) 92%, #fff), color-mix(in srgb, var(--m-accent) 82%, #000)); color: #17110b; }

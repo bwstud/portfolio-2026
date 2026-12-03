@@ -28,7 +28,7 @@ treat it as one continuous record.
 ## Grid
 
 The site's pages sit on a 12-column grid across the page column, defined in `matte-page.css` (`--grid-gutter`: 16px on
-phones, 24px to 1099px, 32px with the rail). Anything laid out side by side starts and ends on its columns: a record's words
+phones, 24px to 1099px, 16px with the rail, matching the rail's gaps to its hairline and the page). Anything laid out side by side starts and ends on its columns: a record's words
 and picture (4 + 8, the picture in line with the second field), its fields and the footer (4 + 4 + 4), the Experiments cards, a reading page's text, the project sheet
 (4 + 8), the design system's specimen grids. New layout follows it. Shift+G, or `?grid` in the address, shows
 the columns (`nav.js`). The cover, the experiments themselves and the labs are full-window stages and sit outside it.

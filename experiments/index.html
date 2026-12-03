@@ -7,11 +7,12 @@
   <!-- the page starts dark; the meta tells the browser before any CSS loads, so its own surfaces
        (first-paint background, scrollbars, form controls) match. The script applies a saved choice. -->
   <meta name="color-scheme" content="dark">
+  <script>try { if (localStorage.getItem('rail') === 'collapsed') document.documentElement.classList.add('rail-collapsed'); } catch (e) {}</script>   <!-- the rail folded to its lamps and icons (nav.js) -->
   <script>try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name="color-scheme"]').content = 'light'; } } catch (e) {}</script>
   <script src="../button-versions.js"></script>
   <script src="../buttons.js"></script>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../matte.css?v=17">   <!-- the Matte system: the nav keys, the menu and the cards' housings -->
+  <link rel="stylesheet" href="../matte.css?v=18">   <!-- the Matte system: the nav keys, the menu and the cards' housings -->
   <link rel="stylesheet" href="../matte-page.css">           <!-- the page shared with the work page: rail nav, off-black ground, footer band -->
   <style>
     /* Experiments: the experiments, as a wall of Matte housings, one per experiment, on the work page's layout. */

@@ -1,10 +1,14 @@
 # Brian Studwell
 
-> Product designer. Designs human-in-the-loop agentic systems for high-stakes, regulated industries.
+> Staff product designer. Designs human-in-the-loop agentic systems for high-stakes, regulated industries.
 
-The work below was done at Ideagen, on its environment, health and safety (EHS) products and on Mazlan, Ideagen's AI.
+## Who he is
+
+Brian is a Staff Product Designer with 11 years of experience. He leads product experience for Ideagen's environment, health, safety and quality software, managing two designers while staying hands-on. He has spent his career where mistakes are expensive (legal research, autonomous driving, workplace safety), and that's where he wants to stay: he is looking for Staff, Principal, or Head of Design roles in high-consequence industries. With AI changing what we build, he's having more fun than ever. He works hard, thinks deeply, and fidgets a lot.
 
 ## Work
+
+The work below was done at Ideagen, on its environment, health and safety (EHS) products and on Mazlan, Ideagen's AI.
 
 - Groom Lake. Role: design lead, July to October 2026 (design in July and August, engineering in September and October). A down-to-the-studs redesign of Ideagen EHSQ Enterprise, the flagship application, with an agent-first design system and overhauled core features. Led a team of three: two designers and Brian. In design the team worked with a product manager, the front-end architect, the VP of design and the VP of product; in engineering, with five front-end engineers, two PMs and two TPOs, and Brian pushed PRs himself. Results: a working prototype in two months, delivered to pilot customers two months later; the Praxis design system adopted immediately by four other products, and later the foundation of Nexus, Ideagen's official product design system; System Usability Scale up 18 points, from 54 for the existing product to 72 (a 10-item survey, 346 responses from the beta cohort); filters cut the time to reach a target result from 27 seconds to 14 and raised Customer Effort Score from 2 (difficult) to 4 (easy); an accessibility red team of two designers from outside the project flagged nine items. Focus: platform redesign, design systems, pervasive AI.
 - Blackbird. Role: design lead, 0-1. A new, unified mobile app for Ideagen's EHS portfolio, for workers in far-flung, dirty and dangerous places. Mazlan is embedded throughout to help users react and respond to their environment. Focus: agentic triage, product strategy, offline patterns.
@@ -25,4 +29,4 @@ Thinks in systems, keeps the plates spinning, and cares about the people who rel
 
 ## Not stated here
 
-Level, years of experience, location and availability. Ask Brian through LinkedIn.
+Location and availability. Ask Brian through LinkedIn.

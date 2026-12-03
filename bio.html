@@ -8,6 +8,7 @@
   <!-- the page starts dark; the meta tells the browser before any CSS loads, so its own surfaces
        (first-paint background, scrollbars, form controls) match. The script applies a saved choice. -->
   <meta name="color-scheme" content="dark">
+  <script>try { if (localStorage.getItem('rail') === 'collapsed') document.documentElement.classList.add('rail-collapsed'); } catch (e) {}</script>   <!-- the rail folded to its lamps and icons (nav.js) -->
   <script>try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name="color-scheme"]').content = 'light'; } } catch (e) {}</script>
   <script src="button-versions.js"></script>
   <script src="buttons.js"></script>
@@ -17,7 +18,7 @@
   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="matte.css?v=17">   <!-- the Matte system: the nav keys and the menu -->
+  <link rel="stylesheet" href="matte.css?v=18">   <!-- the Matte system: the nav keys and the menu -->
   <link rel="stylesheet" href="matte-page.css">                          <!-- the page shared with the work page: rail nav, off-black ground -->
   <style>
     /* Bio: a page of its own, laid out like the work page (work.html), with the same nav rail.
@@ -138,6 +139,8 @@
       <div class="page__keys"><a class="m-key m-key--lg" href="brian-studwell-resume.pdf" download="Brian Studwell Resume.pdf">Download resume<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></a></div>
     </figure>
     <div class="page__body">
+      <h2 class="page__era mono">Who am I?</h2>
+      <p>I'm a Staff Product Designer with 11 years of experience. I lead product experience for Ideagen's environment, health, safety and quality software, managing two designers while staying hands-on. I've spent my career where mistakes are expensive (legal research, autonomous driving, workplace safety), and that's where I want to stay: I'm looking for Staff, Principal, or Head of Design roles in high-consequence industries. With AI changing what we build, I'm having more fun than ever. I work hard, think deeply, and fidget a lot.</p>
       <h2 class="page__era mono">The Present</h2>
       <p>I currently live in Rochester, NY, with my fiancée and her 13-year-old cat, Lou, who basically runs the show. I've been here for 6 years. It's cold, but it's home.</p>
       <h2 class="page__era mono">2005–2014</h2>

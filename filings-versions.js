@@ -1,6 +1,6 @@
 /* Written by the Button Lab (Experiments). The site's nav buttons get the iron filings version named by "active"; "off" means none. */
 window.FILINGS_VERSIONS = {
-  "active": "mx72417j",
+  "active": "mx72luet",
   "versions": [
     {
       "id": "off",
@@ -131,6 +131,75 @@ window.FILINGS_VERSIONS = {
           "lift": 255,
           "shadow": 0.3,
           "depth": 0.04
+        }
+      }
+    },
+    {
+      "id": "mx72luet",
+      "name": "Tune 6",
+      "savedAt": "2026-12-03T04:44:28.853Z",
+      "config": {
+        "dark": {
+          "count": 4600,
+          "reach": 36,
+          "length": 17,
+          "pull": 9,
+          "size": 0.8,
+          "glow": 0.15,
+          "rest": 0.3,
+          "push": 7,
+          "speed": 580,
+          "color": "#2f3032",
+          "lift": 164,
+          "shadow": 0.26,
+          "depth": 0.55
+        },
+        "light": {
+          "count": 4600,
+          "reach": 36,
+          "length": 17,
+          "pull": 9,
+          "size": 0.8,
+          "glow": 1,
+          "rest": 0.65,
+          "push": 7,
+          "speed": 580,
+          "color": "#f0f0f0",
+          "lift": 255,
+          "shadow": 0.3,
+          "depth": 0.04
+        },
+        "vermilion": {
+          "dark": {
+            "count": 4600,
+            "reach": 36,
+            "length": 17,
+            "pull": 9,
+            "size": 0.8,
+            "glow": 0.15,
+            "rest": 0.65,
+            "push": 7,
+            "speed": 580,
+            "color": "#e05544",
+            "lift": 164,
+            "shadow": 0.01,
+            "depth": 0.35
+          },
+          "light": {
+            "count": 4600,
+            "reach": 36,
+            "length": 17,
+            "pull": 9,
+            "size": 0.8,
+            "glow": 0.15,
+            "rest": 0.2,
+            "push": 7,
+            "speed": 580,
+            "color": "#e05444",
+            "lift": 164,
+            "shadow": 0.01,
+            "depth": 0.35
+          }
         }
       }
     }

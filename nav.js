@@ -139,9 +139,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dropdowns.fo
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', 'site-menu');
   toggle.innerHTML = '<svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<path class="nav__menu-bar nav__menu-bar--1" d="M4 7h16"/><path class="nav__menu-bar nav__menu-bar--2" d="M4 12h16"/><path class="nav__menu-bar nav__menu-bar--3" d="M4 17h16"/></svg><span>Menu</span>';
+    + '<path class="nav__menu-bar nav__menu-bar--1" d="M4 7h16"/><path class="nav__menu-bar nav__menu-bar--2" d="M4 12h16"/><path class="nav__menu-bar nav__menu-bar--3" d="M4 17h16"/></svg>';
+  toggle.setAttribute('aria-label', 'Menu');   // icon only: the name is spoken, and aria-expanded says whether it is open
+  toggle.title = 'Menu';
   links.insertBefore(toggle, links.querySelector('.dropdown, .theme-toggle'));
-  const word = toggle.querySelector('span');
 
   // where the key sits in the panel: the panel's clip starts at the key's outline
   const measure = () => {
@@ -159,7 +160,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dropdowns.fo
     nav.classList.toggle('is-menu-open', open);
     panel.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', open);
-    word.textContent = open ? 'Close' : 'Menu';
+    toggle.title = open ? 'Close menu' : 'Menu';
     scrim.classList.toggle('is-on', open);
   };
   toggle.addEventListener('click', () => {

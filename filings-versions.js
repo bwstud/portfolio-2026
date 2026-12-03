@@ -1,6 +1,6 @@
 /* Written by the Button Lab (Experiments). The site's nav buttons get the iron filings version named by "active"; "off" means none. */
 window.FILINGS_VERSIONS = {
-  "active": "mx6jc75g",
+  "active": "mx72417j",
   "versions": [
     {
       "id": "off",
@@ -58,6 +58,80 @@ window.FILINGS_VERSIONS = {
         "lightDepth": 0.05,
         "color": "#2f3032",
         "lightColor": "#f0f0f0"
+      }
+    },
+    {
+      "id": "mx72417j",
+      "name": "Tune 4",
+      "savedAt": "2026-12-03T04:30:37.855Z",
+      "config": {
+        "dark": {
+          "count": 4600,
+          "reach": 36,
+          "length": 17,
+          "pull": 9,
+          "size": 0.8,
+          "glow": 0.15,
+          "rest": 0.3,
+          "push": 7,
+          "speed": 580,
+          "color": "#2f3032",
+          "lift": 164,
+          "shadow": 0.26,
+          "depth": 0.55
+        },
+        "light": {
+          "count": 4600,
+          "reach": 36,
+          "length": 17,
+          "pull": 9,
+          "size": 0.8,
+          "glow": 1,
+          "rest": 0.65,
+          "push": 7,
+          "speed": 580,
+          "color": "#f0f0f0",
+          "lift": 255,
+          "shadow": 0.3,
+          "depth": 0.04
+        }
+      }
+    },
+    {
+      "id": "mx7245ae",
+      "name": "Version 5",
+      "savedAt": "2026-12-03T04:30:43.142Z",
+      "config": {
+        "dark": {
+          "count": 4600,
+          "reach": 36,
+          "length": 17,
+          "pull": 9,
+          "size": 0.8,
+          "glow": 0.15,
+          "rest": 0.3,
+          "push": 7,
+          "speed": 580,
+          "color": "#2f3032",
+          "lift": 164,
+          "shadow": 0.26,
+          "depth": 0.55
+        },
+        "light": {
+          "count": 4600,
+          "reach": 36,
+          "length": 17,
+          "pull": 9,
+          "size": 0.8,
+          "glow": 1,
+          "rest": 0.65,
+          "push": 7,
+          "speed": 580,
+          "color": "#f0f0f0",
+          "lift": 255,
+          "shadow": 0.3,
+          "depth": 0.04
+        }
       }
     }
   ]

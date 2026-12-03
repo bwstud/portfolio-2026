@@ -1039,7 +1039,7 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   .nav__start { gap: min(var(--chip-gap), 6px); }
   .nav__links { gap: min(var(--chip-gap), 6px); }
   .nav__start > a.chip, .nav__links > a.chip { display: none; }   /* every place, Work too, is in the Menu */
-  .nav .nav__menu-toggle { display: inline-flex; margin-left: auto; }
+  .nav .nav__menu-toggle { display: inline-flex; margin-left: auto; width: var(--chip-h); padding-inline: 0; justify-content: center; }   /* icon only, a square key; its name is its aria-label */
   /* The menu unfolds from its key: the panel is the Menu key's housing, grown from the key's own outline (clip-path,
      set from the key's place by nav.js as --kt/--kr/--kb/--kl) out to the full panel under the bar. The bar's keys stay
      on top, in the panel's head. The places sit on a recessed plate, each with its lamp, and come up in turn, 4px.

@@ -20,13 +20,15 @@
         background: linear-gradient(180deg, #2e2e30, #1f1f21);
         box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), 0 0 0 1px #070707, 0 4px 0 #0c0c0c, 0 9px 12px rgb(0 0 0 / 0.5);
         transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 110ms cubic-bezier(0.23, 1, 0.32, 1); }
-      /* the same key in Matte's light finish, pale paint: --m-iron tells filings.js it is the light finish, so it takes the light colour and lift */
+      /* the same key in Matte's light finish, pale paint: --m-iron tells filings.js it is the light finish, so it takes the light set */
       .xp__key--light { --m-iron: #8a8b90; color: #3a3b3e; background: linear-gradient(180deg, hsl(240 2% 91%), hsl(240 2% 85%));
         box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 1px rgb(0 0 0 / 0.16), 0 2px 0 hsl(240 2% 66%), 0 2px 3px rgb(0 0 0 / 0.1); }
       .xp__keys { display: flex; flex-wrap: wrap; gap: 0 28px; }
       .xp__bench--light { padding: 0 28px; border-radius: 10px; background: #f2f1ec; }
       .xp__key:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px #070707, 0 2px 0 #0c0c0c, 0 4px 6px rgb(0 0 0 / 0.5); }
       .xp__tune { display: grid; grid-template-columns: auto 160px 5em; gap: 8px 12px; align-items: center; color: var(--muted); font-size: var(--step--1); }
+      .xp__modes { display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
+      .xp__tune h3 { grid-column: 1 / -1; margin: 0 0 4px; font-size: var(--step--1); font-weight: 600; color: var(--fg); }
       .xp__tune output { color: var(--fg); font-variant-numeric: tabular-nums; }
       .xp__tune input[type="number"] { width: 64px; padding: 2px 4px; text-align: right; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; color: var(--fg); font-variant-numeric: tabular-nums; }   /* type a value in place of dragging */
       .xp__tune input[type="color"] { width: 44px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }
@@ -46,7 +48,7 @@
         <button class="xp__key" id="xp-key" type="button">Iron filings</button>
         <div class="xp__bench--light"><button class="xp__key xp__key--light" id="xp-key-light" type="button">Light mode</button></div>
       </div>
-      <div class="xp__tune" id="xp-tune"></div>
+      <div class="xp__modes" id="xp-tune"></div>
       <div class="xp__saved">
         <h3>Saved versions</h3>
         <select id="xp-versions" aria-label="Saved iron filings version"></select>
@@ -66,7 +68,8 @@
   stage.append(strip);
   const $ = (id) => strip.querySelector('#' + id);
 
-  // [key, label, min, max, step]. The keys are the effect's settings (filings.js).
+  // [key, label, min, max, step]. The keys are the effect's settings (filings.js). Every one of them is set twice: the dark
+  // finish and the light finish each have a whole set of their own, and nothing is shared between the two.
   const TUNE = [
     ['count', 'Filings', 300, 6000, 100],
     ['reach', 'Magnet reach, px', 30, 220, 2],
@@ -77,29 +80,32 @@
     ['rest', 'Speckle at rest', 0, 1, 0.05],
     ['push', 'Pulse push, px', 0, 40, 1],
     ['speed', 'Pulse speed, px/s', 100, 1500, 20],
-    ['lightLift', 'Light mode: tips toward (0 dark, 255 pale)', 0, 255, 1],
-    ['lightShadow', 'Light mode: shadow under filings', 0, 0.6, 0.01],
-    ['lightDepth', 'Light mode: spike darkening', 0, 0.6, 0.01],
+    ['lift', 'Tips toward (0 dark, 255 pale)', 0, 255, 1],
+    ['shadow', 'Shadow under filings', 0, 0.6, 0.01],
+    ['depth', 'Spike darkening', 0, 0.6, 0.01],
   ];
-  const COLOURS = [['color', 'Filing colour'], ['lightColor', 'Light mode: filing colour']];
+  const COLOURS = [['color', 'Filing colour']];
   const KEYS = [...TUNE.map((t) => t[0]), ...COLOURS.map((c) => c[0])];
-  const cfg = Filings.activeConfig();                              // one live object: the key and the previews all read it
+  const MODES = [['dark', 'Dark mode'], ['light', 'Light mode']];
+  const cfg = Filings.activeConfig();                              // one live object, { dark, light }: the keys and the previews all read it
   const tune = $('xp-tune');
-  tune.innerHTML = TUNE.map(([key, label, min, max, step]) =>
-    `<label for="xp-${key}">${label}</label><input id="xp-${key}" type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}" aria-label="${label}, typed">`).join('')
-    + COLOURS.map(([key, label]) => `<label for="xp-${key}">${label}</label><input id="xp-${key}" type="color"><output></output>`).join('');
+  tune.innerHTML = MODES.map(([mode, title]) => `<div class="xp__tune" role="group" aria-labelledby="xp-${mode}-title"><h3 id="xp-${mode}-title">${title}</h3>`
+    + TUNE.map(([key, label, min, max, step]) =>
+      `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}" aria-label="${title}: ${label}, typed">`).join('')
+    + COLOURS.map(([key, label]) => `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="color"><output></output>`).join('')
+    + '</div>').join('');
   // beside each slider is a number field showing the same value (beside the colour, its hex as text)
   const readout = (input, v) => { const next = input.nextElementSibling; if (next.matches('input')) next.value = v; else next.textContent = v; };
-  function show() { for (const k of KEYS) { const input = $('xp-' + k); input.value = cfg[k]; readout(input, cfg[k]); } Filings.wake(); }
-  for (const k of KEYS) {
-    const input = $('xp-' + k), num = input.nextElementSibling.matches('input') ? input.nextElementSibling : null;
-    input.addEventListener('input', () => { cfg[k] = input.type === 'color' ? input.value : Number(input.value); readout(input, input.value); Filings.wake(); });
+  function show() { for (const [mode] of MODES) for (const k of KEYS) { const input = $(`xp-${mode}-${k}`); input.value = cfg[mode][k]; readout(input, cfg[mode][k]); } Filings.wake(); }
+  for (const [mode] of MODES) for (const k of KEYS) {
+    const set = cfg[mode], input = $(`xp-${mode}-${k}`), num = input.nextElementSibling.matches('input') ? input.nextElementSibling : null;
+    input.addEventListener('input', () => { set[k] = input.type === 'color' ? input.value : Number(input.value); readout(input, input.value); Filings.wake(); });
     if (!num) continue;
     // typed: a number inside the slider's range takes effect as it is typed; leaving the field (or Enter) tidies it,
     // bringing anything outside the range to its nearest end and an empty field back to the current value
     const lo = Number(input.min), hi = Number(input.max);
-    num.addEventListener('input', () => { const v = num.valueAsNumber; if (Number.isFinite(v) && v >= lo && v <= hi) { cfg[k] = v; input.value = v; Filings.wake(); } });
-    num.addEventListener('change', () => { const v = num.valueAsNumber; if (Number.isFinite(v)) cfg[k] = Math.min(hi, Math.max(lo, v)); input.value = cfg[k]; num.value = cfg[k]; Filings.wake(); });
+    num.addEventListener('input', () => { const v = num.valueAsNumber; if (Number.isFinite(v) && v >= lo && v <= hi) { set[k] = v; input.value = v; Filings.wake(); } });
+    num.addEventListener('change', () => { const v = num.valueAsNumber; if (Number.isFinite(v)) set[k] = Math.min(hi, Math.max(lo, v)); input.value = set[k]; num.value = set[k]; Filings.wake(); });
   }
   show();
 
@@ -117,7 +123,7 @@
   const OFF = Filings.OFF;
   let store = JSON.parse(JSON.stringify(window.FILINGS_VERSIONS || { active: OFF, versions: [{ id: OFF, name: 'Off: plain buttons', savedAt: null, config: {} }, { id: 'original', name: 'Original', savedAt: null, config: {} }] }));
   const say = (text) => { $('xp-status').textContent = text; };
-  const changed = () => Object.fromEntries(KEYS.filter((k) => cfg[k] !== Filings.DEFAULTS[k]).map((k) => [k, cfg[k]]));   // a version stores only what differs
+  const changed = () => ({ dark: { ...cfg.dark }, light: { ...cfg.light } });   // a version stores both sets whole: every property, a dark value and a light one
   function list(selected) {
     $('xp-versions').innerHTML = store.versions.map((v) => `<option value="${v.id}">${v.name.replace(/[<&]/g, '')}${v.id === store.active ? ' · on the site' : ''}</option>`).join('');
     $('xp-versions').value = selected || (store.active === OFF ? 'original' : store.active);
@@ -132,7 +138,8 @@
   $('xp-versions').addEventListener('change', () => {
     const v = store.versions.find((x) => x.id === $('xp-versions').value);
     if (v.id === OFF) return say('“Use on the site” with this chosen takes the filings off the site’s buttons.');
-    Object.assign(cfg, Filings.DEFAULTS, v.config); show(); say(`Loaded “${v.name}”.`);
+    const sets = Filings.normalize(v.config);                      // one saved before the sets were split is read as both
+    Object.assign(cfg.dark, sets.dark); Object.assign(cfg.light, sets.light); show(); say(`Loaded “${v.name}”.`);
   });
   $('xp-save').addEventListener('click', async () => {
     const name = $('xp-name').value.trim() || `Version ${store.versions.length - 1}`;

@@ -26,10 +26,15 @@
       .xp__keys { display: flex; flex-wrap: wrap; gap: 0 28px; }
       .xp__bench--light { padding: 0 28px; border-radius: 10px; background: #f2f1ec; }
       .xp__key:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px #070707, 0 2px 0 #0c0c0c, 0 4px 6px rgb(0 0 0 / 0.5); }
-      .xp__tune { display: grid; grid-template-columns: auto 160px 5em; gap: 8px 12px; align-items: center; color: var(--muted); font-size: var(--step--1); }
+      .xp__tune { display: grid; grid-template-columns: auto 160px 5em 20px; gap: 8px 12px; align-items: center; color: var(--muted); font-size: var(--step--1); }
       .xp__modes { display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
       .xp__tune h3 { grid-column: 1 / -1; margin: 0 0 4px; font-size: var(--step--1); font-weight: 600; color: var(--fg); }
       .xp__tune output { color: var(--fg); font-variant-numeric: tabular-nums; }
+      /* a control moved off the value it was loaded with: its name lights and a reset key appears beside it */
+      .xp__reset { width: 20px; height: 20px; padding: 0; border-radius: 4px; color: var(--muted); visibility: hidden; }
+      .xp__reset.is-changed { visibility: visible; }
+      .xp__reset:hover { color: var(--fg); background: #222222; }
+      .xp__tune label.is-changed { color: var(--accent); }
       .xp__tune input[type="number"] { width: 64px; padding: 2px 4px; text-align: right; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; color: var(--fg); font-variant-numeric: tabular-nums; }   /* type a value in place of dragging */
       .xp__tune input[type="color"] { width: 44px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }
       .xp__saved { display: grid; gap: 10px; width: 280px; font-size: var(--step--1); color: var(--muted); }
@@ -91,23 +96,32 @@
   const SETS = [
     ['dark', 'Dark mode', cfg.dark, 'xp-tune'], ['light', 'Light mode', cfg.light, 'xp-tune'],
   ];
+  const resetKey = (title, label) => `<button class="xp__reset" type="button" title="Reset" aria-label="Reset ${title}: ${label}">↺</button>`;
   for (const [mode, title, , into] of SETS) $(into).insertAdjacentHTML('beforeend', `<div class="xp__tune" role="group" aria-labelledby="xp-${mode}-title"><h3 id="xp-${mode}-title">${title}</h3>`
     + TUNE.map(([key, label, min, max, step]) =>
-      `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}" aria-label="${title}: ${label}, typed">`).join('')
-    + COLOURS.map(([key, label]) => `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="color"><output></output>`).join('')
+      `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="range" min="${min}" max="${max}" step="${step}"><input type="number" min="${min}" max="${max}" step="${step}" aria-label="${title}: ${label}, typed">${resetKey(title, label)}`).join('')
+    + COLOURS.map(([key, label]) => `<label for="xp-${mode}-${key}">${label}</label><input id="xp-${mode}-${key}" type="color"><output></output>${resetKey(title, label)}`).join('')
     + '</div>');
   // beside each slider is a number field showing the same value (beside the colour, its hex as text)
   const readout = (input, v) => { const next = input.nextElementSibling; if (next.matches('input')) next.value = v; else next.textContent = v; };
-  function show() { for (const [mode, , set] of SETS) for (const k of KEYS) { const input = $(`xp-${mode}-${k}`); input.value = set[k]; readout(input, set[k]); } Filings.wake(); }
+  // what each control was loaded with: the version on the site at first, then whichever version is loaded or saved.
+  // A control moved off that value shows its reset key, which puts it back.
+  const changed = () => ({ dark: { ...cfg.dark }, light: { ...cfg.light } });   // both sets whole, as a version stores them: every property, a dark value and a light one
+  let base = changed();
+  const resetOf = (input) => input.nextElementSibling.nextElementSibling;
+  function mark() { for (const [mode, , set] of SETS) for (const k of KEYS) { const input = $(`xp-${mode}-${k}`), on = set[k] !== base[mode][k]; resetOf(input).classList.toggle('is-changed', on); input.labels[0].classList.toggle('is-changed', on); } }
+  const wake = () => { Filings.wake(); mark(); };
+  function show() { for (const [mode, , set] of SETS) for (const k of KEYS) { const input = $(`xp-${mode}-${k}`); input.value = set[k]; readout(input, set[k]); } wake(); }
   for (const [mode, , set] of SETS) for (const k of KEYS) {
     const input = $(`xp-${mode}-${k}`), num = input.nextElementSibling.matches('input') ? input.nextElementSibling : null;
-    input.addEventListener('input', () => { set[k] = input.type === 'color' ? input.value : Number(input.value); readout(input, input.value); Filings.wake(); });
+    input.addEventListener('input', () => { set[k] = input.type === 'color' ? input.value : Number(input.value); readout(input, input.value); wake(); });
+    resetOf(input).addEventListener('click', () => { set[k] = base[mode][k]; input.value = set[k]; readout(input, set[k]); wake(); input.focus(); });
     if (!num) continue;
     // typed: a number inside the slider's range takes effect as it is typed; leaving the field (or Enter) tidies it,
     // bringing anything outside the range to its nearest end and an empty field back to the current value
     const lo = Number(input.min), hi = Number(input.max);
-    num.addEventListener('input', () => { const v = num.valueAsNumber; if (Number.isFinite(v) && v >= lo && v <= hi) { set[k] = v; input.value = v; Filings.wake(); } });
-    num.addEventListener('change', () => { const v = num.valueAsNumber; if (Number.isFinite(v)) set[k] = Math.min(hi, Math.max(lo, v)); input.value = set[k]; num.value = set[k]; Filings.wake(); });
+    num.addEventListener('input', () => { const v = num.valueAsNumber; if (Number.isFinite(v) && v >= lo && v <= hi) { set[k] = v; input.value = v; wake(); } });
+    num.addEventListener('change', () => { const v = num.valueAsNumber; if (Number.isFinite(v)) set[k] = Math.min(hi, Math.max(lo, v)); input.value = set[k]; num.value = set[k]; wake(); });
   }
   show();
 
@@ -125,7 +139,6 @@
   const OFF = Filings.OFF;
   let store = JSON.parse(JSON.stringify(window.FILINGS_VERSIONS || { active: OFF, versions: [{ id: OFF, name: 'Off: plain buttons', savedAt: null, config: {} }, { id: 'original', name: 'Original', savedAt: null, config: {} }] }));
   const say = (text) => { $('xp-status').textContent = text; };
-  const changed = () => ({ dark: { ...cfg.dark }, light: { ...cfg.light } });   // a version stores both sets whole: every property, a dark value and a light one
   function list(selected) {
     $('xp-versions').innerHTML = store.versions.map((v) => `<option value="${v.id}">${v.name.replace(/[<&]/g, '')}${v.id === store.active ? ' · on the site' : ''}</option>`).join('');
     $('xp-versions').value = selected || (store.active === OFF ? 'original' : store.active);
@@ -141,7 +154,7 @@
     const v = store.versions.find((x) => x.id === $('xp-versions').value);
     if (v.id === OFF) return say('“Use on the site” with this chosen takes the filings off the site’s buttons.');
     const sets = Filings.normalize(v.config);                      // one saved before the sets were split is read as both
-    Object.assign(cfg.dark, sets.dark); Object.assign(cfg.light, sets.light); show(); say(`Loaded “${v.name}”.`);
+    Object.assign(cfg.dark, sets.dark); Object.assign(cfg.light, sets.light); base = changed(); show(); say(`Loaded “${v.name}”.`);
   });
   $('xp-save').addEventListener('click', async () => {
     const name = $('xp-name').value.trim() || `Version ${store.versions.length - 1}`;
@@ -149,6 +162,7 @@
     const v = at || { id: Date.now().toString(36), name };
     v.savedAt = new Date().toISOString(); v.config = changed();
     if (!at) store.versions.push(v);
+    base = changed(); mark();
     list(v.id); $('xp-name').value = '';
     await write(`Saved “${name}”. Press “Use on the site” to put it on the site’s buttons.`);
   });

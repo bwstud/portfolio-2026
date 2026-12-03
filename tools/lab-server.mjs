@@ -36,6 +36,11 @@ const STORES = {
     global: 'FILINGS_VERSIONS',
     header: '/* Written by the Button Lab (Experiments). The site\'s nav buttons get the iron filings version named by "active"; "off" means none. */\n',
   },
+  '/__lab/vermilion': {
+    file: path.join(ROOT, 'vermilion-key-versions.js'),
+    global: 'VERMILION_KEY_VERSIONS',
+    header: '/* Written by the Button Lab (Vermilion key). The Work page\'s Open project keys use the version named by "active". */\n',
+  },
   '/__lab/sheet': {
     file: path.join(ROOT, 'sheet-versions.js'),
     global: 'SHEET_VERSIONS',

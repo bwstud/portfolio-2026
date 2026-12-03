@@ -52,3 +52,7 @@ for controls added to existing ones.
 - Give the field an accessible name (the control's label plus ", typed" is the pattern in use).
 
 The Split-Flap, Halftone, Button, Dissolve, Peek, Kaleidoscope and Domino labs all follow this.
+
+Every control in a tuning lab also has its own reset button. It appears whenever the control's value has been
+changed by any means (dragging, typing, picking a colour, a switch or a select) and puts that one value back.
+This holds for new labs and for controls added to existing ones.

@@ -21,6 +21,9 @@
   <script>{ document.documentElement.classList.add('board-pending'); setTimeout(() => document.documentElement.classList.remove('board-pending'), 2000); }</script>
   <script src="button-versions.js"></script>
   <script src="buttons.js"></script>
+  <link rel="stylesheet" href="vermilion-key.css">
+  <script src="vermilion-key-versions.js"></script>   <!-- the Open project key, as tuned in the Button Lab -->
+  <script src="vermilion-key.js"></script>
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text version for agents">
   <!-- the Söhne faces are asked for at once, so the headings never wait on the stylesheet to find them -->
   <link rel="preload" href="fonts/soehne-breit-halbfett.woff2" as="font" type="font/woff2" crossorigin>
@@ -251,41 +254,7 @@
     .bay__media { position: relative; }
     /* Open project: a vermilion key in the record's keys row, under Role, Team and Time, the height of Try the prototype
        (Matte's large key, 36px), dark ink in both themes */
-    .bay__open { position: relative; flex: none; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--m-radius-key, 6px); }
-    .bay__open:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-    .bay__open:focus-visible > span { color: #fff; }
-    .bay__open > span { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 18px; box-sizing: border-box; border-radius: inherit;
-      font: 500 var(--m-text-legend-lg, 13px)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(245 243 237 / 0.9); background: #e05544;
-      box-shadow: inset 0 1px 0 var(--m-shine), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 2px 0 #a8382b, var(--m-lift);
-      transition: background-color 120ms ease-out; }
-    .bay__open svg { width: 18px; height: 18px; flex: none; margin-right: -2px; }
-    @media (hover: hover) and (pointer: fine) { .bay__open:hover > span { background: #ea6656; color: #fff; } }   /* the legend brightens under the pointer, as a Matte key's does */
-    .bay__open:active > span { background: #cf4a3a; }
-    .bay__open > span { transition: background-color 120ms ease-out, color var(--m-hover, 120ms), translate var(--m-release, 110ms) var(--m-ease), box-shadow var(--m-release, 110ms) var(--m-ease); }
-    .bay__open:active > span { translate: 0 1px; transition-duration: var(--m-press, 60ms); box-shadow: inset 0 1px 0 var(--m-shine), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 0 #a8382b, var(--m-key-drop-down); }   /* it sinks as a Matte key does */
-    /* The key's lit edge, after Groom Lake's Mazlan border glow, in Matte's warm light: at rest a quiet 1px line in a
-       pale amber, copper and pale vermilion gradient; under the pointer a spot that follows it (--glow-x/y, kept by the
-       script that builds the key) shows that line 2px thick at full strength, with a soft halo, as if the edge were
-       catching a light held close. ::before the resting line, ::after the bright line in the spot, .glow__halo the halo. */
-    .bay__open .glow { --glow-grad: linear-gradient(90deg in oklab, #ffd59a, #f0a052 40%, #ffb39c 75%, #ffe2cf);
-      --glow-x: 50%; --glow-y: 50%;
-      --glow-spot: radial-gradient(circle 48px at var(--glow-x) var(--glow-y), #000 0%, rgb(0 0 0 / 0.6) 40%, transparent 100%);
-      position: relative; isolation: isolate; }
-    .bay__open .glow::before, .bay__open .glow::after, .bay__open .glow__halo::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px; background: var(--glow-grad);
-      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-    .bay__open .glow::before { opacity: 0.45; }
-    .bay__open .glow::after { padding: 2px; mask: var(--glow-spot), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: intersect, exclude; }
-    .bay__open .glow__halo { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: -1; filter: blur(6px); mask: var(--glow-spot); }
-    .bay__open .glow__halo::before { padding: 3px; }
-    .bay__open .glow::after, .bay__open .glow__halo { opacity: 0; transition: opacity 500ms cubic-bezier(0.23, 1, 0.32, 1); }
-    @media (hover: hover) and (pointer: fine) {
-      .bay__open:hover .glow::after { opacity: 1; transition-duration: 160ms; }
-      .bay__open:hover .glow__halo { opacity: 0.9; transition-duration: 160ms; }
-    }
-    .bay__open:focus-visible .glow::after { opacity: 1; }   /* a key reached by keyboard shows its lit edge, the spot in the middle */
-    :root:not([data-theme="light"]) .bay__open .glow__halo { mix-blend-mode: plus-lighter; }
-    @media (prefers-reduced-motion: reduce) { .bay__open .glow::after, .bay__open .glow__halo { transition: none; } }
+    /* the vermilion Open project key is drawn by vermilion-key.css, from the version tuned in the Button Lab (vermilion-key.js) */
 
     .sheet { --sheet-left: 0px; --sheet-ms: var(--sheet-leave-ms, 520ms); position: fixed; inset: 0 0 0 auto; width: calc(100vw - var(--sheet-left)); max-width: none; height: 100dvh; max-height: none;
       margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--fg); background: color-mix(in srgb, var(--ground) 95%, #fff);
@@ -350,7 +319,7 @@
     .sheet { --sheet-top: calc(var(--space-5) + 28px + var(--space-5)); }
     .sheet__scroll::-webkit-scrollbar { display: none; }   /* no scrollbar on the sheet's details either (scrollbar-width below, for the rest) */
     .sheet__scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; height: 100dvh; padding: var(--sheet-top) var(--space-5) var(--space-8); }
-    .sheet__side h2 { font: 600 var(--step-3)/1.1 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: var(--space-3) 0 0; }
+    .sheet__side h2 { font: 800 var(--step-3)/1.1 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: var(--space-3) 0 0; }
     .sheet__side .mono, .sheet h3 { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
     .sheet__name { margin: 0; }
     /* the project's facts under the title: each a small label over its value */
@@ -369,7 +338,7 @@
     .sheet__prose > .sheet__film { margin-bottom: var(--space-7); }
     /* a pull quote: the line a section turns on, in the display face, with a rule beside it */
     .sheet .sheet__pull { margin: var(--space-6) 0; padding-left: var(--space-5); border-left: 2px solid var(--fg); }
-    .sheet .sheet__pull p { margin: 0; font: 600 var(--step-2)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; color: var(--fg); }
+    .sheet .sheet__pull p { margin: 0; font: 400 var(--step-2)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; color: var(--fg); }
     .sheet .sheet__pull + p { margin-top: 0; }
     .sheet .sheet__pull footer { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.04em; color: var(--muted); }   /* who said it */
     /* the question a section answers, in the display face, before its words */
@@ -457,7 +426,7 @@
     }
     .bay__name { margin: 0 0 var(--space-3); }
     .bay__name .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out; the flaps beside it are what shows */
-    .bay h2 { font: 600 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
+    .bay h2 { font: 800 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
     @media (max-width: 760px) { .bay h2 { font-size: var(--step-4); } }   /* phones: the taglines a size bigger, at step 4 */
     .bay__meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }   /* one tag a line */
     .bay__media { display: grid; place-items: center start; min-width: 0; margin: 0; }   /* a picture narrower than its columns keeps to their left edge */
@@ -1148,20 +1117,9 @@
         const words = bay.querySelector(':scope > div:first-child');
         let keys = words.querySelector('.bay__keys');
         if (!keys) { keys = el('p', 'bay__keys matte'); words.append(keys); }
-        const open = el('button', 'bay__open');
-        open.type = 'button';
+        const open = VermilionKey.make('Open project');   // the key, its lit edge and its arrow (vermilion-key.js)
         open.setAttribute('aria-haspopup', 'dialog');
         open.setAttribute('aria-label', 'Open the ' + (bay.querySelector('.bay__name .vh') || bay.querySelector('.bay__name')).textContent.trim() + ' project');
-        const label = el('span', 'glow', 'Open project');
-        // the lit edge's halo, and the spot kept on the pointer (the CSS for .glow)
-        const halo = el('span', 'glow__halo'); halo.setAttribute('aria-hidden', 'true'); label.prepend(halo);
-        open.addEventListener('pointermove', e => {
-          const r = label.getBoundingClientRect();
-          label.style.setProperty('--glow-x', Math.round(e.clientX - r.left) + 'px');
-          label.style.setProperty('--glow-y', Math.round(e.clientY - r.top) + 'px');
-        }, { passive: true });
-        label.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9a1 1 0 0 0 1-1V5.061a1 1 0 0 1 1.811-.75l6.836 6.836a1.207 1.207 0 0 1 0 1.707l-6.836 6.835a1 1 0 0 1-1.811-.75V16a1 1 0 0 0-1-1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M4 9v6"/></svg>');
-        open.append(label);
         keys.prepend(open);
       });
 

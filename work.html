@@ -360,6 +360,7 @@
     .sheet__index { display: none; }
     .sheet__body { display: grid; gap: var(--space-7); margin-top: var(--space-7); }
     .sheet h3 { font: 600 var(--step-1)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.005em; text-transform: none; color: var(--muted); margin: 0 0 var(--space-5); }   /* a section's title, after its number, both in grey */
+    .sheet h3:has(+ .sheet__ask) { margin-bottom: var(--space-3); }   /* over the section's question, the two read as one heading */
     .sheet section { scroll-margin-top: var(--space-7); }
     .sheet section p { margin: 0; max-width: 38em; font-size: var(--step-1); line-height: 1.45; text-wrap: pretty; }
     .sheet section li { font-size: var(--step-1); }   /* list items at the size of the paragraphs */
@@ -1857,11 +1858,14 @@
           parts.push(['Screens', section]);
         }
         }
-        // every section opens on its title, numbered as in the contents: "01 Intro"
+        // every section carries its title, numbered as in the contents: "01 Intro". A section that opens on a picture
+        // or a film shows that first, and the title sits under it, over the words
         const number = i => String(i + 1).padStart(2, '0');
         body.replaceChildren(...parts.map(([heading, section], i) => {
           const h = make('h3'); h.append(make('span', 'sheet__num', number(i)), ' ' + heading);
-          section.prepend(h); section.id = 'sheet-' + i; return section;
+          const first = section.firstElementChild;
+          if (first && first.matches('figure')) first.after(h); else section.prepend(h);
+          section.id = 'sheet-' + i; return section;
         }));
         // the project's film, if it has one, opens the details: right of the name and title, at the head of the first section
         const filmed = bay.querySelector('[data-film]');
@@ -1874,7 +1878,7 @@
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) video.controls = true;   // still until asked to play
           else video.autoplay = true;
           figure.append(video);
-          if (written.length) body.firstElementChild.querySelector(':scope > h3').after(figure); else body.prepend(figure);   // under the first title
+          if (written.length) body.firstElementChild.prepend(figure); else body.prepend(figure);   // at the head of the first section, over its title
         }
         clips?.disconnect();
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

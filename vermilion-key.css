@@ -1,0 +1,45 @@
+/* The vermilion key: "Open project" on the Work page's records, and its bench in the Button Lab.
+   Every --vk-* number and colour here is set by vermilion-key.js from the version the Button Lab has put on the
+   site (vermilion-key-versions.js), a whole set for the dark finish and another for the light. The key's drop
+   shadow is Matte's shared --m-lift, so it sits at the same height and under the same light as the cards and keys
+   beside it. .is-hover and .is-press hold a state still, for the lab. */
+.bay__open { position: relative; flex: none; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--m-radius-key, 6px); }
+.bay__open:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.bay__open:focus-visible > span { color: #fff; }
+.bay__open > span { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 18px; box-sizing: border-box; border-radius: inherit;
+  font: 500 var(--m-text-legend-lg, 13px)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(245 243 237 / var(--vk-legend)); background: var(--vk-face);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--vk-shine)), inset 0 -1px 0 rgb(0 0 0 / var(--vk-under)), 0 var(--vk-lip) 0 var(--vk-lip-color), var(--m-lift);
+  transition: background-color 120ms ease-out, color var(--m-hover, 120ms), translate var(--m-release, 110ms) var(--m-ease), box-shadow var(--m-release, 110ms) var(--m-ease); }
+.bay__open svg { width: 18px; height: 18px; flex: none; margin-right: -2px; }
+@media (hover: hover) and (pointer: fine) { .bay__open:hover > span { background: var(--vk-face-hover); color: #fff; } }   /* the legend brightens under the pointer, as a Matte key's does */
+.bay__open.is-hover > span { background: var(--vk-face-hover); color: #fff; }
+/* pressed, it sinks as a Matte key does: down by its travel, the lip under it shorter by as much */
+.bay__open:active > span, .bay__open.is-press > span { background: var(--vk-face-press); translate: 0 var(--vk-travel); transition-duration: var(--m-press, 60ms);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--vk-shine)), inset 0 -1px 0 rgb(0 0 0 / var(--vk-under)), 0 max(var(--vk-lip) - var(--vk-travel), 0px) 0 var(--vk-lip-color), var(--m-key-drop-down); }
+
+/* The key's lit edge, after Groom Lake's Mazlan border glow, in Matte's warm light: at rest a quiet line in a
+   pale amber, copper and pale vermilion gradient; under the pointer a spot that follows it (--glow-x/y, kept by
+   vermilion-key.js) shows that line thicker at full strength, with a soft halo, as if the edge were catching a
+   light held close. ::before the resting line, ::after the bright line in the spot, .glow__halo the halo. */
+.bay__open .glow { --glow-grad: linear-gradient(90deg in oklab, var(--vk-c1), var(--vk-c2) 40%, var(--vk-c3) 75%, var(--vk-c4));
+  --glow-x: 50%; --glow-y: 50%;
+  --glow-spot: radial-gradient(circle var(--vk-spot) at var(--glow-x) var(--glow-y), #000 0%, rgb(0 0 0 / 0.6) 40%, transparent 100%);
+  position: relative; isolation: isolate; }
+.bay__open .glow::before, .bay__open .glow::after, .bay__open .glow__halo::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: var(--vk-line-rest-w); background: var(--glow-grad);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.bay__open .glow::before { opacity: var(--vk-line-rest); }
+.bay__open .glow::after { padding: var(--vk-line-lit-w); mask: var(--glow-spot), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: intersect, exclude; }
+.bay__open .glow__halo { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: -1; filter: blur(var(--vk-halo-blur)); mask: var(--glow-spot); }
+.bay__open .glow__halo::before { padding: var(--vk-halo-w); }
+.bay__open .glow::after, .bay__open .glow__halo { opacity: 0; transition: opacity var(--vk-out) cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .bay__open:hover .glow::after { opacity: 1; transition-duration: var(--vk-in); }
+  .bay__open:hover .glow__halo { opacity: var(--vk-halo); transition-duration: var(--vk-in); }
+}
+.bay__open.is-hover .glow::after { opacity: 1; }
+.bay__open.is-hover .glow__halo { opacity: var(--vk-halo); }
+.bay__open:focus-visible .glow::after { opacity: 1; }   /* a key reached by keyboard shows its lit edge, the spot in the middle */
+:root:not([data-theme="light"]) .bay__open .glow__halo { mix-blend-mode: plus-lighter; }
+:root .vk-light .bay__open .glow__halo { mix-blend-mode: normal; }   /* the lab's light bench, on a page that is dark */
+@media (prefers-reduced-motion: reduce) { .bay__open .glow::after, .bay__open .glow__halo { transition: none; } }

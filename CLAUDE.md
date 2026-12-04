@@ -25,6 +25,11 @@ treat it as one continuous record.
   the current branch with a message starting `Work log:`, and is pushed straight away so the
   other machine can pull it.
 
+## Decided against
+
+`docs/decided-against.md` lists ideas Brian considered and chose not to do, with what was tried and why. Read it
+before proposing or building a feature, and add an entry (newest first) whenever he turns an idea down.
+
 ## Grid
 
 The site's pages sit on a 12-column grid across the page column, defined in `matte-page.css` (`--grid-gutter`: 16px on

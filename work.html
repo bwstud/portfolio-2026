@@ -145,7 +145,7 @@
     }
     /* --board-clear: the air between the docked board and a record's tagline. The gap on load, and where a jump to a
        record leaves it. */
-    .has-board { --board-clear: 64px; }
+    .has-board { --board-clear: 24px; }
     .has-board .bay { scroll-margin-top: calc(var(--dock-h, 0px) + var(--board-clear)); }
     /* the board's own look (housing, labels, lamps, lit row) is in board.css, which the Split-Flap Lab shares */
 
@@ -162,6 +162,7 @@
       .home main { margin-right: calc(-1 * var(--space-5)); padding-right: var(--space-5); }
     }
     .has-board .bay { margin-top: var(--board-clear); }   /* clear air under the board; the stacked small-screen records keep the tighter gap */
+    @media (min-width: 761px) { .has-board .bay + .bay { margin-top: 64px; } }   /* between one record and the next, more air than under the board */
     @media (max-width: 760px) { .top { padding-top: var(--space-4); } .has-board { --board-clear: var(--space-7); } }   /* phones: the board close under the top bar, the records close under the board, on load and after a jump */
     /* On load the records stay unseen until the board's last flaps land, then the first comes in as a piece of
        choreography (the others are further down the page and are simply there).
@@ -223,7 +224,7 @@
        700ms curve. The list itself doesn't move: !important because the first record's entrance is set on it by a
        longer selector. A record shown at once (.is-shown) shows its tags at once. */
     @media (prefers-reduced-motion: no-preference) {
-      .has-ink .bay .bay__meta { animation: none !important; }
+      .has-ink .bay :is(.bay__meta, .bay__tagrow) { animation: none !important; }
       .has-ink .bay .bay__meta > li { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--k, 0) * 60ms) both paused; }
       .has-ink .bay .bay__meta.is-up > li { animation-play-state: running; }
       .has-ink .bay > .is-shown .bay__meta > li { animation: none; }
@@ -259,8 +260,11 @@
        the Close key or a press on the page beside it puts it away. ---- */
     .bay__media { position: relative; }
     .bay__media { position: relative; }
-    /* Open project: a vermilion key in the record's keys row, under Role, Team and Time, the height of Try the prototype
-       (Matte's large key, 36px), dark ink in both themes */
+    /* Open project: a vermilion key beside the record's tags, at the right of the words' four columns and level with the
+       first tag (under the tags where the columns are too narrow for both), the height of Try the prototype (Matte's
+       large key, 36px), dark ink in both themes. High in the record, so it is in the window without scrolling. */
+    .bay__tagrow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-5); margin: var(--space-5) 0 0; }
+    .bay__tagrow > .bay__meta, .bay__tagrow > .bay__keys { margin: 0; }
     /* the vermilion Open project key is drawn by vermilion-key.css, from the version tuned in the Button Lab (vermilion-key.js) */
 
     .sheet { --sheet-left: 0px; --sheet-ms: var(--sheet-leave-ms, 520ms); position: fixed; inset: 0 0 0 auto; width: calc(100vw - var(--sheet-left)); max-width: none; height: 100dvh; max-height: none;
@@ -356,10 +360,14 @@
     .sheet .sheet__prose .sheet__ask { margin-bottom: var(--space-5); font: 600 var(--step-2)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; color: var(--fg); }
     .sheet .sheet__prose .sheet__ask + p { margin-top: 0; }
     /* a list in the words: a run of points, in step with the paragraphs around it */
-    .sheet .sheet__prose ul { max-width: 38em; margin: var(--space-3) 0 0; padding-left: 1.2em; }
+    .sheet .sheet__prose :is(ul, ol) { max-width: 38em; margin: var(--space-3) 0 0; padding-left: 1.2em; }
     .sheet .sheet__prose li { line-height: 1.45; text-wrap: pretty; }
     .sheet .sheet__prose li + li { margin-top: var(--space-2); }
-    .sheet .sheet__prose :is(ul, .sheet__table) + p { margin-top: var(--space-4); }
+    .sheet .sheet__prose :is(ul, ol, .sheet__table) + p { margin-top: var(--space-4); }
+    /* a heading inside a section (Home, Workflow, The Pilot): the text face, a weight up, at the size of the words */
+    .sheet .sheet__prose h4 { max-width: 38em; margin: var(--space-6) 0 var(--space-3); font-size: var(--step-1); font-weight: 600; line-height: 1.3; color: var(--fg); }
+    .sheet .sheet__prose :is(h3, .sheet__ask) + h4 { margin-top: 0; }
+    .sheet .sheet__prose h4 + :is(p, ul, ol) { margin-top: 0; }
     /* a table in the words (Blackbird's workflow trade-off): Söhne, hairlines between rows; it scrolls sideways on a phone */
     .sheet .sheet__table { max-width: 100%; margin-top: var(--space-4); overflow-x: auto; scrollbar-width: none; }
     .sheet .sheet__table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--step-0); line-height: 1.35; }
@@ -751,7 +759,7 @@
           </dl>
           <dl class="bay__specs">
             <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
-            <div><dt class="mono">Team</dt><dd>3 designers, 6 PMs, SMEs, Lead Engineer</dd></div>
+            <div><dt class="mono">Team</dt><dd>3 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
             <div><dt class="mono">Time</dt><dd>July–October 2026</dd></div>
           </dl>
         </div>
@@ -764,17 +772,17 @@
         </figure>
         <dl class="fields">
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I partnered with Product to develop a strategy for combining three products to create a new, best-in-class EHS offering. I led the design, created a functional prototype written in Swift, and extended the Praxis design system to iOS.</dd></div>
-          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Mapped 133 jobs to be done across three products</li><li>Built 30+ user journeys to win sign-off from all three product teams</li><li>In a pilot, workers recorded incidents in 2 minutes instead of 7, with 52% more optional fields completed, and rated ease of use 8.5/10, up from 5.7</li></ul></dd></div>
+          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Mapped 133 Jobs to be Done across three products</li><li>Built 30+ user journeys to win sign-off from all three product teams</li><li>In a pilot, workers recorded incidents in 2 minutes instead of 7, with 52% more optional fields completed, and rated ease of use 8.5/10, up from 5.7</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section, as for Groom Lake. Open project is a key in
              the ring's corner, as on a wall whose screens can be picked up. Phones per section,
-             in the ground's own mode as the sections alternate (coloured first: dark, then light) -->
+             in the ground's own mode as the sections alternate (coloured first: dark, then light; The Problem has no phones) -->
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Lead Designer, working with the VP of Product for EHSQ</dd></div>
-          <div><dt>Team</dt><dd>3 designers, 6 PMs, SMEs, Lead Engineer</dd></div>
+          <div><dt>Team</dt><dd>3 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
           <div><dt>When</dt><dd>July–October 2026</dd></div>
           <div><dt>Scope</dt><dd>Unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP</dd></div>
-          <div><dt>What I made</dt><dd>A working iOS app built in Swift with Claude Code, and an iOS extension of the Praxis design system</dd></div>
+          <div><dt>What I made</dt><dd>A native iOS prototype built in Swift with Claude Code, and an iOS extension of the Praxis design system</dd></div>
           <div><dt>Status</dt><dd>Piloted with customers, then paused when Ideagen reorganized</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
@@ -783,78 +791,78 @@
             <video src="images/blackbird-screens/clips/home-dark.mp4" poster="images/blackbird-screens/clips/home-dark.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="Blackbird's home screen"></video>
           </figure>
-          <p>Ideagen grew through acquisition, so its products were built separately and were never designed to fit together. Three of them served frontline EHS workers on mobile, and each had its own team, customers, roadmap and opinions about how the work should be done.</p>
-          <p>None of their mobile apps was good. EHSQ Enterprise’s app supported only basic use cases from the web product (record creation, limited search), and Workforce Safety and ProcessMAP had gaps of their own. For Enterprise, mobile had always been an afterthought, a box to check instead of something worth investing in. But our customers’ workers carried phones all day, competitors were investing heavily in mobile, and users expected the same speed and polish they got from every other app on their phone. I’ve long believed that in UX, your competition isn’t only your competitors. It’s every piece of software your users touch in a day.</p>
+          <h4>Highlights</h4>
+          <ul>
+            <li>Mapped 133 Jobs to be Done across three products</li>
+            <li>Built 30+ user journeys to win sign-off from all three product teams</li>
+            <li>In a pilot, workers recorded incidents in 2 minutes instead of 7, with 52% more optional fields completed, and rated ease of use 8.5/10, up from 5.7</li>
+          </ul>
+        </template>
+        <template class="bay__section" data-title="The Problem">
+          <p class="sheet__ask">Why build one new app instead of fixing three that exist?</p>
+          <p>Ideagen grew through acquisition, so its products were built separately, never meant to fit together. Three of them served frontline EHS workers on mobile, and each had its own team, customers, roadmap, and opinions about how the work should be done.</p>
+          <p>None of their mobile apps was a complete solution. EHSQ Enterprise’s app supported only basic use cases from the web product (record creation, limited search), and Workforce Safety and ProcessMAP had gaps of their own. For Enterprise, mobile had always been an afterthought, a box to check instead of something worth investing in. But our customers’ workers carried phones all day, competitors were investing heavily in mobile, and users expected the same speed and polish they got from every other app on their phone.</p>
+          <blockquote class="sheet__pull"><p>In UX, your competition isn’t only your competitors. It’s every piece of software your users touch in a day.</p></blockquote>
           <p>There was a business case too. Three apps meant three teams solving the same problems three different ways. In July 2026, as our redesign of the <a href="work.html#groom-lake">EHSQ Enterprise web app</a> got under way, I was asked to lead the project to bring them under one roof. I led Blackbird alongside Groom Lake for the next four months, through Groom Lake’s design and then its build.</p>
         </template>
-        <template class="bay__section" data-title="The Framing">
+        <template class="bay__section" data-title="The Map">
           <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/scan-machine-light.mp4" poster="images/blackbird-screens/clips/scan-machine-light.webp" width="360" height="782" muted loop playsinline preload="none"
+            <video src="images/blackbird-screens/clips/scan-machine-dark.mp4" poster="images/blackbird-screens/clips/scan-machine-dark.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="Scanning a machine’s tag to open its record"></video>
-            <video src="images/blackbird-screens/clips/evacuation-light.mp4" poster="images/blackbird-screens/clips/evacuation-light.webp" width="360" height="782" muted loop playsinline preload="none"
+            <video src="images/blackbird-screens/clips/evacuation-dark.mp4" poster="images/blackbird-screens/clips/evacuation-dark.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="An evacuation alert"></video>
           </figure>
-          <p>The VP of Product and I set the vision and plan together. To ground it, we mapped jobs to be done across the three products. We walked through each one with subject-matter experts, listed every use case and questioned every feature. We mapped 133 jobs, ranging from confirming that a worker has the training and certifications to enter a site to tracking their exposure to environmental hazards.</p>
-          <p>48 of those jobs were shared, such as creating records, completing workflows and searching, so they became candidates for one standard pattern. The rest belonged to a single product, like body-part mapping for injury reports or staffing a work shift. Those had to be brought over and reshaped to fit the new app.</p>
-          <p>Matching the old apps feature for feature wasn’t the goal, though. I wanted to build the best EHS app on the market, so I started from what a phone can do that a desk can’t. The most important difference is simple: the phone goes where the work happens. Workers can capture what’s in front of them instead of describing it later from memory, and information can reach them at the place and moment they need it.</p>
-          <p>That matters because bad data is a constant problem in regulated systems. Safeguards, clear instructions and well-organized forms don’t help much when the person filling them in is rushed, distracted or working from memory. They still put bad data in the box.</p>
+          <p class="sheet__ask">What can a phone do that a desk can’t?</p>
+          <p>The VP of Product and I set the vision and plan together. To ground it, we mapped Jobs to be Done across the three products. We walked through each one with subject-matter experts, listed every use case and questioned every feature. We mapped 133 jobs, ranging from confirming that a worker has the training and certifications to enter a site to tracking their exposure to environmental hazards.</p>
+          <p>Many of those jobs were shared, like creating records, completing workflows, and searching, so they became candidates for one standard pattern. The rest belonged to a single product, like body-part mapping for injury reports or staffing a work shift. Those had to be brought over and reshaped to fit the new app. I owned the shared patterns and overall structure, and the designers on my team each took on one product’s unique jobs, while I took the third, so someone who knew them well worked on the specialized features.</p>
+          <p>Matching the old apps feature for feature wasn’t the goal, though. We wanted to be the best EHS app on the market, so I started from what a phone can do that a desk can’t. The most important difference is simple: the phone goes where the work happens. Workers can capture what’s in front of them instead of describing it later from memory, and information can reach them where and when they need it. That matters because bad data is a perennial problem in enterprise software. Safeguards, clear instructions and well-organized forms don’t help much when the person filling them in is rushed, distracted or working from memory. They still put bad data in the box.</p>
           <p>So Blackbird captures information as close to the event as possible, in both time and place:</p>
           <ul>
             <li>Equipment identifies itself. Blackbird reads BLE beacons and RFID/NFC tags to fill in asset details automatically.</li>
             <li>Workers can talk instead of type. Speech-to-text lets people in gloves and PPE dictate observations.</li>
             <li>Evidence is captured on the spot. Geotagged photos and video document an incident as it happens.</li>
-            <li>Headcounts take seconds. Live worker locations go to the marshal counting heads after a muster.</li>
+            <li>Headcounts take seconds. Workers check in at the muster point, and the marshal sees who’s accounted for and roughly where everyone else is.</li>
           </ul>
-          <p>Better tools for frontline workers mean better data across the whole system.</p>
+          <p>Better tools for the front line mean better data across the whole system.</p>
         </template>
-        <template class="bay__section" data-title="Unification">
+        <template class="bay__section" data-title="Common Ground">
           <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/site-admin-dark.mp4" poster="images/blackbird-screens/clips/site-admin-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+            <video src="images/blackbird-screens/clips/site-admin-light.mp4" poster="images/blackbird-screens/clips/site-admin-light.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="A site admin's home, assembled from workspace components"></video>
-            <video src="images/blackbird-screens/clips/gate-pass-dark.mp4" poster="images/blackbird-screens/clips/gate-pass-dark.webp" width="360" height="782" muted loop playsinline preload="none"
+            <video src="images/blackbird-screens/clips/gate-pass-light.mp4" poster="images/blackbird-screens/clips/gate-pass-light.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="A worker's gate pass, with their credentials ready at the site scanner"></video>
           </figure>
-          <p class="sheet__ask">How do you merge three products when each team sees itself as the star?</p>
-          <p>Each team saw Blackbird through its own main use case, and none wanted their part pushed to the background. Two conflicts show how differently I had to handle that. On the home screen, design could solve the problem, and a careful balance gave every team what it needed. On workflow, it couldn’t. Some users would have to learn something new. I mediated the discussion, and then rallied support for the solution.</p>
+          <p class="sheet__ask">How do you merge three products when each team thinks they’re the star?</p>
+          <p>Each team viewed our project through its own main use case, and none wanted to play second fiddle. All three products had paying customers, and all three believed they had important things to protect, and all three were right. Two vignettes show how that came up in our work. On the home screen, the right design could serve everyone. When it came to how workflow was handled, however, it couldn’t. Some users would have to learn something new. I mediated the discussion, made the call, and rallied support for the solution.</p>
+          <h4>Home</h4>
           <p>Each app’s home screen showed what its product was for:</p>
           <ul>
             <li>EHSQ Enterprise opened on categories of forms to create.</li>
             <li>ProcessMAP opened on work management, scheduling and reporting.</li>
             <li>Workforce Safety opened on worker induction (site access and qualification checks), with learning and training resources close at hand.</li>
           </ul>
-          <p>Cramming all three onto one screen would have satisfied no one. Instead, I took each product’s main use case from the JTBD map and asked one question: does this need to be in front of someone the moment they log in, or does it need its own dedicated space?</p>
+          <p>Cramming all three onto one screen would have satisfied exactly no one. Instead, I took each product’s main use case from the Jobs to be Done map and asked one question: does this need to be front and center the moment they log in, or is it better served by a separate, dedicated space?</p>
           <ul>
             <li>Creating records, Enterprise’s main job, became a primary navigation item, with Mazlan helping workers pick the right module.</li>
             <li>Tasks, scheduling and coordination, ProcessMAP’s focus, became workspace components: modules on landing pages that customers can assemble with Mazlan’s help.</li>
-            <li>Training, certifications, on-shift personnel and site safety, Workforce Safety’s focus, also became workspace components, along with a new, expanded profile page.</li>
+            <li>Training, certifications, on-shift personnel and site safety, Workforce Safety’s focus, also became workspace components, along with a new, expanded profile page that handled site induction.</li>
           </ul>
           <p>When workers log in, they see the work most relevant to them, ordered by priority, along with the schedules, reports, and references they need. Creating a record is one tap away.</p>
-          <p>The profile lives behind the main menu, but it appears on its own when a worker walks up to a jobsite scanner, with their credentials ready before they reach for them.</p>
-          <p>Every team kept its main job. What changed was where that job lived.</p>
-          <p>Telling the teams it would work wasn’t enough. I built more than 30 representative user journeys from the JTBD map, so each team could watch its users’ most important jobs work in the new structure. After two rounds of feedback and revision, all three teams signed off.</p>
-          <p>All three apps had workflows, meaning how a record moves through its lifecycle. Workflows were central to EHSQ Enterprise, important in ProcessMAP and minor in Workforce Safety. Each app used slightly different patterns its users were used to. No design could avoid making someone relearn, so I steered the discussion away from interface details and toward risk and the business case.</p>
-          <p>What we weighed:</p>
-          <div class="sheet__table">
-            <table>
-              <thead><tr><th scope="col">Product</th><th scope="col">Revenue</th><th scope="col">Users</th><th scope="col">Tolerance for change</th><th scope="col">Role of workflow</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">EHSQ Enterprise</th><td>Highest</td><td><span class="slot">to come</span></td><td>Low; vocal, and heavy users of professional services</td><td>Central</td></tr>
-                <tr><th scope="row">ProcessMAP</th><td><span class="slot">to come</span></td><td>Most</td><td>High; frequent releases</td><td>Important</td></tr>
-                <tr><th scope="row">Workforce Safety</th><td><span class="slot">to come</span></td><td><span class="slot">to come</span></td><td><span class="slot">to come</span></td><td>Minor</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>I decided that Enterprise’s workflow model would be the standard, both how workflows are managed and how they appear in the interface. That put the cost of change on the users best able to absorb it. It also protected the most revenue and the customers most likely to push back. ProcessMAP’s strengths came along as additions. Its incident-modeling visualizations were brought over, its expanded view of the whole workflow was rebuilt for Enterprise, and its visual workflow builder went on the Enterprise roadmap. Workforce Safety kept full support for training, scheduling and its record types.</p>
-          <p>We reached this agreement mostly through analysis and negotiation, not design. I built several demonstration flows to make the trade-offs concrete, but the real work was getting three teams to accept a decision that cost one of them something. When I positioned the redesign as a functional gain for Workforce Safety users, rather than a demotion, their product team started to see the project as a genuine improvement for their customers, not a business decision they had to endure.</p>
+          <p>The profile lives behind the main menu, but it appears on its own when a worker walks up to a jobsite scanner, with their credentials ready before they reach for them. Every team’s interests were preserved. What changed was how they were expressed in the UI.</p>
+          <p>Telling the teams it would work wasn’t enough, though. I built more than 30 representative user journeys from the Jobs to be Done map, so each team could watch its users’ most important jobs work in the new structure. After two rounds of feedback and revision, all three teams signed off.</p>
+          <h4>Workflow</h4>
+          <p>All three apps had workflows, meaning how a record moves through its lifecycle. Workflows were central to EHSQ Enterprise, important in ProcessMAP and minor in Workforce Safety. Each app used slightly different patterns its users were used to. No design could avoid making someone relearn, so I steered the discussion away from interface details and toward risk and the business case. Enterprise had the most revenue, and its customers were notoriously resistant to change. ProcessMAP had the most customers, but they were used to frequent updates. Workforce Safety used workflows lightly, so it had the least at stake.</p>
+          <p>I decided that Enterprise’s workflow model would be the standard, both how workflows are managed and how they appear in the interface. That put the cost of change on the users best able to absorb it. It also protected the most revenue and the customers most likely to push back. ProcessMAP’s strengths came along as additions, and Workforce Safety kept full support for training, scheduling, and its record types.</p>
+          <p>We reached this agreement mostly through analysis and negotiation, not design. I built several demonstration flows to make the trade-offs concrete, but the real work was getting three teams to accept a decision that cost them something. When I positioned the redesign as a functional gain for ProcessMAP users rather than a demotion, their product team started to see the project as a genuine improvement, not a business decision they had to endure. Their incident modeling and full-workflow view would now reach every Enterprise customer, and their visual workflow builder was on the Enterprise roadmap.</p>
         </template>
         <template class="bay__section" data-title="Field Agents">
           <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/mazlan-intake-light.mp4" poster="images/blackbird-screens/clips/mazlan-intake-light.webp" width="360" height="782" muted loop playsinline preload="none"
+            <video src="images/blackbird-screens/clips/mazlan-intake-dark.mp4" poster="images/blackbird-screens/clips/mazlan-intake-dark.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="Describing an incident to Mazlan, which drafts the report"></video>
-            <video src="images/blackbird-screens/clips/mazlan-actions-light.mp4" poster="images/blackbird-screens/clips/mazlan-actions-light.webp" width="360" height="782" muted loop playsinline preload="none"
+            <video src="images/blackbird-screens/clips/mazlan-actions-dark.mp4" poster="images/blackbird-screens/clips/mazlan-actions-dark.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="Mazlan recommending next actions"></video>
           </figure>
-          <p class="sheet__ask">How do you get skeptical workers to trust an AI agent?</p>
+          <p class="sheet__ask">How do you win over the skeptics?</p>
           <p>Even our late-adopting customers had started asking what AI could do for them, and AI had a lot to offer field work: managing tasks and schedules, wayfinding, lining up training and certifications for the job, location and equipment, and helping triage and report incidents. The hard part was trust. Managers in offices liked the idea. Frontline workers were skeptical, and with reason: they didn’t choose the system, and they could be held responsible if they used it wrong.</p>
           <p>Most of what customers do in our product is create records: incidents, observations, checklists, transactions, reports. Routine records are well understood, so AI can only make them a little faster. The bigger opportunity was in the unusual moments, when the stakes are highest and people are least prepared.</p>
           <p>Someone is hurt. A machine fails badly. An unknown substance is pooling around a buried pipe. There are 100 workflows in the system, so which one is right? Do you remember the training you took two years ago?</p>
@@ -866,8 +874,15 @@
             <li>A way out: the original manual workflow picker, one tap away</li>
             <li>The worker decides: Mazlan fills in the record, but nothing is submitted until the worker reviews it. The audit trail marks AI-filled fields.</li>
           </ul>
-          <p>Pilot participants came in doubtful. Before testing, they rated AI’s reliability and competence 2/5. After using assisted intake, they reported high confidence in Mazlan’s recommendations and in the records it filled in, and they strongly preferred to work this way in the future.</p>
-          <blockquote class="sheet__pull"><p>“There’s no going back. I would use this every day.”</p><footer>Facility manager from a leading North American energy provider</footer></blockquote>
+          <p>Pilot participants came in doubtful. Before testing, they rated AI’s reliability and competence 2/5. After using assisted intake, that moved up to 3.9/5. Most (5 of 7) said they were confident in Mazlan’s recommendations and the records it filled in, and 4 of 7 said they would work this way in the future.</p>
+          <blockquote class="sheet__pull"><p>“There’s no going back. I would use this every day.”</p><footer>Facility manager from a North American energy provider</footer></blockquote>
+          <p>One critical aspect of this design was how it recovers from a misstep. Mazlan isn’t perfect. In testing, it sometimes misread images, and, in the worst cases, invented details of an event or misread a procedure. Showing its work is the first defense: every pre-filled field points back to what the worker said or showed, so an invented detail stands out. When an error gets through, Mazlan follows four rules:</p>
+          <ol>
+            <li>Safety first. If anyone is at risk, the steps to prevent harm come before anything else.</li>
+            <li>Candor and humility. Mazlan acknowledges the mistake plainly, explains the cause, and apologizes.</li>
+            <li>Present options. It offers a correction and an escalation path to a person if the worker wants one.</li>
+            <li>Learn from it. The exchange is documented, with sensitive data kept private to the customer, and sent to the Mazlan team.</li>
+          </ol>
         </template>
         <template class="bay__section" data-title="Building to Test">
           <figure class="sheet__clip sheet__phones">
@@ -877,43 +892,44 @@
                    aria-label="Blackbird's appearance settings in light mode"></video>
           </figure>
           <p class="sheet__ask">How do you test a new product, not an update?</p>
-          <p>Blackbird wasn’t a refresh of three apps. It was a new product, and I knew from the start that it had to be tested with real users on real phones. A Figma prototype couldn’t open the camera, take dictation or read an NFC tag, and those were the features my whole argument rested on.</p>
-          <p>So I built the app myself. Using Claude Code, I wrote a working iOS app in Swift in 7 weeks, with every flow built end to end on realistic mock data. To make that possible, I extended the Praxis design system to iOS, designing new components and interactions that match the redesigned web experience. Praxis was built to be easy for AI agents to read, which let Claude Code build accurately from it.</p>
-        </template>
-        <template class="bay__section" data-title="The Pilot">
+          <p>Blackbird wasn’t a refresh of three apps. It was something new and different, and I realized from the start that it had to be tested with real users on real phones. A Figma prototype couldn’t open the camera, take dictation, or read an NFC tag, and those were the kinds of features I needed to validate.</p>
+          <p>So I built a native prototype. Using Claude Code, I wrote a working iOS front end in Swift in 7 weeks, building every flow end to end with realistic mock data on real phones. For the pilot, our engineering team connected it to Mazlan, so testers were working with the live agent, not a script. To make the build possible, I extended the Praxis design system to iOS, designing new components and interactions that match the redesigned web experience. Praxis was built to be easy for AI agents to read, which let Claude Code build accurately from it.</p>
+          <h4>The Pilot</h4>
           <p>I ran a pilot with 7 workers from customers we partner with on feature development, covering managers, leads and frontline workers. Each one stepped through test cases while I watched. When someone hesitated or got frustrated, I asked them to talk me through what they were thinking.</p>
           <p>Participants recorded a simulated incident in their current web tool, then a similar scenario in Blackbird. In Blackbird, they:</p>
           <ul>
-            <li>Finished in 2 minutes, compared with 7</li>
+            <li>Finished in an average of 2 minutes, compared with 7</li>
             <li>Completed 52% more optional fields</li>
-            <li>Attached 2 media files per record, compared with 0</li>
+            <li>Attached an average of 2 media files per record, compared with 0</li>
             <li>Rated ease of use 8.5 out of 10 on average, compared with 5.7</li>
           </ul>
           <p>With seven people and a fixed order (web first), these results show a direction, not proof. That said, in our sample, every participant improved on every measure.</p>
-        </template>
-        <template class="bay__section" data-title="Offline">
+          <h4>Offline</h4>
           <p>One theme kept coming up: what happens with no signal? Our customers often work in remote locations or dense industrial sites where coverage is poor. I designed offline patterns that:</p>
           <ul>
-            <li>Reassure workers their work is safe, with a clear “saved on this device” state</li>
+            <li>Reassure workers their work is safe, with a clear “saved on this device” state, and a promise to sync that work automatically when reconnected</li>
             <li>Confirm when collected data has uploaded after they reconnect</li>
             <li>Keep Mazlan helpful but honest about what it can’t do without a connection</li>
           </ul>
-          <p>That last point is the same trust principle from Field Agents. An agent that says plainly what it can’t do earns more trust than one that fails and hides it. Being clear, consistent and honest turned what could have felt like a broken app into a service that behaves well in challenging conditions.</p>
+          <p>That last point is the same trust principle from Field Agents. An agent that says plainly what it can’t do earns more trust than one that fails and hides it. We experimented with small, off-grid vision models, but their performance wasn’t as good as with a network connection. So I decided that offline, Mazlan wouldn’t interpret images at all. It works only from what the worker says or types, checked against the policies and procedures saved to the device, and it tells the worker plainly that its suggestions are limited until they reconnect. Being clear, consistent and honest in moments like these turned what could have felt like a broken app into a service that behaves well in challenging conditions.</p>
         </template>
         <template class="bay__section" data-title="Outcomes">
-          <p>We had just finished the pilot when Ideagen announced a major reorganization. The company was shifting to an agentic operating model and cutting headcount. Blackbird is still on the roadmap, but it stalled after several key people on the project were affected, myself included, or chose to leave.</p>
+          <p>We had just finished the pilot when Ideagen announced a major reorganization. The company was shifting to an agentic operating model and cutting headcount. Blackbird is still on the roadmap, but it stalled after several key people on the project were let go or chose to leave.</p>
           <p>In four months, Blackbird:</p>
           <ul>
             <li>Aligned three product teams behind one app, one home and one workflow model</li>
             <li>Mapped 133 jobs and proved the new structure with 30+ journeys</li>
-            <li>Produced a working iOS app, built and piloted with real customers</li>
-            <li>Showed faster, more complete incident records in the pilot, and moved skeptical workers to prefer AI-assisted intake</li>
+            <li>Produced a native iOS prototype, piloted with real customers</li>
+            <li>Cut incident reporting from 7 minutes to 2 in the pilot, and raised workers’ trust in AI from 2/5 to 3.9/5</li>
             <li>Extended Praxis to iOS, so web and mobile share one design language</li>
           </ul>
-          <p>I left behind the app, the design system and full documentation: the research behind the design, how the design evolved, and the pilot results.</p>
+          <p>I left behind the prototype, the design system and full documentation: the research behind the design, how the design evolved, and the pilot results.</p>
         </template>
         <template class="bay__section" data-title="Reflection">
-          <p><span class="slot">Reflection to come.</span></p>
+          <p>Mobile had changed more than I expected. I hadn’t designed for phones in several years, and in that time the hardware had leaped ahead as much as the operating systems. In the early weeks I studied competitors, read analyses of the EHS industry and forecasts for technology in that space, and tried to imagine features built on new hardware and the new abilities LLMs give us. I’m proud of the result, but with more time and resources we could have gone further in hardening specific areas, like gloved-hand interactions and misheard dictation. I’d also push to bring native iOS experience onto the team earlier. I was the only one who had shipped an iOS app.</p>
+          <p>I also wish we could have involved end users earlier. When documenting the Jobs to be Done, we relied heavily on our own knowledge and customer proxies (account managers, professional services). Getting time with our customers can be very difficult, but with some buffer and up-front planning, we could have done it and validated or invalidated use cases earlier. Some journeys didn’t survive contact with reality. Turn-by-turn guidance to a muster point, or to a task location, required indoor maps of customer facilities that we couldn’t get, so we cut those flows. Workers can still check in at a muster point and appear on a map at a rough location, but the navigation had to go. Earlier time with end users would have exposed that sooner.</p>
+          <p>The biggest woulda-coulda-shoulda for me was testing more failure cases, particularly offline scenarios. We had planned to send our research team on-site when the reorganization was announced, and that was derailed. I did my best, extrapolating from existing patterns, mocking up scenarios, and working with the AI team to find Mazlan’s limitations, but I expect there’s more to learn once real field feedback comes in.</p>
+          <p>Getting three teams to agree on a direction was some of the most important work on Blackbird, and none of it shows up on a screen. What worked was treating every team’s concerns as legitimate, listening long enough to learn what they were really protecting, and absorbing the frustration that comes with any decision that costs someone something. It can be delicate, but I enjoy that part of the job.</p>
         </template>
       </article>
 
@@ -1180,14 +1196,14 @@
       // the record's Matte keys have iron in their paint, as the nav's buttons do (filings.js, the version tuned in the Button Lab)
       const ironOn = window.Filings && !matchMedia('(prefers-reduced-motion: reduce)').matches, ironCfg = ironOn ? Filings.activeConfig() : null;
       if (ironOn) document.querySelectorAll('.bay__keys .m-key').forEach(el => Filings.attach(el, ironCfg));   // Try the prototype. Open project has none: its lit edge and highlight are its effect
-      // Open project: a vermilion key under Role, Team and Time, first in the keys row (beside Try the prototype where there
-      // is one), for a record with a sheet to open: a wall, or its own sections. The sheet's script makes it open the sheet.
+      // Open project: a vermilion key beside the record's tags (in a row built around them here), for a record with a
+      // sheet to open: a wall, or its own sections. The sheet's script makes it open the sheet.
       document.querySelectorAll('.bay').forEach(bay => {
         if (!(bay.querySelector('.bay__media[data-wall]') || (bay.querySelector('template.bay__section') && bay.querySelector('.bay__media')))) return;
         const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
         const words = bay.querySelector(':scope > div:first-of-type');
-        let keys = words.querySelector('.bay__keys');
-        if (!keys) { keys = el('p', 'bay__keys matte'); words.append(keys); }
+        const tags = words.querySelector('.bay__meta'), row = el('div', 'bay__tagrow'), keys = el('p', 'bay__keys matte');
+        if (tags) { tags.replaceWith(row); row.append(tags, keys); } else { row.append(keys); words.querySelector('.bay__name').after(row); }
         const open = VermilionKey.make('Open project');   // the key, its lit edge and its arrow (vermilion-key.js)
         open.setAttribute('aria-haspopup', 'dialog');
         open.setAttribute('aria-label', 'Open the ' + (bay.querySelector('.bay__name .vh') || bay.querySelector('.bay__name')).textContent.trim() + ' project');
@@ -1229,19 +1245,22 @@
         const words = bay.querySelector(':scope > div:first-of-type'), title = bay.querySelector('h2'),
               tags = words.querySelector('.bay__meta'), media = bay.querySelector('.bay__media'), fields = bay.querySelector('.fields');
         let tagsDone = false, fieldsSeen = false, started = false;
-        // after the tags: Problem, Theory, Role, Team and Time, each as it comes into view, and the keys straight after the
-        // last of those (they don't wait to be scrolled to); then the cards, together
+        // after the tags: Open project beside them, the next step on; then Problem, Theory, Role, Team and Time, each as it
+        // comes into view, and the keys under them straight after the last of those (they don't wait to be scrolled to);
+        // then the cards, together
         const lastSpec = [...words.querySelectorAll('.bay__specs > div')].pop() || null;
-        const rowEls = [...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')];
+        const openKey = words.querySelector('.bay__tagrow .bay__open');
+        const rowEls = [...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')].filter(el => el !== openKey);
         const rowFlow = flow(rowEls, 'is-go',
           el => el.parentElement.classList.contains('bay__keys') ? lastSpec : null);
-        const tagCount = tags ? tags.children.length : 0;
+        const tagCount = (tags ? tags.children.length : 0) + (openKey ? 1 : 0);
+        const upTags = () => { tags?.classList.add('is-up'); if (openKey) { openKey.style.setProperty('--k', tagCount - 1); openKey.classList.add('is-go'); } };
         const cards = () => { if (tagsDone && fieldsSeen && !fields.classList.contains('is-in')) { fields.classList.add('is-in'); [...fields.children].forEach(c => c.classList.add('is-go')); bay.dispatchEvent(new CustomEvent('recordcards')); } };
         const showAll = () => {   // above the window: everything as it ends up, at once
           if (started) return;
           started = true; before(k);
           [words, media, fields].forEach(el => el.classList.add('is-in', 'is-shown'));
-          title.classList.add('is-inked'); tags?.classList.add('is-up'); rowFlow.all(); [...fields.children].forEach(c => c.classList.add('is-go'));
+          title.classList.add('is-inked'); upTags(); rowFlow.all(); [...fields.children].forEach(c => c.classList.add('is-go'));
           bay.dataset.revealed = 'instant'; bay.dispatchEvent(new CustomEvent('recordreveal', { detail: { instant: true } }));
         };
         const go = () => {
@@ -1253,7 +1272,7 @@
           // window and often under the watch line: there they are part of the words' cascade and follow the keys, unscrolled.
           const under = matchMedia('(min-width: 2200px) and (min-aspect-ratio: 2 / 1)').matches;
           if (under) fieldsSeen = true;
-          const letTags = () => { tags?.classList.add('is-up'); rowFlow.open(tagCount); setTimeout(() => { tagsDone = true; cards(); }, CARDS_AFTER + (under ? rowEls.length * 60 : 0)); };
+          const letTags = () => { upTags(); rowFlow.open(tagCount); setTimeout(() => { tagsDone = true; cards(); }, CARDS_AFTER + (under ? rowEls.length * 60 : 0)); };
           if (!motion) { title.classList.add('is-inked'); return letTags(); }
           // the first record's name resolves alongside the title (its CSS), held to the ink's clock
           const name = k === 0 && words.querySelector('.bay__name')?.getAnimations().find(a => a.animationName === 'name-resolve');
@@ -1923,7 +1942,7 @@
         else { pushed = false; if (sheet.open) hide(); }
       });
       document.querySelectorAll('.bay').forEach(bay => {
-        const open = bay.querySelector('.bay__keys > .bay__open');   // built under Role, Team and Time (the records' script)
+        const open = bay.querySelector('.bay__keys > .bay__open');   // built beside the tags (the records' script)
         if (!open) return;
         open.addEventListener('click', () => { fill(bay); show(); toProject(bay.id); });
       });

@@ -47,6 +47,8 @@
     .back { white-space: nowrap; }
     .brand { font-size: var(--step-0); font-weight: 650; white-space: nowrap; color: var(--m-print-hi); }
     .top__end { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    /* sentence case here, not Matte's capitals */
+    .m-legend, .matte .m-key, .matte .m-seg button, .matte .m-tabs [role="tab"], .m-display__label, .m-display__unit, .m-table th { text-transform: none; letter-spacing: 0.01em; }
     .hbtn { white-space: nowrap; }                              /* a Matte key; the panels that are open stay down */
     .hbtn svg { width: 14px; height: 14px; stroke-width: 1.7; }
     .hbtn--icon { width: 34px; min-width: 0; padding: 0; }
@@ -158,6 +160,10 @@
       .top__end { gap: 6px; }
       .hbtn--icon, .hbtn { width: 32px; min-width: 0; padding: 0; }
       .sep { display: none; }
+    }
+    @media (max-width: 430px) {   /* ten keys in one row on a phone */
+      .top__end { gap: 3px; }
+      .hbtn--icon, .hbtn { width: 31px; }
       .chain, .tune, .pop { left: 16px; right: 16px; width: auto; top: 104px; max-height: calc(100% - 250px); }
       .transport { grid-template-columns: 1fr auto; bottom: max(12px, env(safe-area-inset-bottom)); }
       .transport .scrub { grid-column: 1 / -1; grid-row: 2; }
@@ -185,6 +191,7 @@
       <button class="hbtn hbtn--icon m-key" id="mode-turn" type="button" aria-pressed="false" title="Turn the selected part (R)" aria-label="Turn"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
       <span class="sep" aria-hidden="true"></span>
       <button class="hbtn hbtn--icon m-key" id="fly" type="button" aria-pressed="false" title="Fly the camera: drag to look, WASD to move, Q and E for down and up (F)" aria-label="Fly the camera"><svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></button>
+      <button class="hbtn m-key" id="cine" type="button" aria-pressed="false" title="Cinematic camera: frames each link as it happens (C)"><svg viewBox="0 0 24 24"><path d="m16 13 5.2 3.1a.5.5 0 0 0 .8-.4V8.3a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg><span class="wide">Cinematic</span></button>
       <button class="hbtn m-key" id="home" type="button" title="Put the camera back where it started (H)"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span class="wide">Reset camera</span></button>
       <button class="hbtn hbtn--icon m-key" id="sound" type="button" aria-pressed="true" title="Sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
       <button class="hbtn hbtn--icon m-key" id="show-help" type="button" aria-pressed="false" title="Keys and how it works" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
@@ -239,6 +246,7 @@
         <dt><kbd>Esc</kbd></dt><dd>Deselect</dd>
         <dt><kbd>F</kbd></dt><dd>Fly the camera</dd>
         <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move the camera; <kbd>Q</kbd> <kbd>E</kbd> down and up; Shift to hurry</dd>
+        <dt><kbd>C</kbd></dt><dd>Cinematic camera; drag the view to take it back</dd>
         <dt><kbd>H</kbd></dt><dd>Reset the camera</dd>
       </dl>
     </div>

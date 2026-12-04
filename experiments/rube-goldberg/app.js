@@ -11,6 +11,7 @@ import { jumpProfile, toWorld, toLocal, operatorPlacement } from './geom.js';
 import * as B from './build.js';
 import { Burst, Mist, Decals, Beam } from './fx.js';
 import { Sound } from './audio.js';
+import { makeDirector } from './director.js';
 
 const $ = s => document.querySelector(s);
 const D2R = Math.PI / 180;
@@ -183,8 +184,13 @@ function placeAll() {
   fill.position.set(-4, 6, -3);
 }
 
+let lastFollow = PARAMS.follow, lastCine = PARAMS.cinematic;
 function applyLook() {
   const P = PARAMS;
+  if (P.follow && P.cinematic) { if (!lastFollow) P.cinematic = 0; else P.follow = 0; queueMicrotask(renderParams); }
+  if (P.cinematic && !lastCine && flying) setFly(false);
+  lastFollow = P.follow; lastCine = P.cinematic;
+  if ($('#cine')) syncCineKey();
   renderer.toneMappingExposure = P.exposure;
   hemi.intensity = 0.9 * P.lightLevel; sun.intensity = 2.4 * P.lightLevel; fill.intensity = 0.55 * P.lightLevel;
   camera.fov = P.fov; camera.updateProjectionMatrix();
@@ -442,9 +448,11 @@ function goHome() {
     if (k >= 1) camAnim = null;
   };
   if (PARAMS.follow) { PARAMS.follow = 0; renderParams(); toast('Follow is off so the camera can stay put.'); }
+  if (PARAMS.cinematic) setCinematic(false, 'Cinematic camera off so the camera can stay put.');
 }
 const look = { yaw: 0, pitch: 0, drag: false, x: 0, y: 0 };
 function setFly(on) {
+  if (on && PARAMS.cinematic) setCinematic(false);
   flying = on;
   $('#fly').setAttribute('aria-pressed', String(on));
   canvas.classList.toggle('is-fly', on);
@@ -459,6 +467,7 @@ function setFly(on) {
 }
 function moveCamera(dt) {
   if (!keys.size) return;
+  if (PARAMS.cinematic && !flying) setCinematic(false, 'Cinematic camera off: the keys have it now.');
   const sp = PARAMS.flySpeed * (keys.has('shift') ? 3 : 1) * dt;
   const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
   if (!flying) { fwd.y = 0; fwd.normalize(); }
@@ -502,12 +511,44 @@ function followTick(dt) {
   camera.position.copy(controls.target).add(off);
 }
 
+/* the cinematic camera: director.js frames each stage; this places the camera on it */
+let director = null, directorRun = null;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function getDirector() {
+  if (directorRun !== run) { director = makeDirector(run, LAYOUT, PARAMS); directorRun = run; }
+  return director;
+}
+const cineActive = () => !!PARAMS.cinematic && !flying && !tcDragging;
+function setCinematic(on, msg) {
+  PARAMS.cinematic = on ? 1 : 0;
+  if (on && PARAMS.follow) PARAMS.follow = 0;
+  if (on && flying) setFly(false);
+  if (on) camAnim = null;
+  syncCineKey(); renderParams(); saveWorking();
+  if (msg !== '') toast(msg || (on ? 'Cinematic camera: it frames each link as it happens. Drag the view to take it back.' : 'Cinematic camera off.'));
+}
+function syncCineKey() { $('#cine').setAttribute('aria-pressed', String(!!PARAMS.cinematic)); }
+function cineTick(now) {
+  if (!cineActive()) return;
+  const { pos, look } = getDirector().shot(T, PARAMS.cineBlend);
+  const h = reduceMotion.matches ? 0 : PARAMS.cineHandheld * 0.01 * pos.distanceTo(look), s = now / 1000;
+  pos.x += h * (Math.sin(s * 0.71) * 0.6 + Math.sin(s * 1.93 + 1) * 0.4);
+  pos.y += h * (Math.sin(s * 0.83 + 2) * 0.6 + Math.sin(s * 2.31) * 0.3);
+  pos.z += h * (Math.sin(s * 0.67 + 4) * 0.6 + Math.sin(s * 1.57 + 3) * 0.4);
+  look.y += h * 0.5 * Math.sin(s * 1.13 + 5);
+  camera.position.copy(pos); controls.target.copy(look);
+}
+$('#cine').onclick = () => setCinematic(!PARAMS.cinematic);
+
 canvas.addEventListener('pointerdown', e => {
   down = { x: e.clientX, y: e.clientY, moved: false };
   if (flying && e.button === 0) { look.drag = true; look.x = e.clientX; look.y = e.clientY; canvas.setPointerCapture(e.pointerId); }
 });
 canvas.addEventListener('pointermove', e => {
-  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true;
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) {
+    down.moved = true;
+    if (PARAMS.cinematic && !flying && !tcDragging) setCinematic(false, 'Cinematic camera off: the camera is yours.');
+  }
   if (look.drag) {
     look.yaw -= (e.clientX - look.x) * 0.004; look.pitch = clamp(look.pitch - (e.clientY - look.y) * 0.004, -1.5, 1.5);
     look.x = e.clientX; look.y = e.clientY;
@@ -520,6 +561,7 @@ canvas.addEventListener('pointerup', e => {
   down = null;
 });
 canvas.addEventListener('wheel', e => {
+  if (PARAMS.cinematic && !flying) setCinematic(false, 'Cinematic camera off: the camera is yours.');
   if (!flying) return;
   e.preventDefault();
   camera.position.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), -e.deltaY * 0.002 * PARAMS.flySpeed);
@@ -942,6 +984,7 @@ addEventListener('keydown', e => {
     case 'm': setTMode('translate'); break;
     case 'r': setTMode('rotate'); break;
     case 'f': setFly(!flying); break;
+    case 'c': setCinematic(!PARAMS.cinematic); break;
     case 'h': goHome(); break;
     case 'escape': if (typing) e.target.blur(); else if (!$('#versions').hidden || !$('#help').hidden) openPop(null); else select(null); break;
   }
@@ -967,15 +1010,17 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const prevT = T;
   if (playing && !scrubbing) {
-    T += dt * rate;
+    T += dt * rate * (cineActive() && rate === 1 ? getDirector().slowAt(T, PARAMS.cineSlow) : 1);
     if (T >= run.duration) { T = run.duration; pause(); }
     if (T <= 0) { T = 0; pause(); }
   }
   if (camAnim) camAnim(now);
   moveCamera(dt);
   followTick(dt);
-  if (!flying) controls.update();
+  cineTick(now);
+  if (!flying && !cineActive()) controls.update();
   clampCamera();
+  if (cineActive()) camera.lookAt(controls.target);
   if (flying && !look.drag) { /* keep the orbit target ahead of us */ }
   pointScale = renderer.domElement.height / (2 * Math.tan(camera.fov * D2R / 2));
   const k = applyTime(T);
@@ -1009,6 +1054,6 @@ requestAnimationFrame(loop);
 // a small handle for poking at the page from the console
 window.__chain = {
   get run() { return run; }, get T() { return T; }, setT: t => { T = t; }, PARAMS, get LAYOUT() { return LAYOUT; }, camera, controls, select,
-  get selected() { return selected; }, get playing() { return playing; }, get rate() { return rate; },
+  get selected() { return selected; }, get director() { return getDirector(); }, get playing() { return playing; }, get rate() { return rate; },
   project: p => { const v = new THREE.Vector3(...p).project(camera); const r = canvas.getBoundingClientRect(); return [(v.x + 1) / 2 * r.width + r.left, (1 - v.y) / 2 * r.height + r.top]; },
 };

@@ -148,6 +148,10 @@ export const SCHEMA = [
 
   // ---- view
   t('view', 'follow', 'Follow the action', false, 'look', 'The camera target tracks whatever is moving in the chain.'),
+  t('view', 'cinematic', 'Cinematic camera', false, 'look', 'Frames each link as it happens and glides from shot to shot. Drag the view to take the camera back.'),
+  r('view', 'cineBlend', 'Glide between shots', 1, 0, 3, 0.05, 's', 'look', 'How long the camera takes to reach the next shot. 0 cuts straight to it.'),
+  r('view', 'cineSlow', 'Slow motion at big moments', 0.7, 0, 1, 0.05, '', 'look', 'The flight, the topple, the launch, the ignition and the blast. Only at normal speed.'),
+  r('view', 'cineHandheld', 'Handheld', 0.3, 0, 1, 0.05, '', 'look', 'A little drift, as if someone were holding the camera.'),
   t('view', 'showPaths', 'Show paths', true, 'look', 'Dotted lines for where the skier and lens go in this run.'),
   r('view', 'shake', 'Blast shake', 0.6, 0, 2, 0.05, '', 'look'),
   r('view', 'flySpeed', 'Fly speed', 2.5, 0.2, 10, 0.1, 'm/s', 'look', 'For WASD flying. Hold Shift to go faster.'),

@@ -120,6 +120,7 @@
       font: 400 var(--step-2)/1 var(--font-mono); letter-spacing: -0.02em; color: var(--d-fg); font-variant-numeric: tabular-nums; }
     .freq::before { content: "Freq"; position: absolute; left: 10px; top: 9px; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
     number-flow { font-variant-numeric: tabular-nums; }
+    .freq number-flow { margin-bottom: -0.18em; }   /* NumberFlow pads itself above and below for its rolling digits; this sets the figures back on the same line as “Hz” */
     .freq small { padding-bottom: 2px; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
     /* the jump keys: two low soft keys that sink when pressed */
     .hops { display: flex; gap: 8px; }
@@ -210,6 +211,9 @@
   <script src="cover/dissolve.js"></script>
   <script src="cover/boom.js"></script>
   <script src="halftone.js"></script>          <!-- for its cursor wake (Halftone.stir), which the vapor rides -->
+  <script src="cover/voice-versions.js"></script>   <!-- the voice the plate starts with, set in the Tone Lab -->
+  <script src="cover/drones/index.js"></script>      <!-- the recorded voices, if any have been made (tools/make-drones.mjs) -->
+  <script src="cover/voices.js"></script>           <!-- the voices the plate can sound with, and the Tone menu that picks one -->
   <script src="cover/materials.js"></script>   <!-- what the plate is covered in, and the Materials menu that picks it -->
   <script src="filings-versions.js"></script>
   <script src="filings.js"></script>
@@ -299,7 +303,9 @@
       W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, mat.field ? mat.field.dpr : 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      S = Math.max(W, H) / 2;
+      // The plate is a square as wide as the window, up to the shape of an ordinary screen. On a wider window than that it
+      // stays that size and the figure carries on past its edges, mirrored, so the lines are no further apart than usual.
+      S = Math.min(Math.max(W, H) / 2, 0.9 * H);
       gw = Math.ceil(W / CELL) + 1; gh = Math.ceil(H / CELL) + 1;
       U = new Float32Array(gw * gh); FX = new Float32Array(gw * gh); FY = new Float32Array(gw * gh);
       tabs = {};
@@ -310,7 +316,22 @@
       if (gather) startGather();                               // the button has moved: give the grains new spots
     }
 
-    const wantGrains = () => Math.max(18000, Math.min(160000, Math.round(W * H / grainOf(mat).per)));
+    // How many grains. Any machine carries GRAINS_SURE at full speed. One with cores to spare and no touch screen is given
+    // up to GRAINS_MOST, so a big window isn't thinly covered; pace() takes some back if the frames then come slowly.
+    const GRAINS_SURE = 160000, GRAINS_MOST = (navigator.hardwareConcurrency || 4) >= 8 && !matchMedia('(pointer: coarse)').matches ? 420000 : GRAINS_SURE;
+    let grainCap = GRAINS_MOST, paceSum = 0, paceN = 0;
+    function pace(dt) {
+      if (N <= GRAINS_SURE || mat.field || frozen || dt > 100 || simMs < 2500) { paceSum = paceN = 0; return; }   // nothing to give back, or not a fair moment to judge
+      paceSum += dt; if (++paceN < 90) return;
+      const avg = paceSum / paceN; paceSum = paceN = 0;
+      if (avg <= 20) return;                                       // 50 frames a second or better: leave it
+      grainCap = Math.max(GRAINS_SURE, Math.round(N * 0.75)); N = Math.min(N, grainCap);   // the last quarter of the grains simply stop being counted
+      if (gather) startGather();
+    }
+    const wantGrains = () => Math.max(18000, Math.min(grainCap, Math.round(W * H / grainOf(mat).per)));
+    // On a big window the plate may want more grains than the simulation can carry (grainCap), and the lines thin
+    // out. Each grain is drawn larger to make up the area, so the lines stay as full as they are on a laptop.
+    const grainGrow = () => Math.min(2.4, Math.max(1, Math.sqrt(W * H / grainOf(mat).per / (N || 1))));
     function seedGrains(n) {
       N = n;
       pos = new Float32Array(N * 2); vel = new Float32Array(N * 2);
@@ -704,9 +725,11 @@
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
       const level = ctx.createGain(); level.gain.value = volGain();   // the volume fader, after everything else
       master.connect(comp).connect(level).connect(ctx.destination);
-      const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+      // the plate's voice (cover/voices.js) into `tone`, which sets how loud it is; some of it goes through a room
       const tone = ctx.createGain(); tone.gain.value = 0;
-      osc.connect(tone).connect(master); osc.start();
+      const wet = ctx.createGain(); wet.gain.value = VOICES ? VOICES.saved().room / 100 * 1.4 : 0;
+      tone.connect(master);
+      if (VOICES) tone.connect(VOICES.space(ctx)).connect(wet).connect(master);
       // the hiss of sand hopping on the metal
       const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), ch = buf.getChannelData(0);
       for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.25);
@@ -714,7 +737,24 @@
       const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 4200; band.Q.value = 0.6;
       const hiss = ctx.createGain(); hiss.gain.value = 0;
       noise.connect(band).connect(hiss).connect(master); noise.start();
-      return (audio = { ctx, master, osc, tone, hiss, level });
+      audio = { ctx, master, tone, hiss, level, voice: null };
+      sound();
+      return audio;
+    }
+    // The voice in use: the Tone Lab's default until one is picked from the Tone menu. One sounds at a time; the old
+    // one fades out under the new one and is then stopped. Without voices.js, the plain sine the cover began with.
+    const VOICES = window.PlateVoices || null;
+    let voiceId = VOICES ? VOICES.saved().voice : 'sine';
+    function sound() {
+      if (!audio) return;
+      const { ctx, tone } = audio, t = ctx.currentTime, old = audio.voice;
+      if (old) { old.gate.gain.setTargetAtTime(0, t, 0.12); setTimeout(() => { old.stop(); old.gate.disconnect(); }, 900); }
+      const gate = ctx.createGain(); gate.gain.value = 0; gate.connect(tone); gate.gain.setTargetAtTime(1, t, old ? 0.18 : 0.01);
+      if (VOICES) audio.voice = { gate, ...VOICES.make(voiceId, ctx, gate, freq) };
+      else {
+        const osc = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.375; osc.frequency.value = freq; osc.connect(g).connect(gate); osc.start();
+        audio.voice = { gate, set: (f) => osc.frequency.setTargetAtTime(f, ctx.currentTime, 0.012), stop: () => osc.stop() };
+      }
     }
     function updateAudio(k) {
       // how fast the sand is being asked to move: pitch change, plus any pulse in flight
@@ -722,8 +762,8 @@
       motion += (Math.min(1, rate * 60 + (pulses.some((p) => performance.now() - p.t < 700) ? 0.15 : 0)) - motion) * 0.15;
       if (!audio) return;
       const t = audio.ctx.currentTime;
-      audio.osc.frequency.setTargetAtTime(freq, t, 0.012);
-      audio.tone.gain.setTargetAtTime(0.16 * (0.45 + 0.55 * strength) / Math.sqrt(1 + (freq / 1800) ** 2), t, 0.06);
+      audio.voice.set(freq);
+      audio.tone.gain.setTargetAtTime(0.43 * (0.45 + 0.55 * strength) / Math.sqrt(1 + (freq / 1800) ** 2), t, 0.06);   // 0.43: the plain tone as loud as it was (the voices are levelled to it)
       audio.hiss.gain.setTargetAtTime(0.05 * motion, t, 0.08);
     }
     const dock = document.querySelector('.dock'), lamp = dock.querySelector('.lamp');
@@ -775,6 +815,11 @@
     volNum.addEventListener('change', tidyVol);
     volNum.addEventListener('blur', tidyVol);
     volNum.addEventListener('keydown', (e) => { if (e.key === 'Enter') { tidyVol(); volNum.select(); } });
+    // the Tone key, beside Materials: choosing a voice turns the sound on, since the point is to hear it
+    if (VOICES) {
+      const tonesNav = VOICES.menu(voiceId, (id) => { voiceId = id; if (audio) sound(); if (!on) setOn(true); });
+      if (!reduced && window.Filings) Filings.attach(tonesNav.querySelector('.mats__toggle'), Filings.activeConfig());
+    }
 
     // ---- the knob: its dot, the end of the copper ring and the lit scale dot all sit at one angle.
     //      The scale is evenly spaced: one dot per figure, plus one at each end of the range --
@@ -895,6 +940,7 @@
     if (leaveHold) setTimeout(() => startLeave(leaveHold), 400);   // after headless Chrome's late resize
     let last = performance.now(), pulled = 0;
     function frame(now) {
+      pace(now - last);
       const k = Math.max(0.2, Math.min(2.5, (now - last) / 16.667)); last = now;
       advance(now);
       readout(); updateAudio(k);
@@ -939,7 +985,7 @@
         gl.uniform2f(loc('uRes'), W, H); gl.uniform1f(loc('uDpr'), dpr); gl.uniform1f(loc('uFade'), fade);
         gl.uniform4f(loc('uRect'), rect[0], rect[1], rect[2], rect[3]);
         gl.uniform1f(loc('uDim'), dim);
-        gl.uniform1f(loc('uShape'), G.shape); gl.uniform2f(loc('uSize'), G.size[0], G.size[1]); gl.uniform1f(loc('uTime'), ((now - t0) / 1000) % 3600);
+        gl.uniform1f(loc('uShape'), G.shape); { const grow = grainGrow(); gl.uniform2f(loc('uSize'), G.size[0] * grow, G.size[1] * grow); } gl.uniform1f(loc('uTime'), ((now - t0) / 1000) % 3600);
         gl.uniform3fv(loc('uC1'), G.tints[0]); gl.uniform3fv(loc('uC2'), G.tints[1]); gl.uniform3fv(loc('uC3'), G.tints[2]);
         if (fig) { gl.uniform1f(loc('uS'), S); gl.uniform3fv(loc('uA'), fig[0]); gl.uniform3fv(loc('uB'), fig[1]); gl.uniform1f(loc('uW'), fig[2]); }
         gl.drawArrays(gl.POINTS, 0, N);

@@ -71,6 +71,11 @@ const STORES = {
     global: 'CARD_VERSIONS',
     header: '/* Written by the Card Lab. The work page\'s light-mode cards and flap windows use the version named by "active". */\n',
   },
+  '/__lab/tone': {
+    file: path.join(ROOT, 'cover', 'voice-versions.js'),
+    global: 'PLATE_VOICE_VERSIONS',
+    header: '/* Written by the Tone Lab. The cover\'s plate sounds with the voice named by "active". */\n',
+  },
   '/__lab/buttons': {
     file: path.join(ROOT, 'button-versions.js'),
     global: 'BUTTON_VERSIONS',

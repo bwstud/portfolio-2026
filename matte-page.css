@@ -83,6 +83,9 @@
    open above and below, not overflow-x: clip: on an iPhone, Safari let the Menu panel (which hangs below the bar) show
    while it animated open, then clipped it away, so the menu flashed open and shut. */
 @media (max-width: 1099px) { .nav { clip-path: inset(-100vh 0 -100vh 0); } html, body { overflow-x: clip; } }   /* the clip-path trims what shows; clipped on both, body keeps its own clip (not handed to the window), so nothing can widen the page */
+/* Below the rail the bar has no glass behind it: the Menu key (and, wider, the row of keys) sits straight on the page,
+   and the page scrolls under it. */
+@media (max-width: 1099px) { .nav.matte { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* ---- Matte: the page's controls are the Matte system's parts (matte.css).
         The nav buttons are Matte keys through the Button Lab's active version, "Matte" (button-versions.js);

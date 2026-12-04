@@ -153,7 +153,7 @@
       .home main { margin-right: calc(-1 * var(--space-5)); padding-right: var(--space-5); }
     }
     .has-board .bay { margin-top: var(--board-clear); }   /* clear air under the board; the stacked small-screen records keep the tighter gap */
-    @media (max-width: 760px) { .top { padding-top: var(--space-4); } .has-board .bay { margin-top: var(--space-7); } }   /* phones: the board close under the top bar, the records close under the board */
+    @media (max-width: 760px) { .top { padding-top: var(--space-4); } .has-board { --board-clear: var(--space-7); } }   /* phones: the board close under the top bar, the records close under the board, on load and after a jump */
     /* On load the records stay unseen until the board's last flaps land, then the first comes in as a piece of
        choreography (the others are further down the page and are simply there).
        First, together and on one curve: the words slide in from the left and the picture drops in from above.
@@ -1469,9 +1469,12 @@
         busyUntil = Math.max(busyUntil, bar.duration);
         run();
       }
-      // the record in view: the last whose top has passed a third of the way down the window (the last of all at the page's end)
+      // where a jump leaves a record's top: under the docked board, by the air the page gives it (its scroll margin)
+      const landing = bay => parseFloat(getComputedStyle(bay).scrollMarginTop) || 0;
+      // the record in view: the last whose top has passed a third of the way down the window, or where a jump leaves it
+      // if that is lower, as on a short window (the last of all at the page's end)
       function inView() {
-        const line = innerHeight / 3;
+        const line = Math.max(innerHeight / 3, landing(bays[0]) + 8);
         let at = 0;
         bays.forEach((bay, k) => { if (bay.getBoundingClientRect().top <= line) at = k; });
         if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) at = bays.length - 1;
@@ -1484,9 +1487,14 @@
         const bay = bays[i];
         shut(true);   // close, so the row is seen turning as the page goes
         if (location.hash !== '#' + rows[i].id) history.replaceState(null, '', location.pathname + location.search + '#' + rows[i].id);   // the page's address with the hash: a bare #… would read from <base>
-        const offset = -parseFloat(getComputedStyle(bay).scrollMarginTop || 0);
-        if (window.siteLenis) siteLenis.scrollTo(bay, { offset, immediate: instant });
-        else bay.scrollIntoView({ behavior: still || instant ? 'auto' : 'smooth' });
+        // to a place worked out here: given the record itself, the smooth scroll takes off its scroll margin and the
+        // page's scroll padding as well, and it stopped half way down the window
+        const top = i === 0 ? 0 : Math.max(0, Math.round(scrollY + bay.getBoundingClientRect().top - landing(bay)));   // the first is where the page starts
+        // on touch the browser's own smooth scroll: it runs off the main thread, so the board turning and the records
+        // coming in on the way don't hold it up, as they do a scroll stepped from script
+        const native = matchMedia('(hover: none) and (pointer: coarse)').matches;
+        if (window.siteLenis && (instant || !native)) siteLenis.scrollTo(top, { immediate: instant });
+        else scrollTo({ top, behavior: still || instant ? 'auto' : 'smooth' });
       }
 
       const cols = { nameCols: 16, statusCols: 4, padX: 0, padY: 0, ...config };   // 16 + 4 for a version saved before boards had columns

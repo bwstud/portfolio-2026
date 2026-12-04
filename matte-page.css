@@ -50,7 +50,6 @@
   :root.rail-moving { transition: --rail-w 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
   .nav .chip { transition: filter var(--chip-speed), transform var(--chip-speed), color 160ms ease-out; }
   .rail-collapsed .nav .chip { font-size: 0; letter-spacing: 0; }   /* the label goes; the lamp and the icon (sized in px) stay */
-  .rail-collapsed .nav a.chip[download] { padding-left: calc(var(--chip-px) - 6px); }   /* its empty label still takes a gap before the icon */
   .rail-collapsed .nav .chip .chip__label { display: none; }
   .rail-opening .nav .chip { color: transparent; transition: none; }   /* unfolding: the labels wait for the room, then fade in */
   .nav .chip.nav__fold { display: inline-flex; width: var(--chip-h); padding: 0; justify-content: center; margin-top: auto; }
@@ -66,7 +65,6 @@
   /* LinkedIn and brian.md have no lamp (they leave the site or download), but keep the lamp's room empty, so every
      label in the rail starts on one line. brian.md's icon comes after its label, so it keeps the icon's room too. */
   .nav a.chip:is([target], [download])::before { content: ""; flex: none; width: 5px; margin-right: 2px; }
-  .nav a.chip[download] { padding-left: calc(var(--chip-px) + var(--icon-size) + 6px); }   /* the icon (styles.css) and the gap after it */
   /* A hairline between the rail and the page, from the top of the rail's first button to the bottom of its last. It
      belongs to the page, not the rail, so that it lies under the footer: the halftone's dots close over it. */
   body::before { content: ""; position: fixed; top: var(--space-6); bottom: var(--space-6); width: 1px;

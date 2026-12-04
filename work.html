@@ -438,7 +438,7 @@
     .bay__name { margin: 0 0 var(--space-3); }
     .bay__name .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out; the flaps beside it are what shows */
     .bay h2 { font: 800 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
-    @media (max-width: 760px) { .bay h2 { font-size: var(--step-4); } }   /* phones: the taglines a size bigger, at step 4 */
+    @media (max-width: 760px) { .bay h2 { font-size: var(--step-3); } }   /* phones: the taglines at step 3 */
     .bay__meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }   /* one tag a line */
     .bay__media { display: grid; place-items: center start; min-width: 0; margin: 0; }   /* a picture narrower than its columns keeps to their left edge */
     .bay__media img { border-radius: var(--radius-sm); max-height: 26rem; width: auto; max-width: 100%; height: auto; }
@@ -1064,6 +1064,7 @@
       root.classList.add('has-reveal');
       if (motion) root.classList.add('has-ink');
       const LINE = { rootMargin: '0px 0px -12.5% 0px' };
+      const LIGHT = matchMedia('(hover: none) and (pointer: coarse)').matches;   // touch devices: phones and tablets
       const TITLE_AT = 250, CARDS_AFTER = 250;   // the cards start as the last tag is on its way
       const GOO = 0.5, MS = 2000, STAGGER = 100, SKIP = 0.2;
       // The first record keeps pace with the opening: its words start with its wall, and its title (with the name beside
@@ -1082,6 +1083,17 @@
 
       // ink a title in; legible() is called once its first line is half done
       function inkIn(title, legible, follower, at = TITLE_AT, ms = MS) {   // follower: an animation kept on the ink's clock, so it lands as the ink does; at, ms: when it started and how long it inks
+        // On a phone the title resolves out of a blur instead, as the first record's name does: one animation of
+        // opacity and blur, which the browser runs off the main thread. The ink is a blur and a threshold redrawn from
+        // script on every frame, a line at a time; a phone can't keep that up while the page scrolls to a record and the
+        // board turns, and everything stutters with it. The title also stays one piece of text, so nothing under it
+        // can shift as it is taken apart into lines and put back.
+        if (LIGHT) {
+          const run = ms * (1 - SKIP);
+          title.classList.add('is-inked');
+          title.animate([{ opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: run, easing: 'cubic-bezier(0.3, 0, 0.3, 1)', fill: 'backwards' });
+          return setTimeout(legible, ms * (0.5 - SKIP));   // when the ink's first line would be half done
+        }
         const text = title.textContent, words = text.split(/\s+/).filter(Boolean);
         // find the lines as they fall: a span per word, grouped by where each sits
         title.replaceChildren(...words.flatMap((w, i) => { const s = document.createElement('span'); s.textContent = w; return i ? [' ', s] : [s]; }));

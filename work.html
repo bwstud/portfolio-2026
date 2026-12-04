@@ -75,7 +75,7 @@
     .board-narrow .board__head span:last-child { display: none; }   /* phones: the names alone, so no Released heading */
     .board__head { visibility: hidden; }   /* no Project and Status over the board here; their line keeps its room, so the plate stays level with the rail's first button */
     @media (max-width: 1099px) { .board__head { display: none; } }   /* below the rail there is no button to stay level with: the line goes, and the board sits close under the top bar */
-    .board-narrow .board .m-led { display: none; }   /* phones: the plate's margin is too narrow for the lamps; the lit row still marks the project */
+    .board-narrow .board .sf-board.is-framed { padding-left: 22px; }   /* phones: the plate's 8px margin is too narrow for a lamp, so the left one is wider; the lamp sits in the middle of it, as on the wide board */
     /* The board spans the content column, edge to edge, whatever its module count. */
     .has-board .board { display: block; }
     .board-pending main { visibility: hidden; }                                /* until the board has settled the layout (see the head) */

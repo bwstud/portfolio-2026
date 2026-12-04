@@ -33,3 +33,6 @@ skills-lock.json
 
 # Bison Lab: the purchased 3DRT model the sheet is rendered from: local only
 tools/bison/model/
+
+# Raw takes from ElevenLabs for the plate's recorded voices (the chosen clips in cover/drones/ are what ship): local only
+tools/drones-raw/

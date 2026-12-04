@@ -11,16 +11,21 @@
   <script>try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name="color-scheme"]').content = 'light'; } } catch (e) {}</script>
   <script src="../button-versions.js"></script>
   <script src="../buttons.js"></script>
+  <link rel="preload" href="../fonts/soehne-breit-fett.woff2" as="font" type="font/woff2" crossorigin>   <!-- the title (800): held for, not swapped in (styles.css) -->
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../matte.css?v=19">   <!-- the Matte system: the nav keys, the menu and the cards' housings -->
   <link rel="stylesheet" href="../matte-page.css">           <!-- the page shared with the work page: rail nav, off-black ground, footer band -->
   <style>
     /* Experiments: the experiments, as a wall of Matte housings, one per experiment, on the work page's layout. */
-    .tinkering { max-width: none; margin: 0; padding: var(--space-7) 0 0; }
-    @media (min-width: 1100px) { .tinkering { padding-top: 160px; } }   /* the title starts where the work page's board does */
+    /* the title sits where the Bio page's does (bio.html .top): the same room above it, and trimmed to its capitals at
+       the top so the letters, not the line box, sit on that line */
+    .tinkering { max-width: none; margin: 0; padding: calc(var(--space-7) + var(--space-5)) 0 0; }
+    @media (min-width: 1100px) { .tinkering { padding-top: var(--space-9); } }
     .tinkering__head { margin-bottom: var(--space-7); }
-    .tinkering__title { font: 600 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; }   /* the Bio page's title and the Work page's taglines */
-    @media (min-width: 761px) { .tinkering__title { max-width: calc((100% - 11 * var(--grid-gutter)) / 12 * 8 + 7 * var(--grid-gutter)); } }   /* eight of the twelve columns, as on Bio */
+    /* The Work page's taglines (work.html .bay h2): the same face, weight, leading and tracking, across all twelve columns
+       at the share of their width (cqi) that sets it in two lines, and no bigger or wider than it is at --wide. Step 3 on phones. */
+    .tinkering__head { container-type: inline-size; }
+    .tinkering__title { font: 800 max(var(--step-3), calc(5 * min(1cqi, var(--wide) / 100)))/1 "Söhne Breit", sans-serif; letter-spacing: -.02em; text-wrap: balance; max-width: var(--wide); margin: 0; text-box: trim-start cap alphabetic; }
     .tinkering__intro { display: none; }
 
     /* the card itself, a Matte housing, is in matte-page.css */
@@ -57,6 +62,7 @@
           <li><a href="lift-lab/">Lift Lab</a></li>
           <li><a href="bison-lab/">Bison Lab</a></li>
           <li><a href="reveal-lab/">Reveal Lab</a></li>
+          <li><a href="tone-lab/">Tone Lab</a></li>
           <li><a href="design-system/">Matte</a></li>
         </ul>
       </div>

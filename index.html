@@ -26,7 +26,8 @@
       transition: opacity calc(var(--leave-out, 320) * 0.875ms) var(--ease-out), transform calc(var(--leave-out, 320) * 1ms) var(--ease-out); }   /* ease-out, so they answer the press at once; the numbers come from the Dissolve Lab's active version */
     html.is-leaving .hook__text { transition-delay: calc(var(--leave-text-delay, 0) * 1ms); }
     html.is-leaving .hook__go { transition-delay: calc(var(--leave-key-delay, 60) * 1ms); }
-    #plate { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }   /* a tap is a tap, never the start of a scroll */
+    #plate { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' viewBox='0 0 25 25' fill='none' stroke-linecap='round'%3E%3Cpath d='M12.5 2v7M12.5 16v7M2 12.5h7M16 12.5h7' stroke='%23000' stroke-opacity='.55' stroke-width='3.5'/%3E%3Cpath d='M12.5 2v7M12.5 16v7M2 12.5h7M16 12.5h7' stroke='%23e08a3c' stroke-width='1.5'/%3E%3Ccircle cx='12.5' cy='12.5' r='1.25' fill='%23e08a3c' stroke='%23000' stroke-opacity='.55' stroke-width='.75'/%3E%3C/svg%3E") 12 12, crosshair; }   /* over the plate, a copper crosshair with a dot at its centre, dark-edged so it shows on any material; the plain one where that can't be drawn */   /* a tap is a tap, never the start of a scroll */
     .hook { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center;
       padding: max(24px, env(safe-area-inset-top)) max(20px, 5vw, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, 5vw, env(safe-area-inset-left));
       pointer-events: none; }
@@ -65,7 +66,7 @@
     .dock__sep { width: 2px; background: linear-gradient(90deg, #0a0a0a 50%, rgba(255, 255, 255, 0.055) 50%); }   /* a seam between panels */
     .cap { font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-print); }
     /* the sound switch: a slide in a recessed slot, off to the left and on to the right, with a lamp under the on side */
-    .switch { display: grid; align-content: center; gap: 11px; padding: 0 20px; }
+    .switch { display: grid; grid-template-columns: auto auto; align-content: center; align-items: center; gap: 11px 18px; padding: 0 20px; }   /* the switch and the volume fader, legend over control over reading */
     .toggle { position: relative; width: 56px; height: 28px; border-radius: 14px; touch-action: manipulation; background: #0b0b0b;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) inset, 0 0 0 1px #050505 inset, 0 1px 0 rgba(255, 255, 255, 0.08); }
     .toggle__thumb { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%;
@@ -80,6 +81,20 @@
     .is-sounding .lamp { background: var(--accent);
       box-shadow: 0 0 0 1px #080808, 0 0 calc(4px + var(--res, 0) * 5px) rgba(224, 138, 60, 0.75); }
     .is-sounding .state { color: var(--d-print); }
+    /* the volume fader: a cap riding a recessed slot, up for louder, with copper in the slot below it. Under it the level,
+       0 to 100, which can be typed. */
+    .cap--vol, .vol-num { justify-self: center; }
+    .fader { --v: 1; --travel: 46px; position: relative; justify-self: center; width: 30px; height: 60px; cursor: grab; touch-action: none; border-radius: 4px; }
+    .fader:active { cursor: grabbing; }
+    .fader::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: #0b0b0b;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) inset, 0 0 0 1px #050505 inset, 1px 0 0 rgba(255, 255, 255, 0.06), -1px 0 0 rgba(255, 255, 255, 0.03); }
+    .fader__fill { position: absolute; left: 50%; bottom: 3px; width: 2px; margin-left: -1px; height: calc(var(--v) * var(--travel) + 4px); border-radius: 1px; background: var(--accent); opacity: .9; }
+    .fader__cap { position: absolute; left: 3px; right: 3px; bottom: calc(var(--v) * var(--travel)); height: 14px; border-radius: 3px;
+      background: linear-gradient(180deg, #3b3b3d, #252526);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 -1px 1px rgba(0, 0, 0, 0.5) inset, 0 0 0 1px #070707, 0 3px 5px rgba(0, 0, 0, 0.8); }
+    .fader__cap::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 1px; margin-top: -.5px; background: #efece6; }   /* its index line, the knob's white dot drawn out */
+    .dock .vol-num { width: 4ch; padding: 0; border: 0; border-radius: 2px; background: none; text-align: center; user-select: text; -webkit-user-select: text;
+      font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; color: var(--d-print); font-variant-numeric: tabular-nums; }
     /* the knob: a flat matte cap with a white dot, sitting on a copper ring that fills as the pitch rises */
     .knob-wrap { position: relative; width: 116px; height: 116px; margin: 8px 14px; }
     .dial { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -105,6 +120,7 @@
       font: 400 var(--step-2)/1 var(--font-mono); letter-spacing: -0.02em; color: var(--d-fg); font-variant-numeric: tabular-nums; }
     .freq::before { content: "Freq"; position: absolute; left: 10px; top: 9px; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
     number-flow { font-variant-numeric: tabular-nums; }
+    .freq number-flow { margin-bottom: -0.18em; }   /* NumberFlow pads itself above and below for its rolling digits; this sets the figures back on the same line as “Hz” */
     .freq small { padding-bottom: 2px; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
     /* the jump keys: two low soft keys that sink when pressed */
     .hops { display: flex; gap: 8px; }
@@ -120,6 +136,7 @@
        the controls and Recent Work sit side by side under the sentence so everything fits on one screen. */
     @media (max-width: 600px) {
       .dock { zoom: .82; margin-top: 30px; }
+      .switch { padding: 0 14px; column-gap: 12px; } .knob-wrap { margin: 8px; } .readout { padding: 0 12px; }   /* closer set, so the fader fits a phone's width too */
       .hook__go { margin-top: 22px; }
     }
     @media (max-width: 380px) { .freq { display: none; } }
@@ -140,10 +157,15 @@
       <section class="dock" aria-label="Plate controls">
         <div class="switch">
           <span class="cap" aria-hidden="true">Sound</span>
+          <span class="cap cap--vol" aria-hidden="true">Vol</span>
           <button class="toggle" id="power" type="button" role="switch" aria-checked="false" aria-label="Sound">
             <span class="toggle__thumb"></span>
           </button>
+          <div class="fader" id="vol" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <span class="fader__fill"></span><span class="fader__cap"></span>
+          </div>
           <span class="state" aria-hidden="true"><span class="lamp"></span>On</span>
+          <input class="vol-num" id="vol-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Volume, typed" value="100">
         </div>
         <span class="dock__sep"></span>
         <div class="knob-wrap">
@@ -189,12 +211,16 @@
   <script src="cover/dissolve.js"></script>
   <script src="cover/boom.js"></script>
   <script src="halftone.js"></script>          <!-- for its cursor wake (Halftone.stir), which the vapor rides -->
+  <script src="cover/voice-versions.js"></script>   <!-- the voice the plate starts with, set in the Tone Lab -->
+  <script src="cover/drones/index.js"></script>      <!-- the recorded voices, if any have been made (tools/make-drones.mjs) -->
+  <script src="cover/voices.js"></script>           <!-- the voices the plate can sound with, and the Tone menu that picks one -->
   <script src="cover/materials.js"></script>   <!-- what the plate is covered in, and the Materials menu that picks it -->
   <script src="filings-versions.js"></script>
   <script src="filings.js"></script>
   <script>
     // Iron filings on the cover's keys (Recent Work and the two figure hops), the Sound switch's thumb
-    // and the tuning knob's cap, as Matte's own switch and knob have them (matte.js). The knob takes no press pulse.
+    // the tuning knob's cap and the volume fader's cap, as Matte's own switch, knob and fader have them (matte.js). The
+    // knob and the fader take no press pulse; the fader's index line is kept clear.
     // They take the version the Button Lab put on the site, or the effect's defaults when that is off.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const filings = Filings.activeConfig();
@@ -202,6 +228,9 @@
       const power = document.getElementById('power'), knob = document.getElementById('knob');
       Filings.attach(power, filings, { z: 1, face: () => ({ x: power.getAttribute('aria-checked') === 'true' ? power.offsetWidth - 25 : 3, y: 3, w: 22, h: 22, round: true }) });
       Filings.attach(knob, filings, { z: 1, pulse: false, face: () => ({ x: 5, y: 5, w: knob.offsetWidth - 10, h: knob.offsetHeight - 10, round: true }) });   // above the cap, under the grip's mark
+      const vol = document.getElementById('vol');
+      Filings.attach(vol, filings, { z: 1, pulse: false, snap: true, cut: () => ({ x: 3, y: 6, w: 18, h: 2 }),
+        face: () => ({ x: 3, y: (vol.offsetHeight - 14) * (1 - (vol.getAttribute('aria-valuenow') / 100)), w: vol.offsetWidth - 6, h: 14 }) });
     }
   </script>
   <script>
@@ -274,7 +303,9 @@
       W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, mat.field ? mat.field.dpr : 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      S = Math.max(W, H) / 2;
+      // The plate is a square as wide as the window, up to the shape of an ordinary screen. On a wider window than that it
+      // stays that size and the figure carries on past its edges, mirrored, so the lines are no further apart than usual.
+      S = Math.min(Math.max(W, H) / 2, 0.9 * H);
       gw = Math.ceil(W / CELL) + 1; gh = Math.ceil(H / CELL) + 1;
       U = new Float32Array(gw * gh); FX = new Float32Array(gw * gh); FY = new Float32Array(gw * gh);
       tabs = {};
@@ -285,7 +316,22 @@
       if (gather) startGather();                               // the button has moved: give the grains new spots
     }
 
-    const wantGrains = () => Math.max(18000, Math.min(160000, Math.round(W * H / grainOf(mat).per)));
+    // How many grains. Any machine carries GRAINS_SURE at full speed. One with cores to spare and no touch screen is given
+    // up to GRAINS_MOST, so a big window isn't thinly covered; pace() takes some back if the frames then come slowly.
+    const GRAINS_SURE = 160000, GRAINS_MOST = (navigator.hardwareConcurrency || 4) >= 8 && !matchMedia('(pointer: coarse)').matches ? 420000 : GRAINS_SURE;
+    let grainCap = GRAINS_MOST, paceSum = 0, paceN = 0;
+    function pace(dt) {
+      if (N <= GRAINS_SURE || mat.field || frozen || dt > 100 || simMs < 2500) { paceSum = paceN = 0; return; }   // nothing to give back, or not a fair moment to judge
+      paceSum += dt; if (++paceN < 90) return;
+      const avg = paceSum / paceN; paceSum = paceN = 0;
+      if (avg <= 20) return;                                       // 50 frames a second or better: leave it
+      grainCap = Math.max(GRAINS_SURE, Math.round(N * 0.75)); N = Math.min(N, grainCap);   // the last quarter of the grains simply stop being counted
+      if (gather) startGather();
+    }
+    const wantGrains = () => Math.max(18000, Math.min(grainCap, Math.round(W * H / grainOf(mat).per)));
+    // On a big window the plate may want more grains than the simulation can carry (grainCap), and the lines thin
+    // out. Each grain is drawn larger to make up the area, so the lines stay as full as they are on a laptop.
+    const grainGrow = () => Math.min(2.4, Math.max(1, Math.sqrt(W * H / grainOf(mat).per / (N || 1))));
     function seedGrains(n) {
       N = n;
       pos = new Float32Array(N * 2); vel = new Float32Array(N * 2);
@@ -670,15 +716,20 @@
 
     // ---- sound (off until the switch is flipped) ----------------------------------------------
     let audio = null, on = false, lastF = freq, motion = 0;
+    let vol = 100;                                                  // the volume fader, 0 to 100; 100 is where it starts, and as loud as the tone gets
+    const volGain = () => (vol / 100) ** 2;                         // squared, so the fader's travel sounds even
     function startAudio() {
       if (audio) return audio;
       const ctx = window.boomContext?.() || new (window.AudioContext || window.webkitAudioContext)();   // one context for the page: the booms' (cover/boom.js)
       const master = ctx.createGain(); master.gain.value = 0;
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
-      master.connect(comp).connect(ctx.destination);
-      const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+      const level = ctx.createGain(); level.gain.value = volGain();   // the volume fader, after everything else
+      master.connect(comp).connect(level).connect(ctx.destination);
+      // the plate's voice (cover/voices.js) into `tone`, which sets how loud it is; some of it goes through a room
       const tone = ctx.createGain(); tone.gain.value = 0;
-      osc.connect(tone).connect(master); osc.start();
+      const wet = ctx.createGain(); wet.gain.value = VOICES ? VOICES.saved().room / 100 * 1.4 : 0;
+      tone.connect(master);
+      if (VOICES) tone.connect(VOICES.space(ctx)).connect(wet).connect(master);
       // the hiss of sand hopping on the metal
       const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), ch = buf.getChannelData(0);
       for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.25);
@@ -686,7 +737,24 @@
       const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 4200; band.Q.value = 0.6;
       const hiss = ctx.createGain(); hiss.gain.value = 0;
       noise.connect(band).connect(hiss).connect(master); noise.start();
-      return (audio = { ctx, master, osc, tone, hiss });
+      audio = { ctx, master, tone, hiss, level, voice: null };
+      sound();
+      return audio;
+    }
+    // The voice in use: the Tone Lab's default until one is picked from the Tone menu. One sounds at a time; the old
+    // one fades out under the new one and is then stopped. Without voices.js, the plain sine the cover began with.
+    const VOICES = window.PlateVoices || null;
+    let voiceId = VOICES ? VOICES.saved().voice : 'sine';
+    function sound() {
+      if (!audio) return;
+      const { ctx, tone } = audio, t = ctx.currentTime, old = audio.voice;
+      if (old) { old.gate.gain.setTargetAtTime(0, t, 0.12); setTimeout(() => { old.stop(); old.gate.disconnect(); }, 900); }
+      const gate = ctx.createGain(); gate.gain.value = 0; gate.connect(tone); gate.gain.setTargetAtTime(1, t, old ? 0.18 : 0.01);
+      if (VOICES) audio.voice = { gate, ...VOICES.make(voiceId, ctx, gate, freq) };
+      else {
+        const osc = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.375; osc.frequency.value = freq; osc.connect(g).connect(gate); osc.start();
+        audio.voice = { gate, set: (f) => osc.frequency.setTargetAtTime(f, ctx.currentTime, 0.012), stop: () => osc.stop() };
+      }
     }
     function updateAudio(k) {
       // how fast the sand is being asked to move: pitch change, plus any pulse in flight
@@ -694,8 +762,8 @@
       motion += (Math.min(1, rate * 60 + (pulses.some((p) => performance.now() - p.t < 700) ? 0.15 : 0)) - motion) * 0.15;
       if (!audio) return;
       const t = audio.ctx.currentTime;
-      audio.osc.frequency.setTargetAtTime(freq, t, 0.012);
-      audio.tone.gain.setTargetAtTime(0.16 * (0.45 + 0.55 * strength) / Math.sqrt(1 + (freq / 1800) ** 2), t, 0.06);
+      audio.voice.set(freq);
+      audio.tone.gain.setTargetAtTime(0.43 * (0.45 + 0.55 * strength) / Math.sqrt(1 + (freq / 1800) ** 2), t, 0.06);   // 0.43: the plain tone as loud as it was (the voices are levelled to it)
       audio.hiss.gain.setTargetAtTime(0.05 * motion, t, 0.08);
     }
     const dock = document.querySelector('.dock'), lamp = dock.querySelector('.lamp');
@@ -713,6 +781,45 @@
       if (audio) audio.master.gain.setTargetAtTime(on && !v ? 1 : 0, audio.ctx.currentTime, v ? 0.012 : 0.05);
     };
     $('power').addEventListener('click', () => setOn(!on));
+
+    // ---- the volume fader, beside the switch: the plate's tone and the hiss of its sand follow it; the booms of a press on the plate don't. Drag the cap or press
+    //      anywhere on the slot, the arrow keys, the wheel, or type the level under it --
+    const fader = $('vol'), volNum = $('vol-num');
+    function setVol(v, typed) {
+      vol = Math.min(100, Math.max(0, v));
+      fader.style.setProperty('--v', vol / 100);
+      fader.setAttribute('aria-valuenow', String(Math.round(vol)));
+      if (!typed) volNum.value = String(Math.round(vol));           // a typed number stays as typed
+      if (audio) audio.level.gain.setTargetAtTime(volGain(), audio.ctx.currentTime, 0.02);
+    }
+    const volAt = (e) => { const r = fader.getBoundingClientRect(), cap = r.height * 14 / 60; setVol(Math.round((1 - (e.clientY - r.top - cap / 2) / (r.height - cap)) * 100)); };
+    fader.addEventListener('pointerdown', (e) => { fader.setPointerCapture(e.pointerId); fader.focus({ preventScroll: true }); volAt(e); e.preventDefault(); });
+    fader.addEventListener('pointermove', (e) => { if (fader.hasPointerCapture(e.pointerId)) volAt(e); });
+    fader.addEventListener('wheel', (e) => { e.preventDefault(); setVol(Math.round(vol - Math.sign(e.deltaY) * (e.shiftKey ? 10 : 2))); }, { passive: false });
+    fader.addEventListener('keydown', (e) => {
+      const k = e.key, step = e.shiftKey ? 10 : 1;
+      if (k === 'ArrowUp' || k === 'ArrowRight') setVol(Math.round(vol) + step);
+      else if (k === 'ArrowDown' || k === 'ArrowLeft') setVol(Math.round(vol) - step);
+      else if (k === 'PageUp') setVol(Math.round(vol) + 10);
+      else if (k === 'PageDown') setVol(Math.round(vol) - 10);
+      else if (k === 'Home') setVol(0);
+      else if (k === 'End') setVol(100);
+      else return;
+      e.preventDefault();
+    });
+    volNum.addEventListener('input', () => { const v = parseFloat(volNum.value); if (volNum.value.trim() !== '' && v >= 0 && v <= 100) setVol(v, true); });   // in range: as it is typed
+    const tidyVol = () => { const v = parseFloat(volNum.value); if (Number.isFinite(v)) setVol(v, v >= 0 && v <= 100); else volNum.value = String(Math.round(vol)); };   // out of range goes to the nearest end; empty, back to the level
+    let fresh = false;                                              // coming to the field selects the number, so typing replaces it
+    volNum.addEventListener('focus', () => { fresh = true; volNum.select(); });
+    volNum.addEventListener('click', () => { if (fresh) { fresh = false; volNum.select(); } });
+    volNum.addEventListener('change', tidyVol);
+    volNum.addEventListener('blur', tidyVol);
+    volNum.addEventListener('keydown', (e) => { if (e.key === 'Enter') { tidyVol(); volNum.select(); } });
+    // the Tone key, beside Materials: choosing a voice turns the sound on, since the point is to hear it
+    if (VOICES) {
+      const tonesNav = VOICES.menu(voiceId, (id) => { voiceId = id; if (audio) sound(); if (!on) setOn(true); });
+      if (!reduced && window.Filings) Filings.attach(tonesNav.querySelector('.mats__toggle'), Filings.activeConfig());
+    }
 
     // ---- the knob: its dot, the end of the copper ring and the lit scale dot all sit at one angle.
     //      The scale is evenly spaced: one dot per figure, plus one at each end of the range --
@@ -833,6 +940,7 @@
     if (leaveHold) setTimeout(() => startLeave(leaveHold), 400);   // after headless Chrome's late resize
     let last = performance.now(), pulled = 0;
     function frame(now) {
+      pace(now - last);
       const k = Math.max(0.2, Math.min(2.5, (now - last) / 16.667)); last = now;
       advance(now);
       readout(); updateAudio(k);
@@ -877,7 +985,7 @@
         gl.uniform2f(loc('uRes'), W, H); gl.uniform1f(loc('uDpr'), dpr); gl.uniform1f(loc('uFade'), fade);
         gl.uniform4f(loc('uRect'), rect[0], rect[1], rect[2], rect[3]);
         gl.uniform1f(loc('uDim'), dim);
-        gl.uniform1f(loc('uShape'), G.shape); gl.uniform2f(loc('uSize'), G.size[0], G.size[1]); gl.uniform1f(loc('uTime'), ((now - t0) / 1000) % 3600);
+        gl.uniform1f(loc('uShape'), G.shape); { const grow = grainGrow(); gl.uniform2f(loc('uSize'), G.size[0] * grow, G.size[1] * grow); } gl.uniform1f(loc('uTime'), ((now - t0) / 1000) % 3600);
         gl.uniform3fv(loc('uC1'), G.tints[0]); gl.uniform3fv(loc('uC2'), G.tints[1]); gl.uniform3fv(loc('uC3'), G.tints[2]);
         if (fig) { gl.uniform1f(loc('uS'), S); gl.uniform3fv(loc('uA'), fig[0]); gl.uniform3fv(loc('uB'), fig[1]); gl.uniform1f(loc('uW'), fig[2]); }
         gl.drawArrays(gl.POINTS, 0, N);

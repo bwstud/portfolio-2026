@@ -15,6 +15,7 @@
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text version for agents">
   <!-- the Söhne faces are asked for at once, so the headings never wait on the stylesheet to find them -->
   <link rel="preload" href="fonts/soehne-breit-halbfett.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/soehne-breit-fett.woff2" as="font" type="font/woff2" crossorigin>   <!-- the taglines and titles (800) -->
   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -25,13 +26,23 @@
        Colours, spacing and type come from the tokens in styles.css. */
     .home { padding-bottom: var(--space-9); }
     .top { padding-top: calc(var(--space-7) + var(--space-5)); }
-    /* the size of a project's tagline on the work page (work.html .bay h2); trimmed to its capitals so the letters, not the line box, sit on the top line */
-    .page h1 { font: 600 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0;
+    /* A project's tagline on the work page (work.html .bay h2): the same face, weight, leading and tracking, at a share of
+       the page column's width (cqi) that sets it in two lines beside the photo, and no bigger than it is at --wide. Step 3
+       on phones. Trimmed to its capitals so the letters, not the line box, sit on the top line. */
+    .page { container-type: inline-size; }
+    .page h1 { font: 800 max(var(--step-3), calc(7.5 * min(1cqi, var(--wide) / 100)))/1 "Söhne Breit", sans-serif; letter-spacing: -.02em; text-wrap: balance; margin: 0;
       text-box: trim-both cap alphabetic; }
     .page__body { margin-top: var(--space-8); }   /* its columns: .page in matte-page.css */
     .page__body.is-empty { opacity: .6; }
     /* the words in the work page's record style (work.html .bay__brief): body at step 0 on an open leading */
     .page__body p { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
+    /* A window both very wide and much wider than tall (the Work page's query for its own wide layout): the words two
+       steps bigger on a leading closed up to suit, and held to 38 of their ems, where the columns would run far past
+       a reading length. The eras' hairlines end with the text. */
+    @media (min-width: 2200px) and (min-aspect-ratio: 2 / 1) {
+      .page > .page__body { font-size: var(--step-2); max-width: 38em; }
+      .page__body p { font-size: var(--step-2); line-height: 1.4; }
+    }
     .page__body p + p { margin-top: var(--space-4); }
     /* the time-period legends that break the story into eras: a small mono legend, more room above than below */
     /* the eras as the records' legends (Problem, Theory): mono capitals in the signal colour, each era divided from the
@@ -51,6 +62,7 @@
        first paragraph, and it stays in view while the text scrolls past */
     /* a Matte body: the photo in a window cut into it, a seam, and the resume key in the foot at the right */
     .page__photo { display: flex; margin: var(--space-8) 0 0; max-width: 420px; }
+    @media (max-width: 760px) { .page > .page__photo { justify-self: center; width: 100%; } }   /* under the heading, in the middle of the column once the column is wider than the body */
     .page__window { position: relative; margin: var(--space-4) var(--space-4) 0; border-radius: var(--m-radius-well);
       background: var(--m-well); box-shadow: 0 0 0 1px var(--m-edge), 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))); overflow: hidden; }
     .page__window::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;   /* the recess's lip, over the picture */
@@ -71,7 +83,11 @@
       .page > h1 { grid-row: 1; grid-column: 1 / 9; }   /* beside the photo, not across it */
       .page > .page__photo { grid-row: 1 / span 2; grid-column: 9 / -1;   /* level with the title: its top on the title's capitals */
         align-self: start; position: sticky; top: var(--space-7); margin-top: 0;
-        max-width: none; }
+        /* never taller than the window: the room under the title's line (--space-9 from the top) with --space-7 left
+           below, less everything in the body that isn't the picture (--photo-rest, measured), gives the picture's
+           height; three quarters of that is its width, plus the window's two side margins */
+        --photo-rest: 180px;
+        max-width: max(240px, calc((100dvh - var(--space-9) - var(--space-7) - var(--photo-rest)) * 0.75 + 2 * var(--space-4))); }
     }
     /* from 1300px: the text one column wider than matte-page.css sets it, and the photo one column further right */
     /* Tatankagram, the bead bison (experiments/tatankagram/, framed): below everything, across all twelve columns, in a
@@ -111,6 +127,7 @@
           <li><a href="experiments/peek-lab/">Peek Lab</a></li>
           <li><a href="experiments/bison-lab/">Bison Lab</a></li>
           <li><a href="experiments/reveal-lab/">Reveal Lab</a></li>
+          <li><a href="experiments/tone-lab/">Tone Lab</a></li>
           <li><a href="experiments/design-system/">Matte</a></li>
         </ul>
       </div>

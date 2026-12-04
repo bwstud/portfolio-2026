@@ -60,7 +60,7 @@
   font-family: "Söhne Breit";
   font-weight: 800;
   font-style: normal;
-  font-display: swap;
+  font-display: block;   /* the Work page's taglines and the Bio and Experiments titles: as Halbfett above, they wait for it rather than flash up in Halbfett and change; those pages preload it */
   src: url("fonts/soehne-breit-fett.woff2") format("woff2");
 }
 

@@ -58,7 +58,7 @@
       .from-cover .endband, .from-cover .foot-col { animation: arrive-fade var(--dur-6) var(--ease-out) 360ms both; }
     }
     /* the record's field names are printed legends too */
-    .fields dt.mono, .bay__name.mono, .bay__meta.mono, .bay__brief dt.mono, .bay__specs dt.mono { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .fields dt.mono, .bay__meta.mono, .bay__brief dt.mono, .bay__specs dt.mono { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 
     @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
     @keyframes arrive-fade { from { opacity: 0; } }
@@ -142,18 +142,19 @@
     @media (prefers-reduced-motion: reduce) {
       .board__stage, .board__dock.is-open .board__stage, .board__stage .sf-row ~ .sf-row, .board__dock.is-open .board__stage .sf-row ~ .sf-row { transition: none; }
     }
-    /* --board-clear: the air between the docked board and a record, enough that the record's title sits past the foot
-       of the board's shadow (the 140px fade under the strip). The gap on load, and where a jump to a record leaves it. */
-    .has-board { --board-clear: 124px; }
+    /* --board-clear: the air between the docked board and a record's tagline. The gap on load, and where a jump to a
+       record leaves it. */
+    .has-board { --board-clear: 64px; }
     .has-board .bay { scroll-margin-top: calc(var(--dock-h, 0px) + var(--board-clear)); }
     /* the board's own look (housing, labels, lamps, lit row) is in board.css, which the Split-Flap Lab shares */
 
     /* A project's record */
     .bay { margin-top: var(--space-7);
       display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--grid-gutter); scroll-margin-top: var(--space-5); }   /* rows as close as the columns: the picture, then its cards */
-    .bay > div:first-child { grid-column: 1 / span 4; grid-row: 1 / span 2; }   /* the words on four columns, down beside the picture and the fields, */
-    @media (min-width: 761px) { .bay { grid-template-rows: auto 1fr; } }   /* when the words run longer than picture and cards, the room goes below the cards, not between them */
-    .bay > .bay__media { grid-column: 5 / -1; grid-row: 1; }                    /* the picture on the other eight, its left edge in line with the first field under it */
+    .bay > h2 { grid-column: 1 / -1; grid-row: 1; }                              /* the tagline across all twelve, above everything else in the record */
+    .bay > div:first-of-type { grid-column: 1 / span 4; grid-row: 2 / span 2; }   /* the words on four columns, down beside the picture and the fields, */
+    @media (min-width: 761px) { .bay { grid-template-rows: auto auto 1fr; } }   /* when the words run longer than picture and cards, the room goes below the cards, not between them */
+    .bay > .bay__media { grid-column: 5 / -1; grid-row: 2; }                    /* the picture on the other eight, its left edge in line with the first field under it */
     /* With the rail (1100px and up) the page column sits beside the rail's hairline and runs to --space-5 from the window's
        edge (matte-page.css); the board runs the whole width (its script adds columns to fill it). */
     @media (min-width: 1100px) {
@@ -172,14 +173,14 @@
     .is-arriving .bay:not(:first-of-type), .is-arriving .bay:first-of-type > :not(.bay__media) { opacity: 0; }   /* the first picture comes in with the board (below) */
     @media (prefers-reduced-motion: no-preference) {
       .has-board:not(.is-arriving) .bay { --bay-ms: var(--record-ms, 700ms); --bay-ease: var(--record-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
-      .has-board:not(.is-arriving) .bay:first-of-type > div:first-child > * { animation: bay-left var(--bay-ms) var(--bay-ease) both; }
+      .has-board:not(.is-arriving) .bay:first-of-type > div:first-of-type > * { animation: bay-left var(--bay-ms) var(--bay-ease) both; }
       .has-board:not(.is-arriving) .bay:first-of-type .fields { animation: bay-fade calc(var(--bay-ms) * 0.11) linear calc(var(--bay-ms) * 0.1) both; }   /* the rule above the fields */
       .has-board:not(.is-arriving) .bay:first-of-type .fields > div { animation: bay-resolve calc(var(--bay-ms) * 0.16) var(--ease-out) calc(var(--bay-ms) * 0.1) both paused; }   /* the cards together */
       .has-board:not(.is-arriving) .bay:first-of-type .fields > div.is-go { animation-play-state: running; }   /* both cards, once the fields are in view (the script) */
       .has-board .bay:first-of-type .fields.is-shown > div { animation: none; }
       /* the first record's name doesn't slide: it comes up out of a blur on the title's focus curve, and is sharp as the
          title finishes inking in (--ink-ends, set by the sequence script) */
-      .has-board:not(.is-arriving) .bay:first-of-type > div:first-child > .bay__name { animation: name-resolve var(--ink-ends, 1850ms) cubic-bezier(0.3, 0, 0.3, 1) both; }
+      .has-board:not(.is-arriving) .bay:first-of-type > div:first-of-type > .bay__name { animation: name-resolve var(--ink-ends, 1850ms) cubic-bezier(0.3, 0, 0.3, 1) both; }
       @keyframes name-resolve { from { opacity: 0; filter: blur(var(--resolve-blur, 18px)); } }
       @keyframes bay-left { from { opacity: 0; transform: translateX(calc(-1 * var(--record-drop, 24px))); } }
       @keyframes bay-drop { from { opacity: 0; transform: translateY(calc(-1 * var(--record-drop, 24px))); } }
@@ -193,21 +194,20 @@
        window (.is-in). The timing is the page's own, quicker than the first record's: 700ms for the words and the
        picture, 320ms for the cards. Without the script (no .has-reveal), the records are simply there. */
     @media (prefers-reduced-motion: no-preference) {
-      .has-reveal .bay:not(:first-of-type) > div:first-child > * { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--j, 0) * 50ms) both paused; }
-      .bay > div:first-child > :nth-child(2) { --j: 1; } .bay > div:first-child > :nth-child(3) { --j: 2; } .bay > div:first-child > :nth-child(4) { --j: 3; } .bay > div:first-child > :nth-child(5) { --j: 4; }   /* the name, the title, the tags: in reading order */
-      .has-reveal .bay:not(:first-of-type) > div:first-child > h2 { animation: none; }   /* the title inks in instead (below) */
+      .has-reveal .bay:not(:first-of-type) > div:first-of-type > * { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--j, 0) * 50ms) both paused; }
+      .bay > div:first-of-type > :nth-child(2) { --j: 1; } .bay > div:first-of-type > :nth-child(3) { --j: 2; } .bay > div:first-of-type > :nth-child(4) { --j: 3; } .bay > div:first-of-type > :nth-child(5) { --j: 4; }   /* the name, the title, the tags: in reading order */
       .has-reveal .bay:not(:first-of-type) .bay__media { animation: bay-drop 700ms cubic-bezier(0.23, 1, 0.32, 1) both paused; }
       .has-reveal .bay:not(:first-of-type) .fields > div { animation: bay-resolve 320ms var(--ease-out) 80ms both paused; }   /* the cards together */
       /* the rule over the fields, drawn like a dimension line */
       .has-reveal .bay:not(:first-of-type) .fields { position: relative; border-top-color: transparent; }
       .has-reveal .bay:not(:first-of-type) .fields::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line);
         transform-origin: left; animation: bay-rule 320ms cubic-bezier(0.23, 1, 0.32, 1) both paused; }
-      .has-reveal .bay:not(:first-of-type) > div:first-child.is-in > *,
+      .has-reveal .bay:not(:first-of-type) > div:first-of-type.is-in > *,
       .has-reveal .bay:not(:first-of-type) .bay__media.is-in,
       .has-reveal .bay:not(:first-of-type) .fields.is-in > div.is-go,
       .has-reveal .bay:not(:first-of-type) .fields.is-in::before { animation-play-state: running; }
       /* a part that was already above the window is shown as it is */
-      .has-reveal .bay:not(:first-of-type) > div:first-child.is-shown > *,
+      .has-reveal .bay:not(:first-of-type) > div:first-of-type.is-shown > *,
       .has-reveal .bay:not(:first-of-type) .bay__media.is-shown,
       .has-reveal .bay:not(:first-of-type) .fields.is-shown > div,
       .has-reveal .bay:not(:first-of-type) .fields.is-shown::before { animation: none; }
@@ -247,7 +247,6 @@
     }
     /* and the first record's cards wait for the tags too, like the others' */
     .has-ink .bay:first-of-type .fields:not(.is-in), .has-ink .bay:first-of-type .fields:not(.is-in) > div { animation-play-state: paused !important; }
-    .has-ink .bay:first-of-type > div:first-child > h2 { animation: none; }
     .bay__goo { display: block; }   /* a line of a title while it inks in; plain text again once it has */
     /* reduced motion: a record fades in, with no slide, drop or blur */
     @media (prefers-reduced-motion: reduce) { .has-board .bay:first-of-type { animation: bay-still 200ms ease-out both; } }
@@ -435,16 +434,22 @@
       .sheet.is-reveal .sheet__side { height: 100dvh; box-sizing: border-box; padding-bottom: var(--space-8); }
       .sheet.is-reveal .sheet__body { margin-top: 0; }
     }
-    .bay__name { margin: 0 0 var(--space-3); }
+    .bay__name { margin: 0 0 var(--space-3); font: 400 var(--step-2)/1.2 "Söhne Breit", sans-serif; color: var(--muted); }   /* the project's name, as written */
     .bay__name .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out; the flaps beside it are what shows */
-    .bay h2 { font: 800 var(--step-2)/1.08 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
-    @media (max-width: 760px) { .bay h2 { font-size: var(--step-3); } }   /* phones: the taglines at step 3 */
+    /* A record's tagline runs the whole width of the page column, above everything else in the record, at a size that
+       takes two lines to set it: a share of the record's width (cqi), so it holds at any window. Each gets the largest
+       size that still sets it in two lines, measured in Chrome (7.6, 6.6 and 5.2cqi) and eased back a little; a tagline
+       that is reworded wants measuring again. On phones it is step 3, on as many lines as it takes. */
+    .bay { container-type: inline-size; --title-size: 5.1cqi; }
+    #groom-lake { --title-size: 7.5cqi; }
+    #blackbird { --title-size: 6.5cqi; }
+    .bay h2 { font: 800 max(var(--step-3), var(--title-size))/1 "Söhne Breit", sans-serif; letter-spacing: -.02em; text-wrap: balance; margin: 0 0 var(--space-5); }
     .bay__meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }   /* one tag a line */
     .bay__media { display: grid; place-items: center start; min-width: 0; margin: 0; }   /* a picture narrower than its columns keeps to their left edge */
     .bay__media img { border-radius: var(--radius-sm); max-height: 26rem; width: auto; max-width: 100%; height: auto; }
     .bay__media img.is-phone { border-radius: 30px; max-height: 30rem; }
     .bay__media.is-empty { aspect-ratio: 16 / 10; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); }
-    .fields { grid-column: 5 / -1; grid-row: 2; align-self: start; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-6) var(--grid-gutter); margin: 0; padding-top: var(--grid-gutter); border-top: 1px solid var(--line); }
+    .fields { grid-column: 5 / -1; grid-row: 3; align-self: start; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-6) var(--grid-gutter); margin: 0; padding-top: var(--grid-gutter); border-top: 1px solid var(--line); }
     .fields > div { grid-column: span 4; }   /* two fields of four columns, under the picture */
     /* Under the tags, the case in brief (the problem, then the theory) and the facts (role, team, time), each part
        divided from the one before by the same hairline */
@@ -512,16 +517,16 @@
 
     @media (max-width: 760px) {
       .bay { row-gap: var(--space-5); }
-      .bay > div:first-child, .bay > .bay__media, .fields, .fields > div { grid-column: 1 / -1; grid-row: auto; }
+      .bay > div:first-of-type, .bay > .bay__media, .fields, .fields > div { grid-column: 1 / -1; grid-row: auto; }
       .fields { row-gap: var(--space-5); }
       /* the picture comes up among the words: after the name, title and tags, before the problem. The words' block gives
          way (display: contents) so its parts and the picture share the record's grid in this order; the parts keep their
          own margins, so the record has no row gap of its own */
       .bay { row-gap: 0; }
-      .bay > div:first-child { display: contents; }
-      .bay > div:first-child > * { grid-column: 1 / -1; }
+      .bay > div:first-of-type { display: contents; }
+      .bay > div:first-of-type > * { grid-column: 1 / -1; }
       .bay > .bay__media { order: 1; margin-top: var(--space-6); }
-      .bay > div:first-child > :is(.bay__brief, .bay__specs, .bay__keys) { order: 2; }
+      .bay > div:first-of-type > :is(.bay__brief, .bay__specs, .bay__keys) { order: 2; }
       .bay > .fields { order: 3; margin-top: var(--space-6); }
     }
   </style>
@@ -591,9 +596,9 @@
       </section>
 
       <article class="bay" id="groom-lake" aria-labelledby="groom-lake-h">
+        <h2 id="groom-lake-h">Overhauling a flagship to compete in the AI era</h2>
         <div>
-          <p class="bay__name mono">Groom Lake</p>
-          <h2 id="groom-lake-h">Overhauling a flagship to compete in the AI era</h2>
+          <p class="bay__name">Groom Lake</p>
           <ul class="bay__meta mono"><li>Platform Redesign</li><li>Agentic Design Systems</li><li>Pervasive AI</li></ul>
           <dl class="bay__brief">
             <div><dt class="mono">Problem</dt><dd>Legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.</dd></div>
@@ -615,7 +620,7 @@
                alt="The redesigned Ideagen home dashboard: a personal greeting, quick actions, an equipment calibration chart and quality indicators">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a down-to-the-studs redesign of our flagship EHSQ application: an agent-first design system and overhauled core features, designed in code instead of Figma by a team I taught to work that way.</dd></div>
+          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a down-to-the-studs redesign of our flagship EHSQ SaaS, creating an agent-first design system, modernizing core features, and developing agentic experiences. I taught my team to work in code and shipped to production during implementation.</dd></div>
           <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Deals lost with UX flagged as a reason fell from 41% of losses to 17%</li><li>System Usability Scale up 18 points, from 52 to 70</li><li>Time to get a record into the system fell from 7 minutes to 3</li><li>An agentic design system adopted immediately by four other products</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section: each template's title names it in the sheet's index; the film
@@ -712,9 +717,9 @@
       </article>
 
       <article class="bay" id="blackbird" aria-labelledby="blackbird-h">
+        <h2 id="blackbird-h">Turning three apps into one: Reinventing EHS for mobile</h2>
         <div>
-          <p class="bay__name mono">Blackbird</p>
-          <h2 id="blackbird-h">Unifying three apps into one: Reinventing EHS for mobile</h2>
+          <p class="bay__name">Blackbird</p>
           <ul class="bay__meta mono"><li>Design for Adverse Conditions</li><li>Product Strategy</li><li>Offline Patterns</li></ul>
           <dl class="bay__brief">
             <div><dt class="mono">Problem</dt><dd>Ideagen had three mobile apps for EHS, built separately and never designed to fit together. None were a complete solution, and none were ready for AI.</dd></div>
@@ -734,7 +739,7 @@
                alt="The Blackbird mobile app's New screen: Mazlan asks “Hi Maya, how can I help?” above a voice-first prompt, with assistants to report an incident, record an observation or mark a hazard">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led the design of one app to replace Ideagen’s three EHS mobile apps, then built it: a working iOS app in Swift, made with Claude Code on an iOS extension of the Praxis design system.</dd></div>
+          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I partnered with Product to develop a strategy for combining three products to create a new, best-in-class EHS offering. I led the design, created a functional prototype written in Swift, and extended the Praxis design system to iOS.</dd></div>
           <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Mapped 133 jobs to be done across three products</li><li>Built 30+ user journeys to win sign-off from all three product teams</li><li>In a pilot, workers recorded incidents in 2 minutes instead of 7, with 52% more optional fields completed, and rated ease of use 8.5/10, up from 5.7</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section, as for Groom Lake. Open project is a key in
@@ -889,9 +894,9 @@
       </article>
 
       <article class="bay" id="mazlan-builder" aria-labelledby="mazlan-builder-h">
+        <h2 id="mazlan-builder-h">Safely empowering customers with self-serve agentic configuration.</h2>
         <div>
-          <p class="bay__name mono">Mazlan Builder</p>
-          <h2 id="mazlan-builder-h">Professional Services on demand, on point, ready to help.</h2>
+          <p class="bay__name">Mazlan Builder</p>
           <ul class="bay__meta mono"><li>AX Patterns</li><li>Autonomy Levels</li><li>Judgment Gates</li></ul>
           <dl class="bay__brief">
             <div><dt class="mono">Problem</dt><dd>By man-hours spent, configuration was the biggest bucket of work our company had.</dd></div>
@@ -909,8 +914,8 @@
                alt="Mazlan Builder: a conversation with Mazlan beside the requirements it is gathering for a configuration change">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I designed Ideagen’s agentic configuration tool, Mazlan Builder, which puts the power of self-serve customization in the customers’ hands.</dd></div>
-          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd>Benchmark configuration tasks fell from about 3 hours to about 20 minutes, without losing an ounce of capability.</dd></div>
+          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led the 0-1 design of an agentic configuration tool that made it possible for customers to tailor their own software. I embedded with our professional services organization to learn the intricacies of setting up an enterprise build, and worked with the Director of Product to envision a new way of working that would scale as our business grew.</dd></div>
+          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Benchmark configuration tasks fell from ~3 hours to ~20 minutes, without losing an ounce of capability</li><li>40+ customers live with the service</li><li>Support requests related to configuration declining week over week since release</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section, as for Groom Lake: pressing the picture opens it -->
         <template class="bay__facts">
@@ -1042,7 +1047,7 @@
   <script src="section-reveal.js?v=5"></script>
   -->
   <script>
-    /* Each record comes in as one tight sequence, in reading order: its name flips in, then its title inks in, then its
+    /* Each record comes in as one tight sequence, in reading order: its name comes in, then its title inks in, then its
        tags slide in, then the cards below resolve. A record below the first starts when its words come an eighth of the
        way up the window; the first starts as it arrives under the board. The cards also wait to be in the window
        themselves, so they never play out of sight. The picture beside the words drops in on its own, as it comes in.
@@ -1156,7 +1161,7 @@
       document.querySelectorAll('.bay').forEach(bay => {
         if (!(bay.querySelector('.bay__media[data-wall]') || (bay.querySelector('template.bay__section') && bay.querySelector('.bay__media')))) return;
         const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
-        const words = bay.querySelector(':scope > div:first-child');
+        const words = bay.querySelector(':scope > div:first-of-type');
         let keys = words.querySelector('.bay__keys');
         if (!keys) { keys = el('p', 'bay__keys matte'); words.append(keys); }
         const open = VermilionKey.make('Open project');   // the key, its lit edge and its arrow (vermilion-key.js)
@@ -1166,7 +1171,7 @@
       });
 
       // the words' cascade after the title: each tag, then Problem, Theory, Role, Team, Time and the keys, one step each (--k)
-      document.querySelectorAll('.bay > div:first-child').forEach(words => {
+      document.querySelectorAll('.bay > div:first-of-type').forEach(words => {
         words.querySelectorAll('.bay__meta > li, .bay__brief > div, .bay__specs > div, .bay__keys > *').forEach((el, n) => el.style.setProperty('--k', n));
       });
       // A flow: parts that play in order, each once it is in the window (the watch line) and the flow has been opened.
@@ -1197,7 +1202,7 @@
       const records = [];
       const before = k => records.slice(0, k).forEach(r => r.settle());
       document.querySelectorAll('.bay').forEach((bay, k) => {
-        const words = bay.querySelector(':scope > div:first-child'), title = words.querySelector('h2'),
+        const words = bay.querySelector(':scope > div:first-of-type'), title = bay.querySelector('h2'),
               tags = words.querySelector('.bay__meta'), media = bay.querySelector('.bay__media'), fields = bay.querySelector('.fields');
         let tagsDone = false, fieldsSeen = false, started = false;
         // after the tags: Problem, Theory, Role, Team and Time, each as it comes into view, and the keys straight after the
@@ -1425,48 +1430,8 @@
       keys.addEventListener('click', e => spinOnce(moduleAt(e.clientX, e.clientY)));
 
       const boardRows = () => [...document.querySelectorAll('#flap .sf-row')];
-      /* A record's nameplate is a row of the board in miniature. Below the first, they stay blank until their record
-         starts its entrance (the sequence script's "recordreveal"); then the name flips in, letter by letter from the
-         left, the way the board's rows do. Once each, so scrolling back and forth doesn't keep it chattering. */
-      const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', BLANK = '\u00a0';
-      const FLIP_MS = 45, STAGGER_MS = 35;
-      let plates = [];
-      function makePlates() {
-        if (still) return;
-        plates = bays.map((bay, k) => {
-          const p = bay.querySelector('.bay__name');
-          if (k === 0 || !p) return null;
-          const name = p.textContent.trim(), read = document.createElement('span'), shown = document.createElement('span');
-          read.className = 'vh'; read.textContent = name;
-          shown.setAttribute('aria-hidden', 'true'); shown.textContent = name.replace(/./g, BLANK);
-          p.replaceChildren(read, shown);
-          return { shown, name, done: false };
-        });
-      }
-      function flipIn(i) {
-        const plate = plates[i];
-        if (!plate || plate.done) return;
-        // while the page's records are still held back for the board, wait for them
-        if (document.documentElement.classList.contains('is-arriving')) return document.addEventListener('recordarrive', () => flipIn(i), { once: true });
-        plate.done = true;
-        const chars = [...plate.name.toUpperCase()].map((ch, j) => {
-          const at = DRUM.indexOf(ch), flips = 5 + Math.floor(Math.random() * 4);
-          return { ch, at, flips, from: at < 0 ? 0 : (at - flips + DRUM.length) % DRUM.length, start: j * STAGGER_MS };
-        });
-        const t0 = performance.now(), end = Math.max(...chars.map(c => c.start + c.flips * FLIP_MS));
-        requestAnimationFrame(function frame(t) {
-          const elapsed = t - t0;
-          plate.shown.textContent = chars.map(c => {
-            if (c.ch === ' ') return BLANK;
-            const step = Math.floor((elapsed - c.start) / FLIP_MS);
-            if (step < 0) return BLANK;
-            if (step >= c.flips || c.at < 0) return c.ch;
-            const face = DRUM[(c.from + step) % DRUM.length];
-            return face === ' ' ? BLANK : face;
-          }).join('');
-          if (elapsed < end) requestAnimationFrame(frame); else plate.shown.textContent = plate.name;
-        });
-      }
+      /* A record's name is plain type, as written: it comes in with the words beside it (the sequence script). It used
+         to flip in like a row of the board, which only holds in a fixed-width face. */
 
       // All the records are on the page, one after another. The lamp and the lighter flaps mark the one in view.
       let current = -1;
@@ -1664,18 +1629,6 @@
         keys.appendChild(key);
       });
       placeHeads();   // again, now the lamps exist
-      makePlates();
-      // a name flips in when its record starts its entrance (the sequence script sends "recordreveal"); one already
-      // revealed instantly is simply shown
-      const reveal = (k, instant) => {
-        const plate = plates[k];
-        if (!plate || plate.done) return;
-        if (instant) { plate.done = true; plate.shown.textContent = plate.name; } else flipIn(k);
-      };
-      bays.forEach((bay, k) => {
-        bay.addEventListener('recordreveal', e => reveal(k, !!e.detail?.instant));
-        if (bay.dataset.revealed) reveal(k, bay.dataset.revealed === 'instant');   // it started before the plates were made
-      });
       // a window made wider or narrower: the board is rebuilt with the columns that fit now, showing what it showed
       let refit = 0;
       addEventListener('resize', () => {

@@ -27,6 +27,7 @@
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text version for agents">
   <!-- the Söhne faces are asked for at once, so the headings never wait on the stylesheet to find them -->
   <link rel="preload" href="fonts/soehne-breit-halbfett.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/soehne-breit-fett.woff2" as="font" type="font/woff2" crossorigin>   <!-- the taglines and titles (800) -->
   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -440,10 +441,14 @@
        takes two lines to set it: a share of the record's width (cqi), so it holds at any window. Each gets the largest
        size that still sets it in two lines, measured in Chrome (7.6, 6.6 and 5.2cqi) and eased back a little; a tagline
        that is reworded wants measuring again. On phones it is step 3, on as many lines as it takes. */
-    .bay { container-type: inline-size; --title-size: 5.1cqi; }
-    #groom-lake { --title-size: 7.5cqi; }
-    #blackbird { --title-size: 6.5cqi; }
-    .bay h2 { font: 800 max(var(--step-3), var(--title-size))/1 "Söhne Breit", sans-serif; letter-spacing: -.02em; text-wrap: balance; margin: 0 0 var(--space-5); }
+    .bay { container-type: inline-size; --title-size: 5.1; }   /* a share of the record's width, in hundredths */
+    #groom-lake { --title-size: 7.5; }
+    #blackbird { --title-size: 6.5; }
+    /* Very wide windows. The page column has no limit, so past --wide the things that grow with it stop: the board gains
+       no more modules, and a tagline stays the size and the two lines it has at that width, ending where the board does. */
+    .board { max-width: var(--wide); }
+    .bay { --title-px: max(var(--step-3), calc(var(--title-size) * min(1cqi, var(--wide) / 100))); }   /* worked out where it is used, in the record's children (cqi is the record's width there) */
+    .bay h2 { font: 800 var(--title-px)/1 "Söhne Breit", sans-serif; letter-spacing: -.02em; text-wrap: balance; max-width: var(--wide); margin: 0 0 var(--space-5); }
     .bay__meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }   /* one tag a line */
     .bay__media { display: grid; place-items: center start; min-width: 0; margin: 0; }   /* a picture narrower than its columns keeps to their left edge */
     .bay__media img { border-radius: var(--radius-sm); max-height: 26rem; width: auto; max-width: 100%; height: auto; }
@@ -451,13 +456,31 @@
     .bay__media.is-empty { aspect-ratio: 16 / 10; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); }
     .fields { grid-column: 5 / -1; grid-row: 3; align-self: start; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-6) var(--grid-gutter); margin: 0; padding-top: var(--grid-gutter); border-top: 1px solid var(--line); }
     .fields > div { grid-column: span 4; }   /* two fields of four columns, under the picture */
+    /* A wall or a reel is never taller than the window has room for under the docked board, so the whole of it can be
+       on screen at once; it keeps its eight columns and shows more of itself to either side. */
+    @media (min-width: 761px) {
+      .bay > .bay__media:is(.wall, .reel) { max-height: max(24rem, calc(100dvh - var(--dock-h, 110px) - var(--board-clear, 64px) - var(--space-5))); }
+    }
+    /* A window both very wide and much wider than tall: the picture fills the height there is, so the cards have no
+       room under it. They go under the words instead, two columns each, and the picture runs down beside both. */
+    @media (min-width: 2200px) and (min-aspect-ratio: 2 / 1) {
+      .bay > div:first-of-type { grid-row: 2; }
+      /* The picture is as tall as the words and the cards beside it: its top with the project's name, its bottom with
+         the cards' bottom edge, past the fold if they run that far. It has no height of its own here, so the two rows
+         are sized by the words and the cards alone. No wider than the wall's tiles reach at that height. */
+      .bay > .bay__media { grid-row: 2 / span 2; align-self: stretch; }
+      .bay > .bay__media:is(.wall, .reel) { aspect-ratio: auto; height: auto; max-height: none; max-width: 150rem; }
+      .fields { grid-column: 1 / span 4; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .fields > div { grid-column: span 2; }
+      .has-board .bay + .bay { margin-top: calc(var(--space-9) * 2); }   /* a record now ends on its picture, not its cards, and the next tagline is far bigger than the usual gap: more air between projects */
+    }
     /* Under the tags, the case in brief (the problem, then the theory) and the facts (role, team, time), each part
        divided from the one before by the same hairline */
     .bay__brief, .bay__specs { margin: var(--space-6) 0 0; }
     .bay__brief > div { padding-top: var(--space-4); border-top: 1px solid var(--line); }
     .bay__brief > div + div { margin-top: var(--space-5); }
     .bay__brief dt { padding-bottom: var(--space-2); color: var(--signal); font-weight: 500; }   /* Kräftig, as the cards' What I did and Outcome */
-    .bay__brief dd { margin: 0; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }
+    .bay__brief dd { margin: 0; max-width: 38em; font-size: var(--step-0); line-height: 1.55; text-wrap: pretty; }   /* a reading measure, the project sheet's: on a very wide window the four columns run far past it */
     .bay__specs { border-bottom: 1px solid var(--line); }
     .bay__specs > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline;
       padding-block: var(--space-3); border-top: 1px solid var(--line); }
@@ -1208,7 +1231,8 @@
         // after the tags: Problem, Theory, Role, Team and Time, each as it comes into view, and the keys straight after the
         // last of those (they don't wait to be scrolled to); then the cards, together
         const lastSpec = [...words.querySelectorAll('.bay__specs > div')].pop() || null;
-        const rowFlow = flow([...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')], 'is-go',
+        const rowEls = [...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')];
+        const rowFlow = flow(rowEls, 'is-go',
           el => el.parentElement.classList.contains('bay__keys') ? lastSpec : null);
         const tagCount = tags ? tags.children.length : 0;
         const cards = () => { if (tagsDone && fieldsSeen && !fields.classList.contains('is-in')) { fields.classList.add('is-in'); [...fields.children].forEach(c => c.classList.add('is-go')); bay.dispatchEvent(new CustomEvent('recordcards')); } };
@@ -1224,7 +1248,11 @@
           started = true; before(k);
           words.classList.add('is-in');
           bay.dataset.revealed = 'go'; bay.dispatchEvent(new CustomEvent('recordreveal'));
-          const letTags = () => { tags?.classList.add('is-up'); rowFlow.open(tagCount); setTimeout(() => { tagsDone = true; cards(); }, CARDS_AFTER); };
+          // On a very wide window the cards sit under the keys (the stylesheet's layout for it, the same query), low in the
+          // window and often under the watch line: there they are part of the words' cascade and follow the keys, unscrolled.
+          const under = matchMedia('(min-width: 2200px) and (min-aspect-ratio: 2 / 1)').matches;
+          if (under) fieldsSeen = true;
+          const letTags = () => { tags?.classList.add('is-up'); rowFlow.open(tagCount); setTimeout(() => { tagsDone = true; cards(); }, CARDS_AFTER + (under ? rowEls.length * 60 : 0)); };
           if (!motion) { title.classList.add('is-inked'); return letTags(); }
           // the first record's name resolves alongside the title (its CSS), held to the ink's clock
           const name = k === 0 && words.querySelector('.bay__name')?.getAnimations().find(a => a.animationName === 'name-resolve');
@@ -1496,7 +1524,8 @@
         const full = { ...SplitFlap.DEFAULTS, ...config, ...tight() };
         const gap = full.frame ? full.frameGap : full.gap, plate = full.frame ? full.framePad * 2 : 0;
         const base = nameCols + cols.statusCols + cols.padX * 2;   // on phones, without the release column, the names alone fill the width
-        const style = getComputedStyle(host), room = host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const style = getComputedStyle(host), most = parseFloat(getComputedStyle(document.querySelector('.board')).maxWidth) || Infinity;   // the board's own limit (--wide)
+        const room = Math.min(most, host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
         const usual = Math.min(room, 76 * parseFloat(getComputedStyle(document.documentElement).fontSize) - 2 * Math.max(16, innerWidth * 0.04));
         const module = (usual - plate - (base - 1) * gap) / base;
         return nameCols + Math.max(0, Math.round((room - plate + gap) / (module + gap)) - base);   // the count that leaves a module nearest that size

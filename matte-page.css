@@ -10,6 +10,9 @@
    words and picture, the record's fields, the footer, the cards, a page's reading column) starts and ends on these
    columns, with this one gutter between them. Shift+G, or ?grid in the address, shows them (nav.js). */
 :root { --grid-gutter: var(--space-4); }
+/* Very wide windows: the page column has no limit, so past this width the things that grow with it stop growing (the
+   Work page's board and taglines, the Bio and Experiments titles). */
+:root { --wide: 1920px; }
 @media (min-width: 761px) { :root { --grid-gutter: var(--space-5); } }
 @media (min-width: 1100px) { :root { --grid-gutter: var(--space-4); } }   /* with the rail: the gutters match the rail's gaps (buttons to hairline, hairline to page, both --space-4) */
 .grid-overlay { position: fixed; top: 0; bottom: 0; z-index: 9999; pointer-events: none; display: grid;
@@ -75,6 +78,9 @@
   /* the column starts one --space-4 past the hairline, the same gap as between the rail's buttons and the hairline */
   .home, .foot-col { max-width: none; margin-left: calc(var(--space-5) + var(--rail-w) + var(--space-4) + 1px); margin-right: 0;
     padding-left: var(--space-4); padding-right: var(--space-5); }
+  /* Folded, those two give up the lamp's room: each hugs its icon, with a key's usual padding, at the right edge of the keys above */
+  .rail-collapsed .nav a.chip:is([target], [download]) { width: auto; gap: 0; align-self: flex-end; }   /* no gap: the folded label is still a flex item */
+  .rail-collapsed .nav a.chip:is([target], [download])::before { content: none; }
 }
 @media (max-width: 1099px) { .nav .nav__fold { display: none; } }   /* only the rail folds */
 /* Phones: one row, with the links in the Menu panel (styles.css and nav.js) */

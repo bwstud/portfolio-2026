@@ -75,7 +75,7 @@
     // ---- grains ---------------------------------------------------------------------------------
     // per: one grain for this many square px. size: [smallest, extra] in px. shape: 0 round, 1 square crystal, 2 sliver.
     // wander: how much the plate tosses them. pull: how hard the slope moves them. tints: two body colours and a rare third.
-    { id: 'iron', name: 'Iron filings', grains: { per: 12, size: [2.4, 2.2], shape: 2, wander: 0.7, pull: 0.85,
+    { id: 'iron', name: 'Iron', grains: { per: 12, size: [2.4, 2.2], shape: 2, wander: 0.7, pull: 0.85,
       tints: [[0.27, 0.285, 0.31], [0.4, 0.42, 0.46], [0.68, 0.7, 0.75]] } },
     { id: 'sand', name: 'Sand', grains: { per: 11, size: [1.2, 1.3], shape: 0, wander: 1, pull: 1,
       tints: [[0.78, 0.718, 0.6], [0.855, 0.894, 0.89], [0.875, 0.753, 0.424]] } },
@@ -101,7 +101,7 @@
         acc += mix(vec3(0.76, 0.84, 0.92), vec3(0.4, 0.5, 0.68), fi * 0.5) * dens * (0.4 - 0.1 * fi);
       }
       return acc;` } },
-    { id: 'filaments', name: 'Luminous filaments', field: { dpr: 2, quiet: 0.85, body: `
+    { id: 'filaments', name: 'Filaments', field: { dpr: 2, quiet: 0.85, body: `
       // four strands that wander a little apart along each still line: white-hot cores in a violet haze
       float core = 0.0, glow = 0.0;
       for (int i = 0; i < 4; i++) {
@@ -113,7 +113,7 @@
         glow += flick / (1.0 + d * d * 0.003);
       }
       return vec3(0.5, 0.3, 1.0) * glow * 0.1 + vec3(0.85, 0.7, 1.0) * core * 0.34 + vec3(1.0) * core * core * 0.1;` } },
-    { id: 'rays', name: 'Light rays', field: { dpr: 1, quiet: 0.8, body: `
+    { id: 'rays', name: 'Rays', field: { dpr: 1, quiet: 0.8, body: `
       // the still lines are slits in the plate with a lamp behind it, above the page: shafts of light fan out through them
       vec2 lamp = vec2(0.5 * uRes.x, -0.45 * uRes.y);
       float jit = hash(px + fract(uTime) * 61.0), acc = 0.0;
@@ -125,33 +125,13 @@
       float d0 = line(plate(q));
       float dust = 0.75 + 0.5 * fbm(q * 0.006 + vec2(uTime * 0.03, uTime * 0.05));
       return vec3(0.62, 0.72, 0.95) * acc * 0.14 * dust + vec3(0.95, 0.97, 1.0) * exp(-d0 * d0 / 5.0) * 0.9;` } },
-    { id: 'sliced', name: 'Sliced waves', field: { dpr: 2, quiet: 0.88, body: `
-      // the figure seen through upright slats: each slat shows the plate at its own middle, in flat bands of colour
+    { id: 'sliced', name: 'Slices', field: { dpr: 2, quiet: 0.88, body: `
+      // the figure seen through upright slats: each slat shows the plate at its own middle, in flat bands of colour.
+      // The bands are Matte's own: the body's paint lifted to a slate, vermilion, copper, then the print of a legend
       float P = 30.0, bx = (floor(q.x / P) + 0.5) * P, fx = abs(q.x - bx) / P;
       float v = abs(plate(vec2(bx, q.y) + drift(vec2(bx, q.y), 0.003, 0.05, 5.0) * 60.0).x);
-      vec3 col = v < 0.4 ? vec3(0.0) : v < 0.75 ? vec3(0.32, 0.36, 0.95) : v < 1.1 ? vec3(0.95, 0.24, 0.55) : v < 1.45 ? vec3(1.0, 0.62, 0.36) : vec3(1.0, 0.92, 0.84);
+      vec3 col = v < 0.4 ? vec3(0.0) : v < 0.75 ? vec3(0.255, 0.255, 0.265) : v < 1.1 ? vec3(0.878, 0.333, 0.267) : v < 1.45 ? vec3(0.878, 0.541, 0.235) : vec3(0.706, 0.706, 0.714);
       return col * (smoothstep(0.36, 0.3, fx) + 0.16);` } },
-    { id: 'fibers', name: 'Ghost fibers', field: { dpr: 2, quiet: 0.85, body: `
-      // a veil of beads: small and faint over the moving plate, swelling and lighting along the still lines
-      float P = 11.0;
-      vec2 g = q / P; float row = floor(g.y); g.x += 0.5 * mod(row, 2.0);
-      vec2 cell = floor(g), c = (cell + 0.5) * P; c.x -= 0.5 * mod(row, 2.0) * P;
-      vec2 wob = drift(c, 0.004, 0.06, 8.0) * 50.0;
-      float dc = line(plate(c + wob)), near = exp(-dc * dc / 1400.0);
-      float rad = 0.7 + 3.4 * near;
-      float bead = smoothstep(rad, rad - 1.2, length(q - c));
-      float d = line(plate(q + wob));
-      return vec3(0.58, 0.48, 1.0) * bead * (0.16 + 0.95 * near) + vec3(0.5, 0.36, 1.0) * exp(-d * d / 260.0) * 0.3;` } },
-    { id: 'mesh', name: 'Line mesh', field: { dpr: 2, quiet: 0.88, body: `
-      // level lines ruled across the plate and lifted by its movement, so the figure reads as a wire surface.
-      // Where the surface turns away the lines crowd together and glow
-      vec2 w = q + drift(q, 0.003, 0.04, 4.0) * 40.0;
-      vec3 r = plate(w);
-      float SP = 7.0, A = 24.0;
-      float s = (q.y + A * r.x) / SP, crowd = length(vec2(A * r.y, 1.0 + A * r.z));
-      float f = fract(s), dist = min(f, 1.0 - f) * SP / max(crowd, 0.05);
-      float ln = mix(smoothstep(1.1, 0.25, dist), min(1.0, 1.3 * crowd / SP), smoothstep(2.0, 4.5, crowd));
-      return vec3(0.92, 0.94, 1.0) * ln * (0.3 + 0.3 * min(crowd, 3.0));` } },
   ];
 
   const fragment = (m) => `${FIELD_HEAD}\n#define QUIET ${m.field.quiet.toFixed(3)}\nvec3 shade(vec2 q, vec2 px) {${m.field.body}\n}\n${FIELD_MAIN}`;

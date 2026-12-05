@@ -85,7 +85,8 @@ const SYNC = `window.__sync = now => {
 async function record(name, flow, browser) {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR });
   await ctx.addInitScript(([theme, persona, css, sync]) => {
-    sessionStorage.setItem('gl-authed', '1'); localStorage.setItem('gl-theme', theme); localStorage.setItem('gl-persona', persona);
+    sessionStorage.setItem('gl-authed', '1'); localStorage.setItem('gl-about-seen', '1'); sessionStorage.setItem('gl-about-seen', '1');   // signed in, and the About notice already closed
+    localStorage.setItem('gl-theme', theme); localStorage.setItem('gl-persona', persona);
     document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.append(st); });
     (0, eval)(sync);
   }, [flow.theme, flow.persona, HIDE, SYNC]);

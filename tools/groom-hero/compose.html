@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>Groom Lake hero</title>
 <!--
-  The Groom Lake hero video, composed in the browser from the Paper exports in src/ (Case Studies › Groom Lake Gallery
-  Assets, exported at 2x and named by frame id) and, for its second half, recordings of Mazlan at work in the prototype
-  (src/ai/, made by record-ai.mjs and cut-ai.sh). Open it to watch it play; render.mjs steps it frame by frame (window.render)
-  and encodes the MP4. On the site the film opens with a screen recording of the sign-in instead of scene 1: assemble.sh
-  cuts the recording at the click and joins this film from 2.6 s.
+  The Groom Lake hero video, composed in the browser from recordings of Mazlan at work in the prototype (src/ai/, made
+  by record-ai.mjs and cut-ai.sh) and the Paper exports in src/ (Case Studies › Groom Lake Gallery Assets, exported at 2x
+  and named by frame id). It opens on Mazlan drafting an incident record, passes through the rest of the product, and
+  ends on Mazlan writing a filter and building a dashboard component. Open it to watch it play; render.mjs steps it
+  frame by frame (window.render) and encodes the master; assemble.sh makes the site's file and poster from that.
   Every scene is a list of layers; each layer is a picture with keyframes (time, centre x/y on the 1920 × 1200 stage,
   scale, opacity, and how its move eases). One look holds it together: the site's off-black stage (light for the light-mode
   passages), one corner radius, one shadow, one hairline edge, and one family of curves.
@@ -61,37 +61,44 @@ const cut = (id, w, look, t0, t1, a, b, opts = {}) =>
   layer(id, w, look, [[t0, a[0], a[1], a[2], 1], [t1, b[0], b[1], b[2], 1, 'lin']], opts);
 const burst = (t0, len, look, shots) => shots.forEach(([id, w, a, b], i) => cut(id, w, look, t0 + i * len, t0 + (i + 1) * len, a, b, { z: 5 }));
 
-// 1 · Sign in (0.2–2.6): the card rises out of the dark, then a hard cut to the username form in the same place
-layer('1BC-0', 860, 'dark', [[0.2, 960, 660, 0.97, 0], [1.3, 960, 600, 1, 1, 'out'], [1.6, 960, 597, 1, 1, 'lin']]);
-cut('1BM-0', 860, 'dark', 1.6, 2.6, [960, 597, 1], [960, 585, 1.015]);
+// The film leads with Mazlan: one request followed from the asking to the result, recorded from the prototype
+// (record-ai.mjs, cut by cut-ai.sh), then the product around it, then two more requests.
+const vcut = (id, w, t0, t1, a, b, opts = {}) => cut(id, w, 'dark', t0, t1, a, b, { video: true, ...opts });
 
-// 2 · Burst (2.6–4.4): four close-ups of the dark product
-burst(2.6, 0.45, 'dark', [
+// 1 · An incident, spoken (0.2–9.0): the description dictated out of the dark, Mazlan working out what it is, and the
+// draft record opening beside the chat, filled in field by field. Close to real speed: this is the shot the film is for.
+layer('intake-voice', 1560, 'dark', [[0.2, 960, 620, 0.98, 0], [0.9, 960, 602, 1, 1, 'out'], [3.2, 960, 594, 1.03, 1, 'lin']], { video: true });
+vcut('intake-think', 1440, 3.2, 5.0, [960, 606, 1], [960, 594, 1.02]);
+vcut('intake-record', 1760, 5.0, 9.0, [960, 600, 1], [860, 625, 1.12]);
+
+// 2 · Burst (9.0–10.8): four close-ups of the dark product, from four parts of it
+burst(9.0, 0.45, 'dark', [
   ['1E9-0', 2000, [1200, 600, 1], [1170, 600, 1.04]],    // the assignments donut, large
-  ['1GD-0', 900, [960, 760, 1], [960, 560, 1]],          // up next and activity, sliding up
-  ['1VJ-0', 1800, [940, 600, 1], [980, 600, 1.05]],      // the created-items chart
+  ['22W-0', 620, [960, 700, 1], [960, 500, 1]],          // Create New, sliding up
+  ['5E6-0', 1500, [960, 600, 1], [990, 600, 1.04]],      // the filters panel
   ['21O-0', 1900, [960, 600, 1], [930, 600, 1.03]],      // a record row, edge to edge
 ]);
 
-// 3 · The dashboard (4.4–7.2): the one long breath, a slow lean toward the charts
-cut('1L1-0', 1500, 'dark', 4.4, 7.2, [960, 600, 1], [1000, 720, 1.25]);
+// 3 · The dashboard (10.8–12.8): the one long breath, a slow lean toward the charts
+cut('1L1-0', 1500, 'dark', 10.8, 12.8, [960, 600, 1], [1000, 720, 1.25]);
 
-// 4 · Dark to light (7.2–9.6): the chart and the profile menu, then a hard match cut to the same screen in light mode
-cut('1VJ-0', 1100, 'dark', 7.2, 8.4, [1130, 520, 1], [1118, 517, 1.01], { z: 1 });
-cut('5C1-0', 340, 'dark', 7.2, 8.4, [430, 640, 1], [429, 628, 1.01], { z: 2 });
-cut('72P-0', 1100, 'light', 8.4, 9.6, [1110, 515, 1.01], [1098, 511, 1.02], { z: 1 });
-cut('7QF-0', 340, 'light', 8.4, 9.6, [428, 622, 1.01], [426, 610, 1.02], { z: 2 });
+// 4 · Dark to light (12.8–15.2): the chart and the profile menu, then a hard match cut to the same screen in light mode
+cut('1VJ-0', 1100, 'dark', 12.8, 14.0, [1130, 520, 1], [1118, 517, 1.01], { z: 1 });
+cut('5C1-0', 340, 'dark', 12.8, 14.0, [430, 640, 1], [429, 628, 1.01], { z: 2 });
+cut('72P-0', 1100, 'light', 14.0, 15.2, [1110, 515, 1.01], [1098, 511, 1.02], { z: 1 });
+cut('7QF-0', 340, 'light', 14.0, 15.2, [428, 622, 1.01], [426, 610, 1.02], { z: 2 });
 
-// 5 · Burst (9.6–11.4): four close-ups of the light product
-burst(9.6, 0.45, 'light', [
-  ['B3D-0', 1800, [960, 600, 1], [990, 600, 1.04]],      // pinned reports
-  ['ASB-0', 760, [960, 660, 1], [960, 540, 1]],          // due-date bars, sliding up
-  ['B93-0', 1400, [960, 600, 1], [930, 600, 1.04]],      // indicators
-  ['6VR-0', 2000, [1200, 600, 1], [1170, 600, 1.04]],    // the donut in light
+// 5 · Burst (15.2–17.0): four close-ups of the light product, none of them the dashboard
+burst(15.2, 0.45, 'light', [
+  ['7BZ-0', 1000, [960, 660, 1], [960, 540, 1]],         // the module picker, sliding up
+  ['7UQ-0', 1900, [960, 600, 1], [930, 600, 1.03]],      // a search result, edge to edge
+  ['AUA-0', 1500, [960, 600, 1], [990, 600, 1.04]],      // the reports tree
+  ['EDE-0', 560, [960, 660, 1], [960, 540, 1]],          // chart colour palettes, sliding up
 ]);
 
-// 6 · The cards (11.4–13.8): three columns already in motion, each at its own pace
-const col = (x, top, speed, ids, t0 = 11.4, t1 = 13.8) => {
+// 6 · The cards (17.0–18.6): three columns already in motion, each at its own pace; dashboard components beside
+// Create New and the table options
+const col = (x, top, speed, ids, t0 = 17.0, t1 = 18.6) => {
   let y = top;
   ids.forEach(([id, h]) => {
     const cy = y + h * 1.1 / 2;
@@ -100,27 +107,17 @@ const col = (x, top, speed, ids, t0 = 11.4, t1 = 13.8) => {
   });
 };
 col(460, 280, 120, [['6Y2-0', 187], ['6YM-0', 393], ['B93-0', 252]]);
-col(960, 170, 180, [['B02-0', 302], ['ASB-0', 639]]);
-col(1460, 240, 90, [['70C-0', 393], ['B5O-0', 365]]);
+col(960, 170, 180, [['B02-0', 302], ['76G-0', 798]]);
+col(1460, 240, 90, [['70C-0', 393], ['APS-0', 812]]);
 
-// The second half is Mazlan at work, recorded from the prototype (record-ai.mjs, cut by cut-ai.sh): three moments, each
-// a short run of hard cuts that follows one request from the asking to the result, on the dark stage.
-const vcut = (id, w, t0, t1, a, b, opts = {}) => cut(id, w, 'dark', t0, t1, a, b, { video: true, ...opts });
-
-// 7 · A filter in plain words (13.8–18.6): the sentence, Mazlan's either/or reading of it, the expression it builds in
+// 7 · A filter in plain words (18.6–23.4): the sentence, Mazlan's either/or reading of it, the expression it builds in
 // the filters, and the results it leaves
-vcut('filter-type', 1300, 13.8, 15.0, [960, 600, 1], [960, 592, 1.02]);
-vcut('filter-card', 760, 15.0, 16.3, [960, 610, 1], [960, 596, 1.02]);
-vcut('filter-expr', 1500, 16.3, 17.5, [960, 600, 1], [930, 600, 1.04]);
-vcut('filter-results', 1500, 17.5, 18.6, [960, 620, 1], [960, 580, 1.02]);
+vcut('filter-type', 1300, 18.6, 19.8, [960, 600, 1], [960, 592, 1.02]);
+vcut('filter-card', 760, 19.8, 21.1, [960, 610, 1], [960, 596, 1.02]);
+vcut('filter-expr', 1500, 21.1, 22.3, [960, 600, 1], [930, 600, 1.04]);
+vcut('filter-results', 1500, 22.3, 23.4, [960, 620, 1], [960, 580, 1.02]);
 
-// 8 · An incident, spoken (18.6–23.4): the description dictated, Mazlan working out what it is, and the draft record
-// opening beside the chat, already filled in
-vcut('intake-voice', 1400, 18.6, 20.1, [960, 600, 1], [960, 590, 1.03]);
-vcut('intake-think', 1300, 20.1, 21.1, [960, 600, 1], [975, 600, 1.02]);
-vcut('intake-record', 1760, 21.1, 23.4, [960, 600, 1], [880, 620, 1.1]);
-
-// 9 · A component, asked for (23.4–30): the request, Mazlan's quick questions, the preview, and the new component on
+// 8 · A component, asked for (23.4–30): the request, Mazlan's quick questions, the preview, and the new component on
 // the dashboard; then the stage empties for the loop
 vcut('build-ask', 1300, 23.4, 24.8, [960, 600, 1], [950, 594, 1.02]);
 vcut('build-plan', 820, 24.8, 26.3, [960, 600, 1], [960, 585, 1.02]);
@@ -128,7 +125,7 @@ vcut('build-preview', 560, 26.3, 27.6, [960, 620, 1], [960, 590, 1.02]);
 layer('build-landed', 1700, 'dark', [[27.6, 960, 600, 1, 1], [29.0, 1120, 500, 1.12, 1, 'lin'], [29.8, 1132, 490, 1.13, 0, 'in']], { video: true });
 
 // the stage is light, by hard cuts, from the match cut to the end of the cards
-const lightAt = t => (t >= 8.4 && t < 13.8 ? 1 : 0);
+const lightAt = t => (t >= 14.0 && t < 18.6 ? 1 : 0);
 
 // build the layers
 const box = document.getElementById('layers');

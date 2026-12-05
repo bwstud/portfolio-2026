@@ -44,13 +44,23 @@
 /* Wide screens: the nav is a rail down the left of the page, the full height of the window, its buttons stacked and
    all one width (--rail-w). Controls sits at the foot of it. The page column starts just past the rail's hairline,
    however wide the window, and runs to --space-5 from its right edge. */
-/* The rail folds (nav.js, the key at its foot): to each button's lamp and icon, the labels gone. --rail-w is
-   registered so the rail and the page column beside it can move together. */
-@property --rail-w { syntax: '<length>'; inherits: true; initial-value: 156px; }
+/* The rail folds (nav.js, the key at its foot): to each button's lamp and icon, the labels gone.
+   --rail-to is the width the rail is going to: set on the root, it changes at once. --rail-w is the width it shows
+   just now, and it eases to --rail-to while the rail moves. It is registered (so it can ease) and does not inherit:
+   only the rail's two stacks, the hairline and the page column carry it, each easing its own copy in step with the
+   others. Eased on the root and inherited, it had every element on the page restyled on every frame.
+   The page column is laid out from --rail-to, so it takes its new width in one step, and while the rail moves it
+   slides beside it on a translate (the difference between the two widths). Laid out from the easing width it changed
+   width on every frame, and everything sized to it (the Work page's board, a key's iron filings) was rebuilt on
+   every frame, which made the fold stutter. */
+@property --rail-w { syntax: '<length>'; inherits: false; initial-value: 156px; }
 @media (min-width: 1100px) {
-  :root { --rail-w: 156px; --rail-w-folded: calc(var(--chip-px) * 2 + 7px + 6px + var(--icon-size) + 2 * var(--chip-bw)); }
-  :root.rail-collapsed { --rail-w: var(--rail-w-folded); }
-  :root.rail-moving { transition: --rail-w 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+  :root { --rail-to: 156px; --rail-w-folded: calc(var(--chip-px) * 2 + 7px + 6px + var(--icon-size) + 2 * var(--chip-bw)); }
+  :root.rail-collapsed { --rail-to: var(--rail-w-folded); }
+  .nav__start, .nav__links, .home, .foot-col, body::before { --rail-w: var(--rail-to); }
+  .rail-moving :is(.nav__start, .nav__links, .home, .foot-col), .rail-moving body::before { transition: --rail-w 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+  .rail-moving :is(.home, .foot-col) { translate: calc(var(--rail-w) - var(--rail-to)) 0; will-change: translate; }   /* only while it moves: a translate left on would hold the column's fixed children to it */
+  :root.rail-moving, .rail-moving body { overflow-x: clip; }   /* folding, the column is already its new width and starts a little past the window's edge: no sideways scroll for that */
   .nav .chip { transition: filter var(--chip-speed), transform var(--chip-speed), color 160ms ease-out; }
   .rail-collapsed .nav .chip { font-size: 0; letter-spacing: 0; }   /* the label goes; the lamp and the icon (sized in px) stay */
   .rail-collapsed .nav .chip .chip__label { display: none; }
@@ -68,6 +78,10 @@
   /* LinkedIn and brian.md have no lamp (they leave the site or download), but keep the lamp's room empty, so every
      label in the rail starts on one line. brian.md's icon comes after its label, so it keeps the icon's room too. */
   .nav a.chip:is([target], [download])::before { content: ""; flex: none; width: 5px; margin-right: 2px; }
+  /* Folded, those two (and the fold key and Controls below them) give up the lamp's room: each hugs its icon, with a key's usual padding, at the right edge of the keys above */
+  .rail-collapsed .nav :is(a.chip:is([target], [download]), .nav__fold, .dropdown--controls .chip) { width: auto; gap: 0; align-self: flex-end; }   /* no gap: the folded label is still a flex item. The fold key and Controls have no lamp either, and fold to the same size */
+  .rail-collapsed .nav .dropdown--controls { align-self: flex-end; }
+  .rail-collapsed .nav a.chip:is([target], [download])::before { content: none; }
   /* A hairline between the rail and the page, from the top of the rail's first button to the bottom of its last. It
      belongs to the page, not the rail, so that it lies under the footer: the halftone's dots close over it. */
   body::before { content: ""; position: fixed; top: var(--space-6); bottom: var(--space-6); width: 1px;
@@ -76,12 +90,8 @@
   .nav .dropdown--controls { margin-top: auto; }
   .nav .dropdown--controls .dropdown__menu { top: auto; bottom: calc(100% + var(--space-3)); left: 0; right: auto; --m-from-y: 4px; }   /* it opens upward, so it comes up from its key */
   /* the column starts one --space-4 past the hairline, the same gap as between the rail's buttons and the hairline */
-  .home, .foot-col { max-width: none; margin-left: calc(var(--space-5) + var(--rail-w) + var(--space-4) + 1px); margin-right: 0;
+  .home, .foot-col { max-width: none; margin-left: calc(var(--space-5) + var(--rail-to) + var(--space-4) + 1px); margin-right: 0;
     padding-left: var(--space-4); padding-right: var(--space-5); }
-  /* Folded, those two (and the fold key and Controls below them) give up the lamp's room: each hugs its icon, with a key's usual padding, at the right edge of the keys above */
-  .rail-collapsed .nav :is(a.chip:is([target], [download]), .nav__fold, .dropdown--controls .chip) { width: auto; gap: 0; align-self: flex-end; }   /* no gap: the folded label is still a flex item. The fold key and Controls have no lamp either, and fold to the same size */
-  .rail-collapsed .nav .dropdown--controls { align-self: flex-end; }
-  .rail-collapsed .nav a.chip:is([target], [download])::before { content: none; }
 }
 @media (max-width: 1099px) { .nav .nav__fold { display: none; } }   /* only the rail folds */
 /* Phones: one row, with the links in the Menu panel (styles.css and nav.js) */

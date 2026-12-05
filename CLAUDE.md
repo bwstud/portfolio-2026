@@ -25,6 +25,11 @@ treat it as one continuous record.
   the current branch with a message starting `Work log:`, and is pushed straight away so the
   other machine can pull it.
 
+## Design rules
+
+`DESIGN.md` holds the design decisions Brian has made for this site, as rules with his words and dates. Read it before
+design work, and add to it (with his approval) when he corrects a design choice or states a preference.
+
 ## Decided against
 
 `docs/decided-against.md` lists ideas Brian considered and chose not to do, with what was tried and why. Read it

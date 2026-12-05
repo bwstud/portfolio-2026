@@ -1063,14 +1063,14 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
     background: url("images/grain.png") 0 0 / var(--chip-grain-size) var(--chip-grain-size); mix-blend-mode: var(--chip-grain-blend); opacity: var(--chip-grain);
   }
   .nav__menu.is-open { visibility: visible; clip-path: inset(-60px round calc(var(--chip-radius) + 6px)); transition: clip-path 300ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)), visibility 0s; }
-  .nav__plate { display: grid; padding: 2px 0; border-radius: var(--chip-radius); background: var(--m-well);
-    box-shadow: inset 0 2px 4px rgb(0 0 0 / calc(0.9 * var(--m-shade, 0.55))), inset 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss, 1))); }
+  .nav__plate { display: grid; padding: 2px 0; border-radius: var(--chip-radius); background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo));   /* Matte's body, as its lists sit on: a well is too dark to show the seams */
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / calc(0.55 * var(--m-shade, 0.55))), inset 0 0 0 1px var(--m-edge), 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss, 1))); }
   /* the rows: the nav's links, as engraved legends on the plate rather than keys */
   :root[data-theme="light"] .nav__plate { background: hsl(var(--m-hue) 90%); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.12), inset 0 0 0 1px rgb(0 0 0 / 0.1), 0 1px 0 rgb(255 255 255 / 0.8); }
   .nav .nav__menu .chip { width: 100%; height: 52px; justify-content: flex-start; gap: 14px; padding: 0 18px; border: 0; border-radius: 0;
     font-size: var(--step-0); background: none; box-shadow: none; filter: none; color: var(--chip-text);
     opacity: 0; translate: 0 4px; transition: opacity 120ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)), translate 120ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
-  .nav .nav__menu .chip + .chip { box-shadow: 0 -1px 0 rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.035); }
+  .nav .nav__menu .chip + .chip { box-shadow: 0 -1px 0 var(--m-well), inset 0 1px 0 rgb(255 255 255 / calc(0.05 * var(--m-gloss, 1))); }   /* the seam of a Matte list (.m-list): a cut, lit on its lower lip */
   :root[data-theme="light"] .nav .nav__menu .chip + .chip { box-shadow: 0 -1px 0 rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6); }
   .nav .nav__menu .chip::after { content: none; }
   .nav .nav__menu .chip:hover { filter: none; }

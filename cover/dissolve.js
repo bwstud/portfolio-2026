@@ -1,10 +1,12 @@
 /* Dissolve: a panel crumbles into particles that fall upward, slowly at first and then in a rush.
    Used by the cover when Recent Work is pressed, and tuned in experiments/dissolve-lab/.
 
-   At several points along the panel's upper edge a bite opens and grows, slowly at first. Crumbs break off each
-   bite's rim and are pulled upward, as if gravity had turned over; the pull strengthens as it goes. At the rush
-   threshold nothing pops: the same crumbling speeds up sharply and eats through whatever is left.
-   The bites are ellipses cut from the panel with a CSS mask. The particles are drawn on a canvas above the page.
+   The panel's upper edge gives way grain by grain, starting in a few places at random and slowly at first. No two
+   places go alike: where it starts, how deep it gets and which grains hold out all come from noise, so the edge
+   looks worn away and never scooped. Crumbs come off wherever a grain goes and are pulled upward, as if gravity
+   had turned over; the pull strengthens as it goes. At the rush threshold nothing pops: the same crumbling speeds
+   up sharply and eats through whatever is left.
+   What is left of the panel is a CSS clip path, redrawn as it goes. The particles are drawn on a canvas above the page.
 
    Dissolve.run(panel, config, { onDone, hold }) starts it and returns { restore() }.
    Dissolve.activeConfig() is the version the Dissolve Lab marked active (dissolve-versions.js), over DEFAULTS. */
@@ -18,14 +20,14 @@
     rise: 56,            // how far they rise, px
     // the panel
     delay: 0,            // when the panel starts to crumble
-    bites: 7,            // how many places the upper edge starts to crumble
-    stagger: 380,        // ms over which the bites begin, at random
+    bites: 7,            // about how many places the upper edge starts to crumble
+    stagger: 380,        // ms over which those places begin, at random
     popAt: 820,          // ms from the press until the crumbling starts to rush
     rush: 240,           // ms the rush takes to eat through everything left
     rushCurve: 2,        // how the rush builds: 1 is steady, higher starts gently and ends fast
     curve: 3,            // how late the crumbling gathers speed: 1 is steady, higher holds back longer
-    reach: 0.8,          // how deep a bite gets by the rush, as a share of the panel's height
-    crumbs: 9,           // particles shed per pixel a bite grows
+    reach: 0.8,          // how deep the crumbling gets by the rush, as a share of the panel's height
+    crumbs: 9,           // how many particles the panel sheds as it goes
     gravityStart: 60,    // upward pull at the press, px/s²
     gravityEnd: 5200,    // upward pull from the rush on
     gravityCurve: 3,     // how late the pull builds
@@ -36,9 +38,9 @@
   };
   // the panel's own greys only: its body, its raised parts and knurling, and now and then the grey of its printed legends
   const COLOURS = ['#212122', '#262627', '#2f2f31', '#2f2f31', '#3a3a3c', '#3a3a3c', '#48484b', '#48484b', '#5a5a5e', '#8a8a8c', '#b4b4b6'];
-  const PAD = 80;        // the mask reaches this far past the panel, so its shadow is not cut off
-  const MASK = ['maskImage', 'webkitMaskImage', 'maskSize', 'webkitMaskSize', 'maskPosition', 'webkitMaskPosition', 'maskRepeat', 'webkitMaskRepeat',
-    'maskClip', 'webkitMaskClip', 'maskComposite', 'webkitMaskComposite', 'visibility', 'pointerEvents'];
+  const PAD = 80;        // the clip reaches this far past the panel, so its shadow is not cut off
+  const CELL = 2;        // the panel gives way in grains this size, px
+  const SET = ['clipPath', 'webkitClipPath', 'visibility', 'pointerEvents'];
 
   function activeConfig() {
     const store = window.DISSOLVE_VERSIONS;
@@ -46,15 +48,42 @@
     return { ...DEFAULTS, ...(version ? version.config : {}) };
   }
 
+  // value noise, 0 to 1, smooth between whole numbers; each call to noise() makes a different field
+  function noise() {
+    const seed = Math.random() * 1e4;
+    const h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed) * 43758.5453; return v - Math.floor(v); };
+    return (x, y) => {
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const top = h(xi, yi) + (h(xi + 1, yi) - h(xi, yi)) * sx, bot = h(xi, yi + 1) + (h(xi + 1, yi + 1) - h(xi, yi + 1)) * sx;
+      return top + (bot - top) * sy;
+    };
+  }
+
   function run(panel, config, { onDone, hold } = {}) {
     const c = { ...DEFAULTS, ...config };
     const r = panel.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    const bites = [], motes = [];
-    for (let i = 0, n = Math.max(1, Math.round(c.bites)); i < n; i++) {
-      bites.push({ x: r.width * ((i + 0.15 + Math.random() * 0.7) / n), delay: Math.random() * Math.min(c.stagger, c.popAt * 0.9), at: 0,
-        ax: 0.8 + Math.random() * 0.9, ay: 0.7 + Math.random() * 0.6, reach: r.height * c.reach * (0.7 + Math.random() * 0.6), rx: 0, ry: 0 });
+    const zoom = r.width / (panel.offsetWidth || r.width);           // the cover scales the panel with zoom; the clip path is in the panel's own px
+    const cols = Math.max(1, Math.ceil(r.width / CELL)), rows = Math.max(1, Math.ceil(r.height / CELL)), motes = [];
+    // each column: when its top starts to go, and how deep it gets by the rush. Both wander along the edge, coarsely
+    // (about one start per "bite") and finely, so the edge gives way in patches of no particular shape.
+    // A panel narrower than the cover's desktop one gets fewer places, so they keep their size.
+    const starts = noise(), depths = noise(), places = Math.max(1, c.bites * Math.min(1, r.width / 456)), span = Math.min(c.stagger, c.popAt * 0.9);
+    const delay = new Float32Array(cols), reach = new Float32Array(cols);
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < cols; i++) {
+      const u = i / cols * places;
+      delay[i] = 0.5 * starts(u, 0) + 0.3 * starts(u * 3.1, 9) + 0.2 * starts(u * 8.3, 21);
+      lo = Math.min(lo, delay[i]); hi = Math.max(hi, delay[i]);
+      const deep = 0.7 * depths(u * 1.7, 0) + 0.3 * depths(u * 4.3, 5), sharp = Math.max(0, Math.min(1, (deep - 0.25) / 0.5));
+      reach[i] = r.height * c.reach * (0.15 + 1.7 * sharp * sharp * (3 - 2 * sharp));   // some places barely go, others go deep
     }
-    const full = 1.5 * Math.hypot(r.width / bites.length / 0.8, r.height / 0.7);   // a bite this big, with its neighbours, covers the whole panel
+    for (let i = 0; i < cols; i++) delay[i] = span * (delay[i] - lo) / (hi - lo || 1);   // the first place goes at the press
+    // each cell: how readily it gives way. Soft patches go ahead of the front and hard ones hold out behind it.
+    const lumps = noise(), give = new Float32Array(cols * rows), left = new Uint8Array(cols * rows).fill(1);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i * CELL, y = j * CELL;
+      give[j * cols + i] = 0.25 + 1.3 * (0.5 * lumps(x / 34, y / 34) + 0.3 * lumps(x / 11 + 40, y / 11) + 0.2 * Math.random());
+    }
     const cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
     cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
@@ -63,39 +92,57 @@
     const ctx = cv.getContext('2d');
     const ps = panel.style;
     ps.pointerEvents = 'none';
-    ps.maskRepeat = ps.webkitMaskRepeat = 'no-repeat'; ps.maskClip = ps.webkitMaskClip = 'no-clip';
-    ps.maskComposite = 'intersect'; ps.webkitMaskComposite = 'source-in';
-    ps.maskSize = ps.webkitMaskSize = `${r.width + PAD * 2}px ${r.height + PAD * 2}px`;
-    ps.maskPosition = ps.webkitMaskPosition = `${-PAD}px ${-PAD}px`;
 
     let gone = false, done = false, raf = 0, last = 0;
     const start = performance.now();
-    const inBite = (b, x, y) => b.rx > 0 && (x - b.x) * (x - b.x) / (b.rx * b.rx) + y * y / (b.ry * b.ry) < 1;
     const mote = (x, y) => motes.push({
       x: r.left + x, y: r.top + y, vx: (Math.random() - 0.5) * c.drift, vy: (Math.random() - 0.3) * 14,
       size: c.size * (0.55 + Math.random() * 0.9), life: 0, span: c.life * (0.65 + Math.random() * 0.7), lift: 0.6 + Math.random() * 0.9,
       c: COLOURS[Math.random() * COLOURS.length | 0],
     });
+    const px = (v) => +(v / zoom).toFixed(2);
+    // what is left of the panel, as a clip path: one rectangle per run of cells in each row. Runs at the panel's
+    // edges carry on outward by PAD, so its shadow stays with it.
+    function clip() {
+      let d = '';
+      for (let j = 0; j < rows; j++) {
+        const y0 = j ? j * CELL : -PAD, y1 = j === rows - 1 ? r.height + PAD : (j + 1) * CELL + 0.5;   // rows overlap a little, so no seams show
+        for (let i = 0; i < cols; i++) {
+          if (!left[j * cols + i]) continue;
+          const from = i; while (i + 1 < cols && left[j * cols + i + 1]) i++;
+          const x0 = from ? from * CELL : -PAD, x1 = i === cols - 1 ? r.width + PAD : (i + 1) * CELL;
+          d += `M${px(x0)} ${px(y0)}H${px(x1)}V${px(y1)}H${px(x0)}Z`;
+        }
+      }
+      ps.clipPath = ps.webkitClipPath = `path('${d || 'M0 0'}')`;
+    }
 
     function step(t, dt) {                                           // t: ms since the start; dt: ms since the last step
       const u = Math.min(1, t / c.popAt);
       if (!gone) {
         const rushing = Math.max(0, Math.min(1, (t - c.popAt) / c.rush)), rushK = Math.pow(rushing, c.rushCurve);
-        for (const b of bites) {
-          const k = Math.max(0, Math.min(1, (t - b.delay) / (c.popAt - b.delay))), was = b.ry;
-          if (t <= c.popAt) b.at = b.reach * Math.pow(k, c.curve);     // the slow part: how far this bite has got
-          const size = b.at + Math.max(0, full - b.at) * rushK;        // the rush carries it on from there until nothing is left
-          b.rx = size * b.ax; b.ry = size * b.ay;
-          // crumbs break off the bite's rim, wherever the rim is still panel
-          for (let n = Math.min(90, (b.ry - was) * c.crumbs + (size > 0.5 ? c.crumbs / 26 : 0)), j = 0; j < n; j++) {
-            if (n - j < 1 && Math.random() > n - j) break;
-            const a = Math.random() * Math.PI, x = b.x + Math.cos(a) * b.rx, y = Math.sin(a) * b.ry;
-            if (x < 0 || x > r.width || y > r.height || bites.some((o) => o !== b && inBite(o, x, y))) continue;
-            mote(x, y);
+        const shed = [];
+        for (let i = 0; i < cols; i++) {
+          const k = Math.max(0, Math.min(1, (t - delay[i]) / (c.popAt - delay[i])));
+          const front = reach[i] * Math.pow(k, c.curve);               // the slow part: how far this column has crumbled
+          if (front <= 0 && !rushK) continue;
+          for (let j = 0; j < rows; j++) {
+            const n = j * cols + i;
+            if (!left[n]) continue;
+            const depth = front * give[n];
+            // the rush carries the front on from there until nothing is left
+            if ((j + 0.5) * CELL < depth + (r.height + CELL - depth) * rushK) { left[n] = 0; shed.push(n); }
           }
         }
-        ps.maskImage = ps.webkitMaskImage = bites.map((b) =>
-          `radial-gradient(${Math.max(0.01, b.rx).toFixed(2)}px ${Math.max(0.01, b.ry).toFixed(2)}px at ${(b.x + PAD).toFixed(1)}px ${PAD}px, transparent 96%, #000 100%)`).join(',');
+        // crumbs come off wherever the panel has just gone
+        const per = c.crumbs * CELL * CELL / 50, keep = Math.min(1, 700 / (shed.length * per || 1));
+        for (const n of shed) {
+          for (let m = per * keep; m > 0; m--) {
+            if (m < 1 && Math.random() > m) break;
+            mote((n % cols + Math.random()) * CELL, ((n / cols | 0) + Math.random()) * CELL);
+          }
+        }
+        if (shed.length) clip();
         if (rushing >= 1) { gone = true; ps.visibility = 'hidden'; }  // eaten through
       }
       const g = c.gravityStart + (c.gravityEnd - c.gravityStart) * Math.pow(u, c.gravityCurve), s = dt / 1000;
@@ -125,7 +172,7 @@
       rate: 1,                                                       // the lab slows this down to study the motion
       restore() {                                                    // put the panel back as it was
         cancelAnimationFrame(raf); cv.remove();
-        for (const p of MASK) ps[p] = '';
+        for (const p of SET) ps[p] = '';
       },
       get done() { return done; },
     };

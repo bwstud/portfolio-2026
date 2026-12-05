@@ -66,7 +66,9 @@
     .dock__sep { width: 2px; background: linear-gradient(90deg, #0a0a0a 50%, rgba(255, 255, 255, 0.055) 50%); }   /* a seam between panels */
     .cap { font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-print); }
     /* the sound switch: a slide in a recessed slot, off to the left and on to the right, with a lamp under the on side */
-    .switch { display: grid; grid-template-columns: auto auto; align-content: center; align-items: center; gap: 11px 18px; padding: 0 20px; }   /* the switch and the volume fader, legend over control over reading */
+    .switch { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto auto; align-content: center; align-items: center; gap: 11px 18px; padding: 0 20px; }   /* the switch and the volume fader, legend over control over reading */
+    .switch__part { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: center; }   /* each on the panel's three rows, so their legends, controls and readings line up */
+    .dock__sep--row { display: none; }
     .toggle { position: relative; width: 56px; height: 28px; border-radius: 14px; touch-action: manipulation; background: #0b0b0b;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) inset, 0 0 0 1px #050505 inset, 0 1px 0 rgba(255, 255, 255, 0.08); }
     .toggle__thumb { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%;
@@ -140,6 +142,37 @@
       .hook__go { margin-top: 22px; }
     }
     @media (max-width: 380px) { .freq { display: none; } }
+    /* A phone held upright. The sentence comes down to a reading size, and the panel is two by two at full size, so
+       every control is large enough for a thumb: the volume fader, tall, over the sound switch on the left; the knob,
+       larger, over the frequency window and its keys on the right. A seam runs each way between them. */
+    @media (max-width: 600px) and (orientation: portrait) {
+      .hook { padding-top: calc(60px + env(safe-area-inset-top)); }   /* clear of the Materials and Tone keys */
+      .hook__text { font-size: clamp(1.5rem, 7.2vw, 2rem); }
+      .hook__name { font-size: .8em; }
+      .dock { zoom: 1; margin-top: 20px; display: inline-grid; grid-template-columns: auto 2px auto; grid-template-rows: 176px 2px auto; }
+      .switch { display: contents; }
+      .switch__part { grid-row: auto; grid-template-rows: none; align-content: center; justify-items: center; gap: 10px; padding: 14px 22px; }
+      .switch__vol { grid-area: 1 / 1; grid-template-rows: auto 1fr auto; align-content: stretch; }
+      .switch__sound { grid-area: 3 / 1; }
+      .state { justify-self: center; }
+      .knob-wrap { grid-area: 1 / 3; place-self: center; margin: 0; zoom: 1.18; }
+      .readout { grid-area: 3 / 3; padding: 14px 16px; }
+      .dock__sep { grid-area: 1 / 2 / 4 / 3; }
+      .dock__sep--far { display: none; }
+      .dock__sep--row { display: block; grid-area: 2 / 1 / 3 / 4; width: auto; height: 2px; background: linear-gradient(180deg, #0a0a0a 50%, rgba(255, 255, 255, 0.055) 50%); }
+      .fader { --travel: calc(100% - 20px); width: 40px; height: 100%; }
+      .fader__cap { left: 2px; right: 2px; height: 20px; }
+      .fader__fill { height: calc(var(--v) * var(--travel) + 6px); }
+      .toggle { zoom: 1.15; }
+      .freq { display: flex; height: 54px; }
+      .dock .hop { height: 34px; }
+      .hook__go { margin-top: 18px; }
+    }
+    @media (max-width: 600px) and (max-height: 655px) and (orientation: portrait) {   /* a short phone: the same panel, a size down */
+      .hook__text { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
+      .dock { zoom: .8; margin-top: 16px; }
+      .hook__go { margin-top: 14px; }
+    }
     @media (max-height: 520px) and (orientation: landscape) {
       .hook__inner { flex-flow: row wrap; justify-content: center; align-items: center; column-gap: 20px; }
       .hook__text { flex-basis: 100%; max-width: 22em; }
@@ -156,18 +189,23 @@
       <h1 class="hook__text"><span class="hook__name">I’m Brian.</span> I design human-in-the-loop agentic systems for high-stakes, regulated industries.</h1>
       <section class="dock" aria-label="Plate controls">
         <div class="switch">
-          <span class="cap" aria-hidden="true">Sound</span>
-          <span class="cap cap--vol" aria-hidden="true">Vol</span>
-          <button class="toggle" id="power" type="button" role="switch" aria-checked="false" aria-label="Sound">
-            <span class="toggle__thumb"></span>
-          </button>
-          <div class="fader" id="vol" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-            <span class="fader__fill"></span><span class="fader__cap"></span>
+          <div class="switch__part switch__sound">
+            <span class="cap" aria-hidden="true">Sound</span>
+            <button class="toggle" id="power" type="button" role="switch" aria-checked="false" aria-label="Sound">
+              <span class="toggle__thumb"></span>
+            </button>
+            <span class="state" aria-hidden="true"><span class="lamp"></span>On</span>
           </div>
-          <span class="state" aria-hidden="true"><span class="lamp"></span>On</span>
-          <input class="vol-num" id="vol-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Volume, typed" value="100">
+          <div class="switch__part switch__vol">
+            <span class="cap cap--vol" aria-hidden="true">Vol</span>
+            <div class="fader" id="vol" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <span class="fader__fill"></span><span class="fader__cap"></span>
+            </div>
+            <input class="vol-num" id="vol-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Volume, typed" value="100">
+          </div>
         </div>
         <span class="dock__sep"></span>
+        <span class="dock__sep dock__sep--row"></span>   <!-- the seam across the panel, on a phone -->
         <div class="knob-wrap">
           <svg class="dial" viewBox="0 0 116 116" aria-hidden="true">
             <path class="track" id="dial-track"/>
@@ -179,7 +217,7 @@
             <div class="knob__grip" id="grip"><span class="knob__mark"></span></div>
           </div>
         </div>
-        <span class="dock__sep"></span>
+        <span class="dock__sep dock__sep--far"></span>
         <div class="readout">
           <div class="freq" aria-hidden="true"><number-flow id="hz">440</number-flow><small>Hz</small></div>
           <div class="hops">
@@ -402,9 +440,10 @@
     addEventListener('pointerup', (e) => lift(e, true));
     addEventListener('pointercancel', (e) => lift(e, false));
 
-    // ---- Recent Work: hover it and the plate freezes where it is, and goes silent, while the key lights --------
-    //      HOVER = 'gather' brings back the earlier version, where every grain rushed in under the key.
-    const HOVER = 'freeze';
+    // ---- Recent Work: hovering it changes nothing on the plate; the sand and the sound carry on while the key lights.
+    //      HOVER = 'freeze' brings back the version where the plate froze where it was and went silent under the pointer;
+    //      HOVER = 'gather' the one before it, where every grain rushed in under the key.
+    const HOVER = 'none';
     const cta = document.querySelector('.hook__cta');
     // frozen: the grains stop, a field stops drawing (its last frame stays on screen) and the pitch holds.
     // Leaving the key puts every clock forward by the time it was held, so the plate carries on from where it stopped.
@@ -416,7 +455,7 @@
       const d = performance.now() - frozenAt;
       t0 += d; for (const p of pulses) p.t += d; if (rushUntil > frozenAt) rushUntil += d;
     }
-    const hold = HOVER === 'freeze' ? freeze : startGather, release = HOVER === 'freeze' ? thaw : endGather;
+    const hold = HOVER === 'freeze' ? freeze : HOVER === 'gather' ? startGather : () => {}, release = HOVER === 'freeze' ? thaw : HOVER === 'gather' ? endGather : () => {};
     let gather = false, tgt = null, from = null, gatherAt = 0, rushUntil = 0;
     let hushed = false, hush = () => {};                           // filled in where the sound is set up
     const GATHER_MS = 300;                                         // every grain is under the key this soon after the pointer arrives
@@ -428,8 +467,8 @@
       gather = true;
     }
     function endGather() { if (gather) { gather = false; rushUntil = performance.now() + 1600; } }
-    if (!reduced) {
-      document.documentElement.classList.add('has-sand');
+    if (!reduced) document.documentElement.classList.add('has-sand');
+    if (!reduced && HOVER !== 'none') {
       cta.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(); });
       cta.addEventListener('pointerleave', () => release());
       cta.addEventListener('focus', () => { if (cta.matches(':focus-visible')) hold(); });
@@ -792,7 +831,8 @@
       if (!typed) volNum.value = String(Math.round(vol));           // a typed number stays as typed
       if (audio) audio.level.gain.setTargetAtTime(volGain(), audio.ctx.currentTime, 0.02);
     }
-    const volAt = (e) => { const r = fader.getBoundingClientRect(), cap = r.height * 14 / 60; setVol(Math.round((1 - (e.clientY - r.top - cap / 2) / (r.height - cap)) * 100)); };
+    const faderCap = fader.querySelector('.fader__cap');
+    const volAt = (e) => { const r = fader.getBoundingClientRect(), cap = faderCap.getBoundingClientRect().height; setVol(Math.round((1 - (e.clientY - r.top - cap / 2) / (r.height - cap)) * 100)); };
     fader.addEventListener('pointerdown', (e) => { fader.setPointerCapture(e.pointerId); fader.focus({ preventScroll: true }); volAt(e); e.preventDefault(); });
     fader.addEventListener('pointermove', (e) => { if (fader.hasPointerCapture(e.pointerId)) volAt(e); });
     fader.addEventListener('wheel', (e) => { e.preventDefault(); setVol(Math.round(vol - Math.sign(e.deltaY) * (e.shiftKey ? 10 : 2))); }, { passive: false });

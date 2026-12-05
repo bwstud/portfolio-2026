@@ -423,6 +423,30 @@
     .sheet__film { margin: 0; }
     .sheet__film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: var(--radius-sm); background: #0c0e12; }
     .sheet__screens img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: var(--surface); }
+    /* ---- A closer look. Pressing a picture or a clip in the sheet (or the key that shows in its corner) lifts it out of
+       the sheet to fill the window, on the sheet's own ground, and it goes back the way it came: the Close key, Escape,
+       or a press anywhere. A modal <dialog> of its own, over the sheet; the script moves the picture itself across, so
+       a clip keeps playing. Only where the window has room to show it larger (760px and up). */
+    .sheet .is-viewable { position: relative; }
+    .sheet .is-viewable :is(img, video):not([controls]) { cursor: zoom-in; }
+    .sheet .sheet__expand { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; margin: 0; opacity: 0; transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+    .sheet .is-viewable:hover .sheet__expand, .sheet .sheet__expand:focus-visible { opacity: 1; }
+    @media (hover: none) { .sheet .sheet__expand { opacity: 1; } }
+    /* beside phones, the key sits on the last phone's corner, not at the far end of the row */
+    .sheet .sheet__phones .sheet__expand { position: static; align-self: flex-start; margin: var(--space-4) 0 0 calc(-1 * (var(--grid-gutter) + 34px + var(--space-4))); }
+    @media (max-width: 759px) { .sheet .sheet__expand { display: none; } .sheet .is-viewable :is(img, video):not([controls]) { cursor: auto; } }
+    .viewer { --viewer-pad: calc(var(--space-4) + 31px + var(--space-4)); position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
+      overflow: hidden; background: transparent; color: var(--fg); cursor: zoom-out; }
+    .viewer:not([open]) { display: none; }
+    .viewer::backdrop { background: transparent; }
+    .viewer:focus-visible, .viewer__stage:focus-visible { outline: none; }
+    .viewer__ground { position: absolute; inset: 0; }
+    :root:not([data-theme="light"]) .viewer__ground { background: var(--ground) var(--page-speckle); }
+    :root[data-theme="light"] .viewer__ground { background: color-mix(in srgb, var(--ground) 95%, #fff) var(--page-speckle); }
+    .viewer__close { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 1; }
+    .viewer__stage { position: absolute; inset: 0; box-sizing: border-box; padding: var(--viewer-pad) var(--space-5); display: flex; align-items: center; justify-content: center; gap: var(--grid-gutter); }
+    .viewer__stage > :is(img, video) { display: block; flex: none; max-width: none; transform-origin: 0 0; background: #0c0e12; }
+    .viewer__stage > video[controls] { cursor: auto; }
     /* room for two columns: the project's name and an index of the sheet stay put on the left, the details scroll on the right */
     @media (min-width: 1100px) {
       /* the sheet on the twelve columns too, as the record is: its side (the name, title and facts) on the first four,
@@ -1032,6 +1056,12 @@
       </div>
       <div class="sheet__body"></div>
     </div>
+  </dialog>
+  <!-- A closer look at one of the sheet's pictures or clips: it fills the window (the sheet's script) -->
+  <dialog class="viewer matte" id="viewer" tabindex="-1" aria-label="Full screen view">
+    <div class="viewer__ground"></div>
+    <button class="viewer__close m-key" type="button">Close</button>
+    <div class="viewer__stage" tabindex="-1" autofocus></div>   <!-- the viewer's focus as it opens, so the Close key doesn't show its ring -->
   </dialog>
   <div class="sheet-cue matte" id="sheet-cue" popover="manual" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3.5 2.5 7 6 10.5"/><path d="M2.5 7h7a4 4 0 0 1 0 8H8" transform="translate(0 -1.5)"/></svg></div>
   <!-- The site is still being built: a Matte notice (matte.css) comes up in the middle of the screen as the first record arrives -->
@@ -1824,6 +1854,85 @@
         return box;
       }
       let clips = null;   // watches the sheet's section clips, to play the one in view
+      /* A closer look: a picture or clip lifted out of the sheet to fill the window (styles above, under "A closer
+         look"). The picture itself moves into the viewer, so a clip carries on from where it was, and a mark keeps its
+         place in the sheet. It grows from where it sat and shrinks back to it; with reduced motion it only fades. */
+      const viewer = document.getElementById('viewer'), stage = viewer.querySelector('.viewer__stage'), viewGround = viewer.querySelector('.viewer__ground'), viewClose = viewer.querySelector('.viewer__close');
+      const VIEWABLE = 'figure.sheet__clip, figure.sheet__film, figure.sheet__lead, .sheet__screens li';
+      const roomy = matchMedia('(min-width: 760px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+      const SWIFT = 'cubic-bezier(0.23, 1, 0.32, 1)', GROW_MS = 320, SHRINK_MS = 240;
+      let viewed = null;   // { fig, media, marks, shape: [[width / height, corner radius / height]] }
+      function viewable() {   // each picture and clip gets its key (the before-and-after is dragged, so it stays where it is)
+        body.querySelectorAll(VIEWABLE).forEach(fig => {
+          if (fig.querySelector('.compare') || !fig.querySelector('img, video')) return;
+          const key = make('button', 'sheet__expand m-key m-key--pad');
+          key.type = 'button'; key.setAttribute('aria-label', 'View full screen');
+          key.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>';
+          fig.classList.add('is-viewable'); fig.append(key);
+        });
+      }
+      const toStage = v => v.media.forEach(m => stage.append(m));
+      const toSheet = v => v.media.forEach((m, i) => { m.style.width = m.style.height = m.style.borderRadius = ''; v.marks[i].after(m); });
+      function layView() {   // side by side at one height, as large as the window allows
+        const v = viewed, cs = getComputedStyle(stage), gap = (parseFloat(cs.columnGap) || 0) * (v.media.length - 1);
+        const W = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - gap, H = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const h = Math.max(1, Math.min(H, W / v.shape.reduce((sum, s) => sum + s[0], 0)));
+        v.media.forEach((m, i) => { m.style.width = h * v.shape[i][0] + 'px'; m.style.height = h + 'px'; m.style.borderRadius = h * v.shape[i][1] + 'px'; });
+      }
+      const shift = (from, to) => `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+      function view(fig) {
+        if (viewed || !roomy.matches) return;
+        const media = [...fig.querySelectorAll('img, video')];
+        if (!media.length) return;
+        const from = media.map(m => m.getBoundingClientRect());
+        if (from.some(r => !r.width || !r.height)) return;
+        const v = viewed = { fig, media, marks: media.map(m => { const mark = document.createComment('viewed'); m.before(mark); return mark; }),
+          shape: media.map((m, i) => [from[i].width / from[i].height, (parseFloat(getComputedStyle(m).borderTopLeftRadius) || 0) / from[i].height]) };
+        fig.style.minHeight = fig.getBoundingClientRect().height + 'px';   // its place in the sheet stays open
+        toStage(v);
+        viewer.showModal();
+        layView();
+        if (!still.matches) media.forEach(m => { if (m.tagName === 'VIDEO') m.play().catch(() => {}); });
+        if (still.matches) { viewer.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' }); return; }
+        media.forEach((m, i) => m.animate({ transform: [shift(from[i], m.getBoundingClientRect()), 'none'] }, { duration: GROW_MS, easing: SWIFT }));
+        [viewGround, viewClose].forEach(n => n.animate({ opacity: [0, 1] }, { duration: GROW_MS, easing: SWIFT }));
+      }
+      function viewDone() {   // back in the sheet, at once
+        const v = viewed;
+        if (!v) return;
+        viewed = null;
+        viewer.getAnimations({ subtree: true }).forEach(a => a.cancel());
+        v.media.forEach(m => { m.style.transition = 'none'; });   // put back, not arriving: the film's focus pull is for the sheet's entrance
+        toSheet(v); v.marks.forEach(mark => mark.remove());
+        requestAnimationFrame(() => requestAnimationFrame(() => v.media.forEach(m => { m.style.transition = ''; })));
+        v.fig.style.minHeight = '';
+        if (viewer.open) viewer.close();
+      }
+      function unview() {
+        const v = viewed;
+        if (!v || v.leaving) return;
+        v.leaving = true;
+        if (still.matches) { viewer.animate({ opacity: [1, 0] }, { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(viewDone, viewDone); return; }
+        viewer.getAnimations({ subtree: true }).forEach(a => a.cancel());
+        const from = v.media.map(m => m.getBoundingClientRect());
+        toSheet(v);   // where it goes back to: measured in the sheet, then across again before anything is painted
+        const to = v.media.map(m => m.getBoundingClientRect());
+        toStage(v); layView();
+        const moves = v.media.map((m, i) => m.animate({ transform: ['none', shift(to[i], from[i])] }, { duration: SHRINK_MS, easing: SWIFT, fill: 'forwards' }));
+        [viewGround, viewClose].forEach(n => n.animate({ opacity: [1, 0] }, { duration: SHRINK_MS, easing: SWIFT, fill: 'forwards' }));
+        Promise.all(moves.map(a => a.finished)).then(viewDone, viewDone);
+      }
+      body.addEventListener('click', e => {
+        const key = e.target.closest('.sheet__expand'), picture = key ? null : e.target.closest('img, video');
+        const fig = (key || picture)?.closest('.is-viewable');
+        if (!fig || (picture && picture.controls)) return;   // a clip with its own controls keeps its presses; its key still opens it
+        view(fig);
+      });
+      viewer.addEventListener('click', e => { if (!e.target.closest('video[controls]')) unview(); });
+      viewer.addEventListener('cancel', e => { e.preventDefault(); unview(); });   // Escape
+      viewer.addEventListener('close', viewDone);     // closed some other way
+      sheet.addEventListener('close', viewDone);      // the sheet put away under it (Back)
+      addEventListener('resize', () => { if (viewed && !viewed.leaving) layView(); });
       function fill(bay) {
         const plate = bay.querySelector('.bay__name'), name = (plate.querySelector('.vh') || plate).textContent.trim(), wall = bay.querySelector('[data-wall]'), lead = bay.querySelector('.bay__media > img');
         sheet.querySelector('.sheet__name').textContent = name;
@@ -1890,9 +1999,11 @@
           figure.append(video);
           if (written.length) body.firstElementChild.prepend(figure); else body.prepend(figure);   // at the head of the first section, over its title
         }
+        viewable();
         clips?.disconnect();
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         clips = new IntersectionObserver(entries => entries.forEach(e => {
+          if (viewed && viewed.media.includes(e.target)) return;   // filling the window: out of the sheet, and still playing
           if (e.isIntersecting && sheet.open && !reduce) e.target.play().catch(() => {}); else e.target.pause();
         }), { root: scroller, threshold: 0.4 });
         body.querySelectorAll('.sheet__clip video').forEach(v => { if (reduce) { v.controls = true; v.preload = 'metadata'; } clips.observe(v); });
@@ -2166,7 +2277,7 @@
       // over for the peek, left of where the edge is now. Measured from the moving edge alone, a pointer anywhere on the
       // page counted as beside it while the sheet was still sliding in, and the sheet stopped at the peek.
       const beside = e => e.clientX < (sheet.classList.contains('is-peek') ? sheet.getBoundingClientRect().left : sheet.offsetLeft);
-      document.addEventListener('pointermove', e => { if (sheet.open && e.pointerType !== 'touch') peek(beside(e), e); });
+      document.addEventListener('pointermove', e => { if (sheet.open && !viewed && e.pointerType !== 'touch') peek(beside(e), e); });
       document.documentElement.addEventListener('pointerleave', () => { if (sheet.open) peek(false); });
       sheet.querySelector('.sheet__close').addEventListener('click', hide);
       sheet.addEventListener('click', e => {      // a press on the page beside the sheet

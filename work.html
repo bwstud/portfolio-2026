@@ -689,7 +689,7 @@
           <p class="bay__keys matte"><a class="m-key m-key--lg" href="https://groom-lake-opal.vercel.app/login.html" target="_blank" rel="noopener">Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
         </div>
         <figure class="bay__media" data-hold data-wall="images/groom-lake-wall/" data-count="24" data-clips="all" data-focus data-hd data-compare="images/groom-lake-compare/"
-                data-film="images/groom-lake-hero.mp4?v=2" data-film-poster="images/groom-lake-hero-poster.webp?v=2"
+                data-film="images/groom-lake-hero.mp4?v=3" data-film-poster="images/groom-lake-hero-poster.webp?v=3"
                 data-label="A drifting wall of screens from the redesigned Ideagen EHSQ Enterprise: dashboards, incident records, audits, reports and forms">
           <img src="images/groom-lake-dashboard-1200.webp"
                srcset="images/groom-lake-dashboard-1200.webp 1200w, images/groom-lake-dashboard-2000.webp 2000w"
@@ -2068,7 +2068,7 @@
         if (filmed) {
           const figure = make('figure', 'sheet__film'), video = document.createElement('video');
           video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
-          video.setAttribute('aria-label', 'A short film of the ' + name + ' work: signing in, the dashboard in dark and light, then Mazlan turning a sentence into search filters, drafting an incident record from a spoken description, and building a dashboard component on request');
+          video.setAttribute('aria-label', 'A short film of the ' + name + ' work: Mazlan drafting an incident record from a spoken description, then the dashboard, search, filters and reports in dark and light, then Mazlan turning a sentence into search filters and building a dashboard component on request');
           if (filmed.dataset.filmPoster) video.poster = filmed.dataset.filmPoster;
           video.src = filmed.dataset.film;
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) video.controls = true;   // still until asked to play

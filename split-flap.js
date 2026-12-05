@@ -672,8 +672,16 @@
 
     // resizing a canvas clears it, so every layout change redraws straight away
     new ResizeObserver(() => { layout(); redraw(); }).observe(board);
-    let snapQueued = false;
+    // On a phone the window "resizes" every time the browser's toolbar slides in or out, which is every change of
+    // direction in a scroll: only its height changes. Snapping then measured the board wherever the scroll happened to
+    // have it and nudged it by a different fraction of a pixel each time, so a board held in place (the Work page's
+    // docked row) shook as the page scrolled. A touch device's window re-snaps on a change of width only.
+    const touchWindow = matchMedia('(hover: none) and (pointer: coarse)');
+    let snapQueued = false, snapWidth = innerWidth;
     addEventListener('resize', () => {
+      const sameWidth = innerWidth === snapWidth;
+      snapWidth = innerWidth;
+      if (sameWidth && touchWindow.matches) return;
       if (snapQueued) return;
       snapQueued = true;
       requestAnimationFrame(() => { snapQueued = false; snap(); });

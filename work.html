@@ -190,8 +190,8 @@
       @keyframes bay-resolve { from { opacity: 0; filter: blur(var(--record-blur, 0px)); } }
     }
     /* Further down the page, each record plays the same entrance as a short timed movement, in one sequence the script
-       at the end of the page runs (it says when each part goes): the name flips in as the words slide in from the left,
-       the title inks in, the tags follow (.is-up), then the rule over the cards is drawn left to right and the cards
+       at the end of the page runs (it says when each part goes): the title inks in, the name slides in from the left
+       once it is legible (.is-named), the tags follow (.is-up), then the rule over the cards is drawn left to right and the cards
        resolve out of the blur together (.fields.is-in). The picture drops into place as it comes into the
        window (.is-in). The timing is the page's own, quicker than the first record's: 700ms for the words and the
        picture, 320ms for the cards. Without the script (no .has-reveal), the records are simply there. */
@@ -213,6 +213,8 @@
       .has-reveal .bay:not(:first-of-type) .bay__media.is-shown,
       .has-reveal .bay:not(:first-of-type) .fields.is-shown > div,
       .has-reveal .bay:not(:first-of-type) .fields.is-shown::before { animation: none; }
+      /* the name is under the title, so it waits for the title: held until the title is legible (the script adds .is-named) */
+      .has-ink .bay:not(:first-of-type) > div:first-of-type.is-in:not(.is-named, .is-shown) > .bay__name { animation-play-state: paused; }
       @keyframes bay-rule { from { scale: 0 1; } }
     }
     /* Each record's title inks in out of a gooey mass as it comes into the window, the way the project sheet's tagline
@@ -263,8 +265,11 @@
     /* Open project: a vermilion key beside the record's tags, at the right of the words' four columns and level with the
        first tag (under the tags where the columns are too narrow for both), the height of Try the prototype (Matte's
        large key, 36px), dark ink in both themes. High in the record, so it is in the window without scrolling. */
-    .bay__tagrow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-5); margin: var(--space-5) 0 0; }
+    .bay__tagrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-5); margin: var(--space-5) 0 0; }
     .bay__tagrow > .bay__meta, .bay__tagrow > .bay__keys { margin: 0; }
+    /* Open project sits on the last tag's line: its bottom edge on the foot of the tag's letters, which is 5px above
+       the bottom of the tag's line (12px mono capitals in an 18px line) */
+    .bay__tagrow > .bay__keys { margin-bottom: 5px; }
     /* the vermilion Open project key is drawn by vermilion-key.css, from the version tuned in the Button Lab (vermilion-key.js) */
 
     .sheet { --sheet-left: 0px; --sheet-ms: var(--sheet-leave-ms, 520ms); position: fixed; inset: 0 0 0 auto; width: calc(100vw - var(--sheet-left)); max-width: none; height: 100dvh; max-height: none;
@@ -1117,9 +1122,9 @@
   <script src="section-reveal.js?v=5"></script>
   -->
   <script>
-    /* Each record comes in as one tight sequence, in reading order: its name comes in, then its title inks in, then its
-       tags slide in, then the cards below resolve. A record below the first starts when its words come an eighth of the
-       way up the window; the first starts as it arrives under the board. The cards also wait to be in the window
+    /* Each record comes in as one tight sequence, in reading order, top to bottom: its title inks in, then its name
+       slides in, then its tags, then the cards below resolve. A record below the first starts when the top of its title comes an eighth of
+       the way up the window; the first starts as it arrives under the board. The cards also wait to be in the window
        themselves, so they never play out of sight. The picture beside the words drops in on its own, as it comes in.
        A record already above the window, say after a jump to a later one, is simply shown.
 
@@ -1129,9 +1134,9 @@
        numbers, a little slower: a starting blur of half an em, 2000ms on the film's focus curve, lines 100ms apart,
        with the opening fifth (where nothing shows yet) left out.
 
-       Timing, from the start: the name flips at once (the board's script flips it, on the record's "recordreveal"
-       event); the title starts at TITLE_AT, so its blobs come up as the name's last letters land; the tags go when the
-       title's first line is half done, and the cards CARDS_AFTER later. */
+       Timing, from the start: the title starts at once; when its first line is half done the name slides in, the tags
+       NAME_STEP after it, and the cards CARDS_AFTER later. (The first record's name resolves alongside its title
+       instead, both sharp together.) */
     (() => {
       if (!('IntersectionObserver' in window)) return;
       const root = document.documentElement;
@@ -1141,6 +1146,7 @@
       const LINE = { rootMargin: '0px 0px -12.5% 0px' };
       const LIGHT = matchMedia('(hover: none) and (pointer: coarse)').matches;   // touch devices: phones and tablets
       const TITLE_AT = 250, CARDS_AFTER = 250;   // the cards start as the last tag is on its way
+      const NAME_STEP = 60;   // the name goes one step of the cascade ahead of the first tag
       const GOO = 0.5, MS = 2000, STAGGER = 100, SKIP = 0.2;
       // The first record keeps pace with the opening: its words start with its wall, and its title (with the name beside
       // it) inks in over the wall's resolve (--resolve-ms), so all three are sharp together. It starts sooner and runs quicker.
@@ -1307,7 +1313,8 @@
           // the first record's name resolves alongside the title (its CSS), held to the ink's clock
           const name = k === 0 && words.querySelector('.bay__name')?.getAnimations().find(a => a.animationName === 'name-resolve');
           if (k === 0) setTimeout(() => inkIn(title, letTags, name, FIRST_AT, FIRST_MS), FIRST_AT);
-          else setTimeout(() => inkIn(title, letTags), TITLE_AT);
+          // further down the title leads: the name waits for it to be legible, then slides in with the tags a step behind
+          else inkIn(title, () => { words.classList.add('is-named'); setTimeout(letTags, NAME_STEP); });
         };
         const watch = (el, seen) => {
           const io = new IntersectionObserver(entries => entries.forEach(e => {
@@ -1326,7 +1333,9 @@
           return;
         }
         watch(media, inside => { media.classList.add('is-in'); if (!inside) media.classList.add('is-shown'); });
-        watch(words.firstElementChild, inside => (inside ? go() : showAll()));
+        // the title is the record's first line, so it is what's watched: watching the name under it left the title's
+        // whole height blank in the window before anything began
+        watch(title, inside => (inside ? go() : showAll()));
       });
 
       // The footer comes after the last record: its links stagger in once it is in view and that record's cards are
@@ -1540,8 +1549,16 @@
         let at = 0;
         bays.forEach((bay, k) => { if (bay.getBoundingClientRect().top <= line) at = k; });
         if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) at = bays.length - 1;
+        // a record whose entrance has just played lower in the window holds the board until its top reaches the line,
+        // or it goes back out of the bottom of the window
+        if (lead > at && bays[lead].getBoundingClientRect().top < innerHeight) at = lead; else lead = -1;
         return at;
       }
+      // The board turns with a record's entrance: as its words start to appear (the sequence script's "recordreveal"),
+      // the docked row starts to flip to it, so the two play as one. A record that has already played, on the way back
+      // up or down to it again, takes the board as its top passes the line. The first is on the board from the start.
+      let lead = -1;
+      bays.forEach((bay, k) => bay.addEventListener('recordreveal', e => { if (k === 0 || e.detail?.instant) return; lead = k; light(inView()); }));
       let spying = 0;
       addEventListener('scroll', () => { if (!spying) spying = requestAnimationFrame(() => { spying = 0; light(inView()); }); }, { passive: true });
       // choosing a row scrolls to its record (gliding with the page's smooth scroll, where it has one)

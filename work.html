@@ -384,6 +384,12 @@
     /* a clip in a section: the screen recording, at its own proportions, under the heading and above the words */
     .sheet__clip { margin: 0 0 var(--space-5); }
     .sheet__clip video, .sheet__clip img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: #0c0e12; }   /* the film, then the words beneath it */
+    /* a clip with a before and an after: both films in the one place, and Matte's segmented switch under them shows one at a time */
+    .sheet__clip video[hidden] { display: none; }
+    .sheet .sheet__takes { margin-top: var(--space-3); }
+    /* a picture among the words, with its caption: the space above it that it has below, and the caption in the legend's type */
+    .sheet .sheet__prose p + .sheet__clip { margin-top: var(--space-5); }
+    .sheet__clip figcaption { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     /* a phone's screen (Blackbird): at a phone's size, not the column's, its corners a phone's; two side by side when paired */
     .sheet .sheet__phones { display: flex; gap: var(--grid-gutter); }
     .sheet .sheet__phones video { width: min(240px, 46%); aspect-ratio: 360 / 782; border-radius: 28px; background: transparent; }
@@ -666,7 +672,7 @@
           </dl>
           <dl class="bay__specs">
             <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
-            <div><dt class="mono">Team</dt><dd>3 designers, Head of Design, 3 PMs, 1 researcher, 5 front-end engineers</dd></div>
+            <div><dt class="mono">Team</dt><dd>2 designers, Head of Design, 3 PMs, 1 researcher, 5 front-end engineers</dd></div>
             <div><dt class="mono">Time</dt><dd>July–August 2026 · live in November</dd></div>
           </dl>
           <p class="bay__keys matte"><a class="m-key m-key--lg" href="https://groom-lake-opal.vercel.app/login.html" target="_blank" rel="noopener">Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
@@ -688,7 +694,7 @@
         <!-- the facts the sheet shows under the title -->
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Lead Designer</dd></div>
-          <div><dt>Team</dt><dd>3 designers, Head of Design, 3 PMs, 1 researcher, 5 front-end engineers</dd></div>
+          <div><dt>Team</dt><dd>2 designers, Head of Design, 3 PMs, 1 researcher, 5 front-end engineers</dd></div>
           <div><dt>When</dt><dd>July–October 2026 (design July–August, engineering September–October)</dd></div>
           <div><dt>Scope</dt><dd>Redesigned Ideagen EHSQ Enterprise, the flagship web app, and its design system</dd></div>
           <div><dt>What I made</dt><dd>A coded prototype of the redesigned app, and Praxis, an agent-first design system</dd></div>
@@ -702,58 +708,84 @@
         <template class="bay__section" data-title="Custom Workspaces">
           <figure class="sheet__clip">
             <video src="images/groom-lake-workspaces.mp4" poster="images/groom-lake-workspaces-poster.webp" width="1512" height="950"
-                   muted loop playsinline preload="none"
+                   muted loop playsinline preload="none" data-take="after"
                    aria-label="Customizing a workspace: opening the component library, choosing quick actions, adding components such as notifications, then finishing the edit"></video>
+            <video src="images/groom-lake-workspaces-before.mp4?v=2" poster="images/groom-lake-workspaces-before-poster.webp?v=2" width="1512" height="950"
+                   muted loop playsinline preload="none" data-take="before" hidden
+                   aria-label="Building a dashboard in the old app: dragging components one at a time from a list into numbered layout slots, picking a different layout from a grid of templates, adding saved reports, then saving"></video>
+            <div class="m-seg sheet__takes" role="radiogroup" aria-label="Version shown">
+              <button type="button" role="radio" aria-checked="false" data-take="before">Before</button>
+              <button type="button" role="radio" aria-checked="true" data-take="after">After</button>
+            </div>
           </figure>
           <p class="sheet__ask">How much personalization does a person actually need?</p>
           <p>EHSQ Enterprise had taken a one-size-fits-all approach to much of its UX out of necessity. The interface was intentionally standardized after a long history of bespoke customizations had led to projects running late and over budget. But the resulting sameness poorly represented what the software could do. Functionally, we could tailor virtually every aspect of the system. The UI conventions, however, were limited.</p>
-          <p>A generic default landing page, meant to give all customers a reasonable orientation to the system, had left most feeling ignored and underserved. AI promised to let us deliver on our early dreams of personalization. What if the first thing a user sees when they log in felt like walking into their own garage, with all their tools laid out in the right place, ready to use? I worked with our Product and Sales teams to define user archetypes, then designed a default set of workspace components for each role. I created a layout system that deferred to users’ preferences, letting them rearrange and recompose their workspace at will. Then I went a step further.</p>
+          <p>A generic default landing page, designed to orient users to their tasks and the system, had left most feeling ignored and underserved. I had pushed for more context-aware dashboards in the past, but been told the complexity was too great. AI gave us the ability to overcome it. What if the first thing a user sees when they log in felt like walking into their own garage, with all their tools laid out in the right place, ready to use? I worked with our Product and Sales teams to define user archetypes, then designed a default set of workspace components for each. I created a layout system that deferred to users’ preferences, letting them rearrange and recompose their workspace at will. Then I went a step further.</p>
           <blockquote class="sheet__pull"><p>…the most powerful version of this workspace engine wasn’t the one most people needed.</p></blockquote>
-          <p>In the past, we had offered a set of pre-built components that people could use to build a dashboard. Their saved searches could be jammed into various formats and wedged into a layout slot. It got the job done, but was clunky and required real knowledge of the system. I wanted to make getting the information and actions an individual needs pulled together in front of them as easy as asking for it. I designed a feature for generating workspace components based on a user’s intent. Elevated one level, the same system allowed users to generate an entire workspace. I developed a visual grammar for components and a taxonomy of user intents so the agent could compose the most legible form of the data. Like everything else the agent produces, a generated component isn’t a black box. It’s built from ordinary saved searches and filters that people can open, check and edit.</p>
-          <p>Customers who reviewed the prototype and fit the profile of managers, coordinators, or other office workers responded enthusiastically. The average boots-on-the-ground worker did not. They expressed a passing curiosity, but the most powerful version of this workspace engine wasn’t the one most people needed. This system was designed for people who oversee work and manage activities across a facility or organization. Frontline workers need to get in, log something or find an assignment, and get out. Data visualizations and customizable views aren’t valuable. Time and attention are. I had already set role-based rules in the system, so for users at that tier, we set the final product up so that admins create the workspace for them, and workers simply use it.</p>
+          <p>In the past, we had offered a set of pre-built components that people could use to build a dashboard. Their saved searches could be jammed into various formats and wedged into a layout slot, but the components weren’t responsive and quickly broke. It got the job done, kind of, but was clunky and required real knowledge of the system. I wanted to make composing the right data and actions on a dashboard as easy as asking for it. I designed a feature for generating workspace components based on a user’s intent. Elevated one level, the same system allowed users to generate an entire workspace. I developed a visual grammar for components and a taxonomy of user intents so the agent could compose the most legible form of the data. Like everything else the agent produces, a generated component isn’t a black box. It’s built from ordinary saved searches and filters that people can open, check and edit.</p>
+          <p>Customers who reviewed the prototype and fit the profile of managers, coordinators, or other office workers responded enthusiastically. The average boots-on-the-ground worker did not. They expressed a passing curiosity, but the most powerful version of this workspace engine wasn’t the one most people needed. This system was designed for people who oversee work and manage activities across a facility or organization. Frontline workers need to get in, log something or find an assignment, and get out. Data visualizations and customizable views aren’t valuable. Time and attention are. We had role-based rules in the system, so for users at that tier, we set the final product up so that admins create the workspace for them, and workers simply use it.</p>
         </template>
         <template class="bay__section" data-title="Agentic Workflow">
+          <p class="sheet__ask">Can AI help users get on the right track?</p>
+          <p>The bread and butter of the application is workers creating records. Someone gets burned; file an injury report. A shipment fails purity testing; log a non-conformance. A piece coming off an assembly line shows a defect; kick off a root cause investigation and start a corrective action. Day in and day out, this is what our customers do in EHSQ Enterprise.</p>
+          <p>The exact details and the exact workflow are unique to the implementation. Organizations often have their own way of doing things and a lexicon unique to their business. The issue is that at the scale of a national lab or a global manufacturing firm, there may be dozens or hundreds of different workflows in the system. How is a worker supposed to know which one fits the situation? A frequent criticism of the old UX was how hard it was to know what to do. Rather than responding to the users’ needs, the system placed the burden on the user to know, in advance, what the appropriate response was to some event in the world. In some cases, the proper course of action is obvious and routine. In others, anything but.</p>
+          <figure class="sheet__clip">
+            <img src="images/groom-lake-create-new-before-1200.webp"
+                 srcset="images/groom-lake-create-new-before-1200.webp 1200w, images/groom-lake-create-new-before-2400.webp 2400w"
+                 sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
+                 alt="The old Create New menu: a dialog listing well over a hundred record types alphabetically in six columns, many with truncated names such as “COMP - Compliance Cal…”, with only a filter field to narrow them">
+            <figcaption>The old Create New Menu</figcaption>
+          </figure>
+          <p>AI has proven a fantastic triage partner. I designed a new way of creating records in the product, guided by Mazlan, Ideagen’s AI. Users describe the events surrounding them, or the problem they’re trying to solve, and Mazlan directs them to the appropriate workflow. As the user adds information to the conversation, Mazlan transposes it to the corresponding fields in the form. If a user isn’t sure how to proceed, Mazlan knows what the steps are and who the next step is assigned to. If a user already knows what they need to do and wants to just get to work, that path remains available to them. AI assists when called on, and defers otherwise.</p>
+          <blockquote class="sheet__pull"><p>AI assists when called on, and defers otherwise.</p></blockquote>
+          <p>In a regulated record, a wrong guess matters, so Mazlan shows its work. It explains why it chose a workflow, tied to what the user told it, and lists the alternatives it set aside. The original workflow picker is one click away. Every field Mazlan fills in is marked, nothing is submitted until the user has reviewed it, and the audit trail records which fields came from AI. The user stays the author of the record. Mazlan does the legwork. In the beta, the time from starting a record to its first save or submit fell from 7 minutes to 3.</p>
           <figure class="sheet__clip">
             <video src="images/groom-lake-agentic.mp4" poster="images/groom-lake-agentic-poster.webp" width="1512" height="950"
                    muted loop playsinline preload="none"
                    aria-label="Reporting an incident to Mazlan: describing a line break exposure by voice, Mazlan checking the permit and classifying the incident, then opening a draft incident record beside the chat"></video>
           </figure>
-          <p class="sheet__ask">Can the system get responders on the right track?</p>
-          <p>The bread and butter of the application is workers creating records. Someone gets burned; file an injury report. A shipment fails purity testing; log a non-conformance. A piece coming off an assembly line shows a defect; kick off a root cause investigation and start a corrective action. Day in and day out, this is what our customers do in EHSQ Enterprise.</p>
-          <p>The exact details and the exact workflow are unique to the implementation. Organizations often have their own way of doing things and a lexicon unique to their business. The issue is that at the scale of a national lab or a global manufacturing firm, there may be dozens or hundreds of different workflows in the system. How is a worker supposed to know which one fits the situation? A frequent criticism of the old UX was how hard it was to know what to do. Rather than responding to the users’ needs, the system placed the burden on the user to know, in advance, what the appropriate response was to some event in the world. In some cases, the proper course of action is obvious and routine. In others, anything but.</p>
-          <p>AI has proven a fantastic triage partner. I designed a new way of creating records in the product, guided by Mazlan, Ideagen’s AI. Users describe the events surrounding them, or the problem they’re trying to solve, and Mazlan directs them to the appropriate workflow. As the user adds information to the conversation, Mazlan transposes it to the corresponding fields in the form. If a user isn’t sure how to proceed, Mazlan knows what the steps are and who the next step is assigned to. If a user already knows what they need to do and wants to just get to work, that path remains available to them. AI assists when called on, and defers otherwise.</p>
-          <blockquote class="sheet__pull"><p>AI assists when called on, and defers otherwise.</p></blockquote>
-          <p>In a regulated record, a wrong guess matters, so Mazlan shows its work. It explains why it chose a workflow, tied to what the user told it, and lists the alternatives it set aside. The original workflow picker is one click away. Every field Mazlan fills in is marked, nothing is submitted until the user has reviewed it, and the audit trail records which fields came from AI. The user stays the author of the record. Mazlan does the legwork. In the beta, the time from starting a record to its first save or submit fell from 7 minutes to 3.</p>
           <p>This operating model matters most on mobile, where Enterprise users work on their feet and with their hands, often in PPE, in the wind and the rain. That story belongs to <a href="work.html#blackbird">Blackbird</a>.</p>
         </template>
         <template class="bay__section" data-title="Praxis">
-          <figure class="sheet__clip">
-            <img src="images/groom-lake-praxis-1200.webp"
-                 srcset="images/groom-lake-praxis-1200.webp 1200w, images/groom-lake-praxis-2400.webp 2400w"
-                 sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="547" loading="lazy" decoding="async"
-                 alt="Praxis design system specimen sheets: Mazlan AI surfaces, form fields, the app shell, the Create New and module selector, and workspace frames and metrics, each annotated with its CSS classes and measurements">
-          </figure>
           <p class="sheet__ask">What does a design system look like when its main reader is an agent?</p>
           <p>When I began this project, Ideagen’s old Figma-based design system had been retired, and a new AI-first design system had been announced. That system, however, was little more than a twinkle in someone’s eye. Our timeline was tight: one month to our first leadership review. That was too much ground to cover in Figma. I’d been designing in code with Claude since the start of the year, but the two designers on my team were still spending most of their time in the canvas.</p>
           <p>I showed them what was possible, took their reservations seriously, and coached them through the first steps. Within the first week, they were designing small components and flows in code. By our first leadership review, a month in, they were prompting and refining richly detailed journeys through the new UX.</p>
           <blockquote class="sheet__pull"><p>Tokens come from src/ at build, meaning agents get the values the browser actually renders.</p></blockquote>
           <p>I designed Praxis to be agent-first from the outset, as a model for where work at Ideagen was heading. I wanted designers, PMs, and anyone else with an idea to point their Claudes at Praxis and let it rip, not spend hours combing through a dense documentation site. PRAXIS-FOR-AGENTS.md is the whole reference in one markdown file, generated from the components themselves so it can’t drift. Tokens come from src/ at build, meaning agents get the values the browser actually renders. The system anticipates and documents circumstances where an agent might fail, and tries to prevent them. Guardrails, rule sets, and post-hoc evaluations help the agent and the user create effective, high quality output.</p>
+          <figure class="sheet__clip">
+            <img src="images/groom-lake-praxis-for-agents-1200.webp"
+                 srcset="images/groom-lake-praxis-for-agents-1200.webp 1200w, images/groom-lake-praxis-for-agents-2400.webp 2400w"
+                 sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
+                 alt="PRAXIS-FOR-AGENTS.md open in a code editor at its Color chapter: a section headed “Reach for these first” explaining semantic color, then tables of text, surface and border tokens with their light and dark values">
+          </figure>
           <p>AI also let me build in accessibility, which had always been painfully manual. I wrote accessibility rules into CLAUDE.md and ran automated audits throughout the design process. When the prototype was nearly complete, two designers from outside the project red-teamed it for WCAG violations and flagged only nine minor items. Accessibility can be seen as nice-to-have, but when pursuing federal contracts it’s a hard requirement, and I made it a priority from the start.</p>
           <p>In September the project moved into engineering, and I moved with it. Because Praxis lived in code, engineers weren’t translating mockups. They were building from the same components we had designed with. Through September and October I worked alongside five front-end engineers and three PMs, reviewing builds against the prototype, settling the questions a prototype always leaves open, and pushing PRs myself when fixing something was faster than describing it. When one of our QA testers pointed out a mistake in the record guides I was able to turn around a fix in an afternoon, all by myself. The opt-in beta opened in mid-October.</p>
+          <figure class="sheet__clip">
+            <img src="images/groom-lake-praxis-pr-1200.webp?v=3"
+                 srcset="images/groom-lake-praxis-pr-1200.webp?v=3 1200w, images/groom-lake-praxis-pr-2400.webp?v=3 2400w"
+                 sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
+                 alt="A merged GitHub pull request I authored, “Open Praxis toolbar menus from 90% scale instead of from zero”: a What / why note on the menu animation, then a list of the changes, with 15 files changed and an engineer’s approval">
+          </figure>
           <p>Praxis was immediately used to revamp four other products and, over the following months, served as the foundation for Nexus, which became Ideagen’s official product design system.</p>
         </template>
         <template class="bay__section" data-title="Filters">
+          <p class="sheet__ask">How do you modernize a feature people have developed muscle memory for?</p>
+          <p>This project wasn’t just about AI. My mandate was to make the product the best it could be, which included a close look at existing features. I couldn’t sink our efforts into everything. I chose filters as a top candidate for redesign. They had grown by accretion, one fix at a time, over many years. The way they worked was politely called “quirky”, which is to say they had caused lots of headaches. Filtering is a utility feature, though, and never seemed to make it into the spotlight. I saw a chance to make a real, foundational improvement to one of the app’s most-used parts.</p>
+          <figure class="sheet__clip">
+            <img src="images/groom-lake-filters-before-1200.webp"
+                 srcset="images/groom-lake-filters-before-1200.webp 1200w, images/groom-lake-filters-before-2400.webp 2400w"
+                 sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
+                 alt="The old Select Filters dialog: dozens of field names in four columns, each with a small type icon, five of them ticked (Current Assignee, Current Task, Date Due, Department and Site) and repeated as chips along the bottom, above Cancel and Add">
+          </figure>
+          <p>It’s common sense to say that users will find your software easy to use if it works the way their other apps work. I looked to examples from e-commerce. Clothes and shoes and cars. I repositioned the filtering surface, redesigned the filter controls, separated standard and advanced filtering, and made a variety of other quality-of-life improvements, all while preserving every power-user feature from the existing system. In testing, across 10 participants the time to reach the desired result fell from 27 seconds to 14, and Customer Effort Score went from 2 (difficult) to 4 (easy). Our robust search tools have gone from an opaque mess we struggled to explain to an understandable tool we can sell.</p>
+          <p>But revamping the UI was only half of the job. I wanted to design an AI-based journey that could avoid the filter friction entirely. It was a tricky proposition. A significant portion of our existing audience had decades of muscle memory in the old UI, and I’d learned first-hand what that meant. Many times I had come up with a solution to a strongly signaled UX problem only to find that users didn’t care that it was better. They hated that it was different.</p>
+          <p>I had to find a middle path. I needed to give new and future users the ability to construct arbitrarily complex search queries with natural language. I also needed to let legacy customers keep stringing filters together with a traditional UI. I needed to improve the experience for customers today and give the product room to evolve gracefully.</p>
+          <p>I landed on a hybrid system. A UI allows for point-and-click selection of filter type, condition, and criterion. A separate view offers advanced filtering capabilities, like grouping filters and more operators for building longer logical expressions. In both, I put a button that opens Mazlan, primed to translate natural language into filters. Type or speak the data you’re looking for, and AI parses your query, translates it to filters, and confirms the result. Add or edit manually, or with another message to Mazlan.</p>
           <figure class="sheet__clip">
             <video src="images/groom-lake-filters.mp4" poster="images/groom-lake-filters-poster.webp" width="1512" height="950"
                    muted loop playsinline preload="none"
                    aria-label="Filtering search results: the filters panel, then asking Mazlan to show incidents involving Zak at Heathrow, Mazlan proposing module, assignee and site filters, applying them to the panel, and showing the 2 matching records"></video>
           </figure>
-          <p class="sheet__ask">How do you modernize a feature people have developed muscle memory for?</p>
-          <p>This project wasn’t just about AI. My mandate was to make the product the best it could be, which included a close look at existing features. I couldn’t sink our efforts into everything. I chose filters as a top candidate for redesign. They had grown by accretion, one fix at a time, over many years. The way they worked was politely called “quirky”, which is to say they had caused lots of headaches. Filtering is a utility feature, though, and never seemed to make it into the spotlight. I saw a chance to make a real, foundational improvement to one of the app’s most-used parts.</p>
-          <p>It’s common sense to say that users will find your software easy to use if it works the way their other apps work. I looked to examples from e-commerce. Clothes and shoes and cars. I repositioned the filtering surface, redesigned the filter controls, separated standard and advanced filtering, and made a variety of other quality-of-life improvements, all while preserving every power-user feature from the existing system. In testing, across 10 participants the time to reach the desired result fell from 27 seconds to 14, and Customer Effort Score went from 2 (difficult) to 4 (easy). Our robust search tools have gone from an opaque mess we struggled to explain to an understandable tool we can sell.</p>
-          <p>But revamping the UI was only half of the job. I wanted to design an AI-based journey that could avoid the filter friction entirely. It was a tricky proposition. A significant portion of our existing audience had decades of muscle memory in the old UI, and I’d learned first-hand what that meant. Many times I had come up with a solution to a strongly signaled UX problem only to find that users didn’t care that it was better. They hated that it was different.</p>
-          <p>I had to find a middle path. I needed to give new and future users the ability to construct arbitrarily complex search queries with natural language. I also needed to let legacy customers keep stringing filters together with a traditional UI. I needed to improve the experience for customers today and give the product room to evolve gracefully.</p>
-          <p>I landed on a hybrid system. A UI allows for point-and-click selection of filter type, condition, and criterion. A separate view offers advanced filtering capabilities, like grouping filters and more operators for building longer logical expressions. In both, I put a button that opens Mazlan, primed to translate natural language into filters. Type or speak the data you’re looking for, and AI parses your query, translates it to filters, and confirms the result. Add or edit manually, or with another message to Mazlan.</p>
           <p>That last part matters most. Mazlan doesn’t return a black-box answer. It builds the same filters anyone could have built by hand, laid out where people can read them, check them and change them. That principle runs through all of my AI work: whatever the agent does lands in something a person already knows how to inspect, whether it’s a filter, a form field or a configuration spec.</p>
         </template>
         <template class="bay__section" data-title="Impact">
@@ -1898,7 +1930,7 @@
       const shift = (from, to) => `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
       function view(fig) {
         if (viewed || !roomy.matches) return;
-        const media = [...fig.querySelectorAll('img, video')];
+        const media = [...fig.querySelectorAll(':is(img, video):not([hidden])')];   // of a before and an after, the one showing
         if (!media.length) return;
         const from = media.map(m => m.getBoundingClientRect());
         if (from.some(r => !r.width || !r.height)) return;
@@ -2015,6 +2047,17 @@
           figure.append(video);
           if (written.length) body.firstElementChild.prepend(figure); else body.prepend(figure);   // at the head of the first section, over its title
         }
+        body.querySelectorAll('.sheet__takes').forEach(seg => {   // a before and an after: the switch shows the one chosen, from its start
+          const fig = seg.closest('figure'), takes = [...fig.querySelectorAll('video[data-take]')];
+          if (window.Matte) Matte.init(fig);   // before the figure gets its full-screen key: the switch's arrow keys and iron, nothing else
+          seg.addEventListener('change', () => {
+            const take = seg.querySelector('[aria-checked="true"]').dataset.take, shown = takes.find(v => v.dataset.take === take);
+            if (!shown || !shown.hidden) return;
+            takes.forEach(v => { v.hidden = v !== shown; if (v !== shown) v.pause(); });
+            shown.currentTime = 0;
+            if (sheet.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) shown.play().catch(() => {});
+          });
+        });
         viewable();
         clips?.disconnect();
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

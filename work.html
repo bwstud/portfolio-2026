@@ -476,6 +476,9 @@
       /* the side is one window tall and scrolls on its own when a short window can't fit it, so the index is never cut off */
       .sheet__side { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; height: calc(100dvh - var(--sheet-top) - var(--space-8)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
       .sheet__side::-webkit-scrollbar { display: none; }   /* no scrollbar on the side, even while it scrolls (Safari reads this, not scrollbar-width) */
+      /* when the side runs past the window, its foot fades out, the hint that it scrolls; the script marks it [data-more]
+         while there is more below, so the last item is sharp once it is reached */
+      .sheet__side[data-more] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-8)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-8)), transparent); }
       .sheet__index { display: grid; gap: var(--space-2); justify-items: start; padding-top: var(--space-7); }   /* straight under the facts, not at the foot of the column */
       .sheet__index a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); text-decoration: none; transition: color var(--m-light-off); }
       .sheet__index a:hover, .sheet__index a:focus-visible, .sheet__index a[aria-current] { color: var(--fg); }
@@ -703,7 +706,7 @@
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Staff Product Designer (design lead)</dd></div>
           <div><dt>Team</dt><dd>Led 2 designers; partnered with the Head of Design, 3 PMs, a researcher and 5 front-end engineers</dd></div>
-          <div><dt>When</dt><dd>July–October 2026 (design July–August, engineering September–October)</dd></div>
+          <div><dt>When</dt><dd>July–October 2026</dd></div>
           <div><dt>Scope</dt><dd>Redesigned Ideagen EHSQ Enterprise, the flagship web app, and its design system</dd></div>
           <div><dt>What I made</dt><dd>A coded prototype of the redesigned app, and Praxis, an agent-first design system</dd></div>
           <div><dt>Status</dt><dd>Live since November 2026</dd></div>
@@ -737,10 +740,10 @@
                    muted loop playsinline preload="none"
                    aria-label="Asking Mazlan for a dashboard component: Mazlan asks which areas, which permits and whether to flag permits waiting on an induction, shows a preview with the component’s name and settings, then adds Live permits, shutdown areas to the dashboard"></video>
           </figure>
-          <p>Customers who reviewed the prototype and fit the profile of managers, coordinators, or other office workers responded enthusiastically. The average boots-on-the-ground worker did not. They expressed a passing curiosity, but the most powerful version of this workspace engine wasn’t the one most people needed. This system was designed for people who oversee work and manage activities across a facility or organization. Frontline workers need to get in, log something or find an assignment, and get out. Data visualizations and customizable views aren’t valuable. Time and attention are. We had role-based rules in the system, so for users at that tier, we set the final product up so that admins create the workspace for them, and workers simply use it.</p>
+          <p>In sessions our researcher ran with customers who reviewed the prototype, managers, coordinators and other office workers responded enthusiastically. The average boots-on-the-ground worker did not. They expressed a passing curiosity, but the most powerful version of this workspace engine wasn’t the one most people needed. This system was designed for people who oversee work and manage activities across a facility or organization. Frontline workers need to get in, log something or find an assignment, and get out. Data visualizations and customizable views aren’t valuable. Time and attention are. We had role-based rules in the system, so for users at that tier, we set the final product up so that admins create the workspace for them, and workers simply use it.</p>
         </template>
         <template class="bay__section" data-title="Agentic Workflow">
-          <p class="sheet__ask">Can AI help users get on the right track?</p>
+          <p class="sheet__ask">What should the system do when a worker doesn’t know where to start?</p>
           <p>The bread and butter of the application is workers creating records. Someone gets burned; file an injury report. A shipment fails purity testing; log a non-conformance. A piece coming off an assembly line shows a defect; kick off a root cause investigation and start a corrective action. Day in and day out, this is what our customers do in EHSQ Enterprise.</p>
           <p>The exact details and the exact workflow are unique to the implementation. Organizations often have their own way of doing things and a lexicon unique to their business. The issue is that at the scale of a national lab or a global manufacturing firm, there may be dozens or hundreds of different workflows in the system. How is a worker supposed to know which one fits the situation? A frequent criticism of the old UX was how hard it was to know what to do. Rather than responding to the users’ needs, the system placed the burden on the user to know, in advance, what the appropriate response was to some event in the world. In some cases, the proper course of action is obvious and routine. In others, anything but.</p>
           <figure class="sheet__clip">
@@ -791,7 +794,7 @@
                  sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
                  alt="The old Select Filters dialog: dozens of field names in four columns, each with a small type icon, five of them ticked (Current Assignee, Current Task, Date Due, Department and Site) and repeated as chips along the bottom, above Cancel and Add">
           </figure>
-          <p>It’s common sense to say that users will find your software easy to use if it works the way their other apps work. I looked to examples from e-commerce. Clothes and shoes and cars. I repositioned the filtering surface, redesigned the filter controls, separated standard and advanced filtering, and made a variety of other quality-of-life improvements, all while preserving every power-user feature from the existing system. In testing, across 10 participants the time to reach the desired result fell from 27 seconds to 14, and Customer Effort Score went from 2 (difficult) to 4 (easy). Our robust search tools have gone from an opaque mess we struggled to explain to an understandable tool we can sell.</p>
+          <p>It’s common sense to say that users will find your software easy to use if it works the way their other apps work. I looked to examples from e-commerce. Clothes and shoes and cars. I repositioned the filtering surface, redesigned the filter controls, separated standard and advanced filtering, and made a variety of other quality-of-life improvements, all while preserving every power-user feature from the existing system. In usability tests conducted by our research team with 10 participants, the time to reach the desired result fell from 27 seconds to 14, and Customer Effort Score went from 2 (difficult) to 4 (easy). Our robust search tools have gone from an opaque mess we struggled to explain to an understandable tool we can sell.</p>
           <p>But revamping the UI was only half of the job. I wanted to design an AI-based journey that could avoid the filter friction entirely. It was a tricky proposition. A significant portion of our existing audience had decades of muscle memory in the old UI, and I’d learned first-hand what that meant. Many times I had come up with a solution to a strongly signaled UX problem only to find that users didn’t care that it was better. They hated that it was different.</p>
           <p>I had to find a middle path. I needed to give new and future users the ability to construct arbitrarily complex search queries with natural language. I also needed to let legacy customers keep stringing filters together with a traditional UI. I needed to improve the experience for customers today and give the product room to evolve gracefully.</p>
           <p>I landed on a hybrid system. A UI allows for point-and-click selection of filter type, condition, and criterion. A separate view offers advanced filtering capabilities, like grouping filters and more operators for building longer logical expressions. In both, I put a button that opens Mazlan, primed to translate natural language into filters. Type or speak the data you’re looking for, and AI parses your query, translates it to filters, and confirms the result. Add or edit manually, or with another message to Mazlan.</p>
@@ -805,7 +808,7 @@
         <template class="bay__section" data-title="Impact">
           <p class="sheet__ask">Fewer deals lost. Faster work. Customers opting in and staying.</p>
           <p>We set out to stop losing deals in the demo, and the early signs are good. Since Sales began demoing the new UI in late August, deals lost with UX flagged as a reason fell from 41% of losses in the six months before to 17%. Enterprise sales cycles are long, so it’s early, but the change in the room was immediate. One of our sales leaders told me, “I actually shared my screen with a prospect today without feeling embarrassed. Super sharp. This is a winner.”</p>
-          <p>Users rate it higher, too. In a usability study with about 50 participants, the product’s System Usability Scale score rose 18 points, from 52 to 70.</p>
+          <p>Users rate it higher, too. In a study our researcher ran with about 50 participants, the product’s System Usability Scale score rose 18 points, from 52 to 70.</p>
           <p>And customers are choosing it. Twenty-six customer organizations have joined the opt-in beta, and in its first six weeks, 82% of users stayed on the new UI for at least a week. Among those who stayed, sessions per week rose 20%, 49% used an AI feature in a given week, and the time from starting a record to first save or submit fell from 7 minutes to 3.</p>
           <p>The work also outlasted the redesign. Praxis was adopted by four other products right away and became the foundation for Nexus, Ideagen’s official product design system. Filters, one of the app’s most-used features, now get people to the result they want in 14 seconds instead of 27, and Customer Effort Score went from 2 (difficult) to 4 (easy). And because accessibility was built in from the start, two designers from outside the project red-teamed the prototype and found only nine minor WCAG issues.</p>
         </template>
@@ -1107,6 +1110,18 @@
       <div class="sheet__body"></div>
     </div>
   </dialog>
+  <script>
+    /* The sheet's side scrolls on its own when it is taller than the window: mark it [data-more] while there is more
+       below, so its foot fades (styles above). Rechecked as it scrolls, when its size changes and when a project fills it. */
+    (() => {
+      const side = document.querySelector('.sheet__side');
+      if (!side) return;
+      const check = () => side.toggleAttribute('data-more', side.scrollHeight - side.scrollTop - side.clientHeight > 4);
+      side.addEventListener('scroll', check, { passive: true });
+      new ResizeObserver(check).observe(side);
+      new MutationObserver(check).observe(side, { childList: true, subtree: true });
+    })();
+  </script>
   <!-- A closer look at one of the sheet's pictures or clips: it fills the window (the sheet's script) -->
   <dialog class="viewer matte" id="viewer" tabindex="-1" aria-label="Full screen view">
     <div class="viewer__ground"></div>

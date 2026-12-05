@@ -14,6 +14,9 @@
   <script src="../../buttons.js"></script>
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../../matte.css?v=19">   <!-- the Matte system itself -->
+  <link rel="stylesheet" href="../../vermilion-key.css">       <!-- the primary action key -->
+  <script src="../../vermilion-key-versions.js"></script>
+  <script src="../../vermilion-key.js"></script>
   <link rel="stylesheet" href="../../matte-page.css">          <!-- the page shared with the work page: rail nav, off-black ground, card, footer band -->
   <style>
     /* The design system page. It is the one reference for Matte: what used to be the Matte Lab's catalogue and tuner
@@ -221,6 +224,7 @@
           <li><a href="../reveal-lab/">Reveal Lab</a></li>
           <li><a href="../tone-lab/">Tone Lab</a></li>
           <li><a href="./" aria-current="page">Matte</a></li>
+          <li><a href="../../">Chladni sand cover</a></li>
         </ul>
       </div>
     </nav>
@@ -706,7 +710,12 @@
     <section class="sec matte" id="actions" aria-labelledby="actions-h">
       <div class="sec__head"><span class="sec__no">10</span><h2 id="actions-h">Actions</h2><span class="ds-status ds-status--settled">Settled</span></div>
       <p>The key in its ranks. A panel takes one primary key at most; quiet keys are for the least important action.</p>
+      <p>When a page has a clear primary action, that action takes the vermilion key. Its lit edge follows the pointer, and it holds no iron.</p>
       <div class="grid">
+        <figure class="spec">
+          <div class="m-panel"><div class="m-cell m-cell--row" id="action-spec"></div></div>
+          <figcaption><b>Primary action</b><code>.m-action · VermilionKey.make()</code></figcaption>
+        </figure>
         <figure class="spec">
           <div class="m-panel"><div class="m-cell m-cell--row">
             <button class="m-key m-key--primary" type="button">Save preset</button>
@@ -1445,6 +1454,7 @@
     });
   })();
   </script>
+  <script>document.getElementById('action-spec').append(VermilionKey.make('Open project'));</script>   <!-- the primary action specimen -->
   <script src="../../nav.js"></script>
   <script src="../../spark.js" defer></script>
 </body>

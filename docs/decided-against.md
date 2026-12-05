@@ -4,6 +4,24 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## The cover stops and goes silent while Recent Work is hovered
+
+- **Date:** 2026-12-04
+- **The idea:** on the cover, moving the pointer onto the Recent Work key (or tabbing to it) held the plate still and
+  cut the sound until the pointer left.
+- **What was built:** in `index.html`, live on the site until now.
+  - The sound cut came first (2026-11-14, 296773d): the tone and any boom still ringing went silent under the pointer
+    and came back on leaving, if the Sound switch was on.
+  - The freeze followed (2026-11-28, f17b26e): the grains stopped, a field kept its last frame and the pitch held.
+    Leaving put every clock forward by the time held, so the plate carried on from where it stopped.
+  - Before the freeze there was a "gather" version, where every grain rushed in under the key.
+- **Outcome:** switched off on 2026-12-04.
+- **Why (Brian's):** when the page loads, people might move straight to the button and not give the animation time to
+  reach its first shape. "That feels broken, not intentional."
+- **Current behaviour:** hovering or focusing the key changes nothing on the plate. The sand and the sound carry on,
+  and the key still lights. The old code is kept behind `HOVER` in `index.html` (`'none'` now; `'freeze'` or
+  `'gather'` bring the earlier versions back).
+
 ## LinkedIn button copies the address instead of opening LinkedIn
 
 - **Date:** 2026-12-03

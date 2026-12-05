@@ -4,9 +4,9 @@ window.PLATE_VOICE_VERSIONS = {
   "versions": [
     {
       "id": "default",
-      "name": "Empire",
+      "name": "Inception",
       "config": {
-        "voice": "rec-empire",
+        "voice": "rec-inception",
         "room": 50
       }
     }

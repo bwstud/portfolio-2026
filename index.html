@@ -44,6 +44,7 @@
       transition: opacity 400ms var(--ease-out), transform 600ms var(--ease-out); }
     .is-done .hook__go { opacity: 1; transform: none; visibility: visible; }
     .matte .hook__cta { height: 44px; padding: 0 22px; font-size: var(--step--1); text-decoration: none; }
+    .matte .hook__cta svg { stroke-width: 2; }   /* as the Open project key draws it */
     /* under the pointer the key stays as it is: with the plate running the grains rush in and hide behind it, and the
        iron filings in its paint stand up to the pointer (filings.js, attached at the foot of the page) */
     @media (prefers-reduced-motion: reduce) {
@@ -66,8 +67,10 @@
     .dock__sep { width: 2px; background: linear-gradient(90deg, #0a0a0a 50%, rgba(255, 255, 255, 0.055) 50%); }   /* a seam between panels */
     .cap { font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-print); }
     /* the sound switch: a slide in a recessed slot, off to the left and on to the right, with a lamp under the on side */
-    .switch { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto auto; align-content: center; align-items: center; gap: 11px 18px; padding: 0 20px; }   /* the switch and the volume fader, legend over control over reading */
+    .switch { --pad-y: 16px; display: grid; grid-template-columns: auto 2px auto; grid-template-rows: auto auto auto; align-content: center; align-items: center; gap: 11px 20px; padding: var(--pad-y) 20px; }   /* the switch and the volume fader, legend over control over reading. The fader's height sets the panel's */
     .switch__part { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: center; }   /* each on the panel's three rows, so their legends, controls and readings line up */
+    .switch__sound { grid-column: 1; } .switch__vol { grid-column: 3; }
+    .dock__sep--switch { grid-area: 1 / 2 / -1 / 3; align-self: stretch; margin-block: calc(-1 * var(--pad-y)); }   /* the seam between the switch and the fader, the panel's full height: out through the padding above and below */
     .dock__sep--row { display: none; }
     .toggle { position: relative; width: 56px; height: 28px; border-radius: 14px; touch-action: manipulation; background: #0b0b0b;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) inset, 0 0 0 1px #050505 inset, 0 1px 0 rgba(255, 255, 255, 0.08); }
@@ -77,7 +80,12 @@
       transition: transform 220ms cubic-bezier(0.34, 1.3, 0.64, 1), scale 120ms ease-out; }
     .toggle[aria-checked="true"] .toggle__thumb { transform: translateX(28px); }
     .toggle:active .toggle__thumb { scale: 0.94; }
-    .state { display: flex; align-items: center; gap: 7px; justify-self: end; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
+    /* the lamp and its word sit under the switch, on the line of the chevrons in the frequency keys across the panel.
+       Switch and lamp share the control's row, both at its middle; --lamp-drop is how far below the switch's middle
+       the chevrons are. A translate, not a margin: a margin that deep made the row, and the panel, taller */
+    .switch__sound .toggle { grid-area: 2 / 1; }
+    .state { --lamp-drop: 46.25px;   /* from the middle of the panel down to the middle of the frequency keys, as the readout lays them out */
+       grid-area: 2 / 1; align-self: center; translate: 0 var(--lamp-drop); display: flex; align-items: center; gap: 7px; justify-self: start; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
     .lamp { width: 6px; height: 6px; border-radius: 50%; background: #2b2b2c;
       box-shadow: 0 1px 1px rgba(0, 0, 0, 0.8) inset, 0 0 0 1px #080808; transition: background 0.2s, box-shadow 0.2s; }
     .is-sounding .lamp { background: var(--accent);
@@ -86,19 +94,28 @@
     /* the volume fader: a cap riding a recessed slot, up for louder, with copper in the slot below it. Under it the level,
        0 to 100, which can be typed. */
     .cap--vol, .vol-num { justify-self: center; }
-    .fader { --v: 1; --travel: 46px; position: relative; justify-self: center; width: 30px; height: 60px; cursor: grab; touch-action: none; border-radius: 4px; }
+    .fader { --v: 1; --u: 1.5px; --cap: calc(27 * var(--u)); --travel: calc(100% - var(--cap)); position: relative; justify-self: center; width: 30px; height: 108px; cursor: grab; touch-action: none; border-radius: 4px; }
     .fader:active { cursor: grabbing; }
     .fader::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: #0b0b0b;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) inset, 0 0 0 1px #050505 inset, 1px 0 0 rgba(255, 255, 255, 0.06), -1px 0 0 rgba(255, 255, 255, 0.03); }
     .fader__fill { position: absolute; left: 50%; bottom: 3px; width: 2px; margin-left: -1px; height: calc(var(--v) * var(--travel) + 4px); border-radius: 1px; background: var(--accent); opacity: .9; }
-    .fader__cap { position: absolute; left: 3px; right: 3px; bottom: calc(var(--v) * var(--travel)); height: 14px; border-radius: 3px;
-      background: linear-gradient(180deg, #3b3b3d, #252526);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 -1px 1px rgba(0, 0, 0, 0.5) inset, 0 0 0 1px #070707, 0 3px 5px rgba(0, 0, 0, 0.8); }
-    .fader__cap::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 1px; margin-top: -.5px; background: #efece6; }   /* its index line, the knob's white dot drawn out */
+    /* the cap, rockered and ridged as Matte's fader is (matte.css) and seen from straight overhead, but travelling up
+       and down, so the light from above falls along its dish: the far half slopes down towards the middle and lies in
+       shade, the near half climbs back up into the light. Four grip ridges cross each half, each lit along its top.
+       In units of --u (1.5px): the cap is 27 along its travel and 15 across, 40.5 by 22.5px, with the index line across row 13. */
+    .fader__cap { position: absolute; left: 50%; width: calc(15 * var(--u)); margin-left: calc(-7.5 * var(--u)); bottom: calc(var(--v) * var(--travel)); height: var(--cap); border-radius: 3px;
+      background:
+        linear-gradient(180deg, transparent calc(12 * var(--u)), rgba(0, 0, 0, 0.5) calc(12 * var(--u)) calc(13 * var(--u)), transparent calc(13 * var(--u)) calc(14 * var(--u)), rgba(0, 0, 0, 0.5) calc(14 * var(--u)) calc(15 * var(--u)), transparent calc(15 * var(--u))),   /* the channel the index line is set in */
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0 var(--u), rgba(0, 0, 0, 0.55) var(--u) calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(3 * var(--u))) 0 calc(1 * var(--u)) / 100% calc(11 * var(--u)) no-repeat,    /* ridges, far half */
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0 var(--u), rgba(0, 0, 0, 0.55) var(--u) calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(3 * var(--u))) 0 calc(15 * var(--u)) / 100% calc(11 * var(--u)) no-repeat,   /* and near */
+        linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.16) 42%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.08)),   /* the dish */
+        linear-gradient(180deg, #313132, #212122);   /* a shade under the switch's thumb: the ridges' lit tops bring it back level with it */
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 -1px 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px #070707, 0 4px 6px rgba(0, 0, 0, 0.8); }
+    .fader__cap::after { content: ""; position: absolute; left: 0; right: 0; top: calc(13 * var(--u)); height: var(--u); background: #efece6; }   /* its index line, the knob's white dot drawn out */
     .dock .vol-num { width: 4ch; padding: 0; border: 0; border-radius: 2px; background: none; text-align: center; user-select: text; -webkit-user-select: text;
       font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; color: var(--d-print); font-variant-numeric: tabular-nums; }
     /* the knob: a flat matte cap with a white dot, sitting on a copper ring that fills as the pitch rises */
-    .knob-wrap { position: relative; width: 116px; height: 116px; margin: 8px 14px; }
+    .knob-wrap { position: relative; align-self: center; width: 116px; height: 116px; margin: 8px 14px; }
     .dial { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
     .dial .track { fill: none; stroke: #0a0a0a; stroke-width: 3; stroke-linecap: round; }
     .dial .value { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; }
@@ -114,13 +131,14 @@
     .knob:active { cursor: grabbing; }
     .knob__grip { position: absolute; inset: 0; z-index: 1; border-radius: 50%; will-change: transform; }
     .knob__mark { position: absolute; left: 50%; top: 12px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #efece6; }
-    /* the display: a recessed black window */
-    .readout { display: grid; align-content: center; gap: 10px; padding: 0 18px; }
-    .freq { position: relative; display: flex; align-items: flex-end; justify-content: space-between; width: 128px; height: 60px; padding: 0 10px 9px; border-radius: 5px;
+    /* the display: a recessed black window, its legend above it on the line of Sound and Vol, and the window and its
+       keys together in the middle of the room under the legend */
+    .readout { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+    .readout .freq { margin-top: auto; } .readout .hops { margin-bottom: auto; }
+    .freq { position: relative; display: flex; align-items: flex-end; justify-content: space-between; width: 128px; height: 64px; padding: 0 10px 15px; border-radius: 5px;
       background: linear-gradient(180deg, #040404, #0b0b0b);
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.95) inset, 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.08);
       font: 400 var(--step-2)/1 var(--font-mono); letter-spacing: -0.02em; color: var(--d-fg); font-variant-numeric: tabular-nums; }
-    .freq::before { content: "Freq"; position: absolute; left: 10px; top: 9px; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
     number-flow { font-variant-numeric: tabular-nums; }
     .freq number-flow { margin-bottom: -0.18em; }   /* NumberFlow pads itself above and below for its rolling digits; this sets the figures back on the same line as “Hz” */
     .freq small { padding-bottom: 2px; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
@@ -138,7 +156,7 @@
        the controls and Recent Work sit side by side under the sentence so everything fits on one screen. */
     @media (max-width: 600px) {
       .dock { zoom: .82; margin-top: 30px; }
-      .switch { padding: 0 14px; column-gap: 12px; } .knob-wrap { margin: 8px; } .readout { padding: 0 12px; }   /* closer set, so the fader fits a phone's width too */
+      .switch { padding-inline: 14px; column-gap: 14px; } .knob-wrap { margin: 8px; } .readout { padding-inline: 12px; }   /* closer set, so the fader fits a phone's width too */
       .hook__go { margin-top: 22px; }
     }
     @media (max-width: 380px) { .freq { display: none; } }
@@ -149,26 +167,28 @@
       .hook { padding-top: calc(60px + env(safe-area-inset-top)); }   /* clear of the Materials and Tone keys */
       .hook__text { font-size: clamp(1.5rem, 7.2vw, 2rem); }
       .hook__name { font-size: .8em; }
-      .dock { zoom: 1; margin-top: 20px; display: inline-grid; grid-template-columns: auto 2px auto; grid-template-rows: 176px 2px auto; }
+      .dock { zoom: 1; margin-top: 20px; display: inline-grid; grid-template-columns: auto 2px auto; grid-template-rows: 216px 2px auto; }
       .switch { display: contents; }
       .switch__part { grid-row: auto; grid-template-rows: none; align-content: center; justify-items: center; gap: 10px; padding: 14px 22px; }
       .switch__vol { grid-area: 1 / 1; grid-template-rows: auto 1fr auto; align-content: stretch; }
-      .switch__sound { grid-area: 3 / 1; }
-      .state { justify-self: center; }
+      .switch__sound { grid-area: 3 / 1; align-content: start; }   /* its legend on the line of Freq across the seam; the lamp on the line of the chevrons; the switch midway */
+      .switch__sound .toggle { margin-top: var(--sound-gap); } .switch__sound .state { margin-top: var(--sound-gap); }
+      .switch__sound { --sound-gap: 18.4px; }
+      .switch__sound .toggle { grid-area: auto; }
+      .state { grid-area: auto; align-self: auto; translate: none; justify-self: center; }
       .knob-wrap { grid-area: 1 / 3; place-self: center; margin: 0; zoom: 1.18; }
       .readout { grid-area: 3 / 3; padding: 14px 16px; }
       .dock__sep { grid-area: 1 / 2 / 4 / 3; }
-      .dock__sep--far { display: none; }
+      .dock__sep--far, .dock__sep--switch { display: none; }   /* the fader is over the switch here, with the seam across the panel between them */
       .dock__sep--row { display: block; grid-area: 2 / 1 / 3 / 4; width: auto; height: 2px; background: linear-gradient(180deg, #0a0a0a 50%, rgba(255, 255, 255, 0.055) 50%); }
-      .fader { --travel: calc(100% - 20px); width: 40px; height: 100%; }
-      .fader__cap { left: 2px; right: 2px; height: 20px; }
+      .fader { --u: 1.6667px; width: 40px; height: 100%; }   /* a larger cap again, 45px along its travel and 25 across */
       .fader__fill { height: calc(var(--v) * var(--travel) + 6px); }
       .toggle { zoom: 1.15; }
-      .freq { display: flex; height: 54px; }
+      .freq { display: flex; height: 60px; }
       .dock .hop { height: 34px; }
       .hook__go { margin-top: 18px; }
     }
-    @media (max-width: 600px) and (max-height: 655px) and (orientation: portrait) {   /* a short phone: the same panel, a size down */
+    @media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {   /* a short phone: the same panel, a size down. 700, not 655, since the panel grew 40px for its taller fader */
       .hook__text { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
       .dock { zoom: .8; margin-top: 16px; }
       .hook__go { margin-top: 14px; }
@@ -177,6 +197,7 @@
       .hook__inner { flex-flow: row wrap; justify-content: center; align-items: center; column-gap: 20px; }
       .hook__text { flex-basis: 100%; max-width: 22em; }
       .dock { zoom: .66; margin-top: 18px; }
+      .fader { --u: 1px; height: 60px; } .switch { --pad-y: 12px; align-content: start; } .readout { padding-block: 12px; } .freq { height: 50px; padding-bottom: 9px; } .state { --lamp-drop: 43px; }   /* the three legends on one line, 12px down */   /* no height to spare sideways: the panel and its fader stay short */
       .hook__go { margin-top: 18px; }
     }
     @media (prefers-reduced-motion: reduce) { .dock { transform: none; transition: opacity 200ms ease-out; } .toggle__thumb, .dock .hop { transition: none; } }
@@ -196,6 +217,7 @@
             </button>
             <span class="state" aria-hidden="true"><span class="lamp"></span>On</span>
           </div>
+          <span class="dock__sep dock__sep--switch"></span>
           <div class="switch__part switch__vol">
             <span class="cap cap--vol" aria-hidden="true">Vol</span>
             <div class="fader" id="vol" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
@@ -219,6 +241,7 @@
         </div>
         <span class="dock__sep dock__sep--far"></span>
         <div class="readout">
+          <span class="cap" aria-hidden="true">Freq</span>
           <div class="freq" aria-hidden="true"><number-flow id="hz">440</number-flow><small>Hz</small></div>
           <div class="hops">
             <button class="hop" id="prev" type="button" title="Glide to the figure below ( [ )" aria-label="Previous figure">
@@ -231,7 +254,7 @@
         </div>
       </section>
       <div class="hook__go matte matte--dark">
-        <a class="hook__cta m-key" href="work.html">Recent Work <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></a>
+        <a class="hook__cta m-key" href="work.html">Recent Work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9a1 1 0 0 0 1-1V5.061a1 1 0 0 1 1.811-.75l6.836 6.836a1.207 1.207 0 0 1 0 1.707l-6.836 6.835a1 1 0 0 1-1.811-.75V16a1 1 0 0 0-1-1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M4 9v6"/></svg></a>   <!-- the Open project key's arrow (vermilion-key.js) -->
       </div>
     </div>
   </main>
@@ -267,8 +290,9 @@
       Filings.attach(power, filings, { z: 1, face: () => ({ x: power.getAttribute('aria-checked') === 'true' ? power.offsetWidth - 25 : 3, y: 3, w: 22, h: 22, round: true }) });
       Filings.attach(knob, filings, { z: 1, pulse: false, face: () => ({ x: 5, y: 5, w: knob.offsetWidth - 10, h: knob.offsetHeight - 10, round: true }) });   // above the cap, under the grip's mark
       const vol = document.getElementById('vol');
-      Filings.attach(vol, filings, { z: 1, pulse: false, snap: true, cut: () => ({ x: 3, y: 6, w: 18, h: 2 }),
-        face: () => ({ x: 3, y: (vol.offsetHeight - 14) * (1 - (vol.getAttribute('aria-valuenow') / 100)), w: vol.offsetWidth - 6, h: 14 }) });
+      const volCap = vol.querySelector('.fader__cap'), capU = () => volCap.offsetHeight / 27;   // the cap is 27 units along its travel, with the index line in a channel across rows 12 to 14
+      Filings.attach(vol, filings, { z: 1, pulse: false, snap: true, cut: () => ({ x: 0, y: 12 * capU(), w: volCap.offsetWidth, h: 3 * capU() }),
+        face: () => ({ x: volCap.offsetLeft, y: (vol.offsetHeight - volCap.offsetHeight) * (1 - (vol.getAttribute('aria-valuenow') / 100)), w: volCap.offsetWidth, h: volCap.offsetHeight }) });
     }
   </script>
   <script>
@@ -824,7 +848,13 @@
     // ---- the volume fader, beside the switch: the plate's tone and the hiss of its sand follow it; the booms of a press on the plate don't. Drag the cap or press
     //      anywhere on the slot, the arrow keys, the wheel, or type the level under it --
     const fader = $('vol'), volNum = $('vol-num');
-    function setVol(v, typed) {
+    // The cap has a little friction under a drag: it doesn't jump to the pointer, it is pulled there, closing most of the
+    // gap in VOL_DRAG ms, so a quick move leaves it a touch behind and it settles as the hand stops. The level follows
+    // the cap. Keys, the wheel and a typed number set it at once, and so does a drag under reduced motion.
+    const VOL_DRAG = 55;
+    let volTo = null, volRaf = 0, volT = 0;                          // where a drag is pulling the cap to, while it is on its way
+    function setVol(v, typed, pulled) {
+      if (!pulled) volTo = null;                                    // set any other way, a pull under way is dropped
       vol = Math.min(100, Math.max(0, v));
       fader.style.setProperty('--v', vol / 100);
       fader.setAttribute('aria-valuenow', String(Math.round(vol)));
@@ -832,7 +862,21 @@
       if (audio) audio.level.gain.setTargetAtTime(volGain(), audio.ctx.currentTime, 0.02);
     }
     const faderCap = fader.querySelector('.fader__cap');
-    const volAt = (e) => { const r = fader.getBoundingClientRect(), cap = faderCap.getBoundingClientRect().height; setVol(Math.round((1 - (e.clientY - r.top - cap / 2) / (r.height - cap)) * 100)); };
+    const volStep = (t) => {
+      volRaf = 0;
+      if (volTo === null) return;
+      const gap = volTo - vol, k = 1 - Math.exp(-(t - volT) / VOL_DRAG);
+      volT = t;
+      if (Math.abs(gap) < 0.4) { setVol(volTo); return; }           // there: it stops on the whole number
+      setVol(vol + gap * k, false, true);
+      volRaf = requestAnimationFrame(volStep);
+    };
+    const volPull = (v) => {
+      if (reduced) { setVol(v); return; }
+      volTo = v;
+      if (!volRaf) { volT = performance.now(); volRaf = requestAnimationFrame(volStep); }
+    };
+    const volAt = (e) => { const r = fader.getBoundingClientRect(), cap = faderCap.getBoundingClientRect().height; volPull(Math.min(100, Math.max(0, Math.round((1 - (e.clientY - r.top - cap / 2) / (r.height - cap)) * 100)))); };
     fader.addEventListener('pointerdown', (e) => { fader.setPointerCapture(e.pointerId); fader.focus({ preventScroll: true }); volAt(e); e.preventDefault(); });
     fader.addEventListener('pointermove', (e) => { if (fader.hasPointerCapture(e.pointerId)) volAt(e); });
     fader.addEventListener('wheel', (e) => { e.preventDefault(); setVol(Math.round(vol - Math.sign(e.deltaY) * (e.shiftKey ? 10 : 2))); }, { passive: false });

@@ -178,9 +178,9 @@
       });
       root.querySelectorAll('.m-fader' + ok).forEach((el) => {                        // the thumb, wherever it has been dragged or set to
         if (ironed.has(el) || !el.parentElement) return; ironed.add(el);
-        const T = { w: 16, h: 26 };                                                    // the thumb's size in matte.css
+        const T = { w: 36, h: 20 };                                                    // the cap's size in matte.css
         const f = Filings.attach(el, iron, { host: el.parentElement, z: 1, snap: true,   // a press throws the iron back, as on a key, and holds it off while dragging
-          cut: () => ({ x: T.w * 0.43 - 0.5, y: 0, w: T.w * 0.14 + 1, h: T.h }),     // the white centre line (43% to 57% of the thumb in matte.css), with half a px either side, stays on top
+          cut: () => ({ x: 16, y: 0, w: 4, h: T.h }),                                  // the white index line (17 to 19px across the cap) and the channel either side of it stay on top
           face: () => {
           const min = Number(el.min || 0), max = Number(el.max || 100), u = max > min ? (Number(el.value) - min) / (max - min) : 0;
           return { x: Math.min(1, Math.max(0, u)) * (el.offsetWidth - T.w), y: (el.offsetHeight - T.h) / 2, w: T.w, h: T.h };

@@ -63,6 +63,12 @@
     return { dark: { ...DARK, ...shared }, light: { ...LIGHT, ...light } };
   }
   const OFF = 'off';
+  // The eases below (the field coming and going, a filing standing, turning and being drawn in, the face sliding) were
+  // written as a share of the gap closed per frame, and tuned on a 240Hz screen. Counted per frame they ran at a quarter
+  // of that speed on a 60Hz phone, so each is now the share closed in the time a 240Hz frame takes: ease(share, frames)
+  // is the share closed over that many such frames, whatever the screen's own rate.
+  const TUNED = 1000 / 240;
+  const ease = (share, frames) => 1 - Math.pow(1 - share, frames);
   const REF = 260 * 76;                                            // the key the count is tuned on
   const MARGIN = 44;                                               // room round the element for spikes that lean over its edge
   const WAVE = 22, FAR = 340;                                      // the pulse ring's thickness, and how far it gets before it has faded out
@@ -127,12 +133,12 @@
       const now = `${el.offsetLeft + EW / 2}px ${el.offsetTop + EH / 2}px`;
       if (now !== at) { at = now; [cv.style.left, cv.style.top] = now.split(' '); }
     }
-    function place(snap) {                                           // find the face; true while it is still sliding to where it should be
+    function place(snap, n = 1) {                                           // find the face; true while it is still sliding to where it should be
       const f = opts.face ? opts.face(el) : { x: 0, y: 0, w: EW, h: EH };
       if (f.w !== W || f.h !== H) { W = f.w; H = f.h; seeded = -1; }
       round = !!f.round;
       if (snap) { fx = f.x; fy = f.y; return false; }
-      fx += (f.x - fx) * 0.3; fy += (f.y - fy) * 0.3;
+      fx += (f.x - fx) * ease(0.3, n); fy += (f.y - fy) * ease(0.3, n);
       if (Math.abs(f.x - fx) + Math.abs(f.y - fy) < 0.1) { fx = f.x; fy = f.y; return false; }
       return true;
     }
@@ -160,7 +166,8 @@
       tick(seen && now - seen < 200 ? now - seen : 16); seen = now;
     }
     function tick(dt) {
-      const sliding = held || opts.snap ? place(true) : place(false);
+      const n = dt / TUNED;                                          // this step, in frames of the screen the eases were tuned on
+      const sliding = held || opts.snap ? place(true) : place(false, n);
       lay();
       if (!W || !H) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); return; }   // no face just now: nothing shows
       if (!finish) mode();
@@ -169,7 +176,7 @@
       if (shaded !== shadeKey()) shades();
       clock += dt;
       const k = dt / 16.7;
-      magnet.power += ((magnet.on ? 1 : 0) - magnet.power) * (magnet.on ? 0.22 : 0.07);
+      magnet.power += ((magnet.on ? 1 : 0) - magnet.power) * ease(magnet.on ? 0.22 : 0.07, n);
       const R = m.reach, L = m.length;
       for (const p of pulses) {
         if (p.holding) { p.x = magnet.x; p.y = magnet.y; }                   // while the button is down the reversed magnet follows the pointer
@@ -207,15 +214,16 @@
         if (kick > 0.05) busy = true;
         const thrown = hit > s;                                              // the ring has hold of it, not the magnet
         const aim = Math.max(s, hit);
-        f.up += (aim - f.up) * (aim > f.up ? (thrown ? 0.6 : f.quick) : f.quick * 0.3);   // stands up quickly, lies down slowly
+        f.up += (aim - f.up) * ease(aim > f.up ? (thrown ? 0.6 : f.quick) : f.quick * 0.3, n);   // stands up quickly, lies down slowly
         if (f.up > 0.004) {
           busy = true;
           let turn = (thrown ? Math.atan2(hy, hx) : Math.atan2(dy, dx)) + f.lean - f.ang;   // swing round to point away from the magnet, or from the press
-          turn = Math.atan2(Math.sin(turn), Math.cos(turn)); f.ang += turn * (thrown ? 0.6 : 0.25);
+          turn = Math.atan2(Math.sin(turn), Math.cos(turn)); f.ang += turn * ease(thrown ? 0.6 : 0.25, n);
         }
         const tilt = thrown ? 1 : Math.min(1, d / (R * 0.42));               // upright under the magnet, leaning further out
         const want = m.pull * f.up * tilt;
-        f.ox += (-dx / d * want - f.ox) * 0.18; f.oy += (-dy / d * want - f.oy) * 0.18;
+        const draw = ease(0.18, n);
+        f.ox += (-dx / d * want - f.ox) * draw; f.oy += (-dy / d * want - f.oy) * draw;
         const x = f.x + f.ox + f.kx, y = f.y + f.oy + f.ky;
         if (f.up < 0.03) {                                                   // lying flat: a speck in the paint, quiet until the field stirs it
           if (m.rest <= 0 && f.up <= 0) continue;
@@ -294,11 +302,12 @@
   addEventListener('dragend', () => { for (const i of all) i.release(); });   // a dragged link sends no pointerup
   // A finger has no hover, so it is the magnet while it is on the glass: a tap brings the filings up under it, and a
   // finger dragged across the page raises them on each button it passes over. Touch events, not pointer events: those
-  // stop the moment the page starts to scroll, and these keep coming. The field lingers a moment after the finger
-  // lifts, so a quick tap still shows. No pulse: on a phone the press and the lift are the same gesture.
+  // stop the moment the page starts to scroll, and these keep coming. The field goes as the finger lifts, as it does
+  // when a pointer leaves (TOUCH_HOLD, ms, would keep it on a moment longer; it was 420). No pulse: on a phone the press and the lift are the same gesture.
+  const TOUCH_HOLD = 0;
   let lifted = 0;
   const finger = (e) => { const t = e.touches[0]; if (!t) return; clearTimeout(lifted); for (const i of all) i.move(t.clientX, t.clientY); };
-  const unfinger = (e) => { if (e.touches.length) return; clearTimeout(lifted); lifted = setTimeout(() => { for (const i of all) i.leave(); }, 420); };
+  const unfinger = (e) => { if (e.touches.length) return; clearTimeout(lifted); const go = () => { for (const i of all) i.leave(); }; if (TOUCH_HOLD) lifted = setTimeout(go, TOUCH_HOLD); else go(); };
   addEventListener('touchstart', finger, { passive: true }); addEventListener('touchmove', finger, { passive: true });
   addEventListener('touchend', unfinger, { passive: true }); addEventListener('touchcancel', unfinger, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { for (const i of all) i.leave(); });

@@ -84,10 +84,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dropdowns.fo
     toggle.className = 'dropdown__theme';
     toggle.innerHTML = '<span>Light mode</span><span class="dropdown__lamp" aria-hidden="true"></span>';
     li.append(toggle);
-    const seam = document.createElement('li');
-    seam.className = 'dropdown__seam';
-    seam.setAttribute('role', 'presentation');
-    menu.prepend(li, seam);
+    menu.prepend(li);
     key.remove();
   }
   const sync = () => toggle.setAttribute('aria-pressed', root.dataset.theme === 'light');

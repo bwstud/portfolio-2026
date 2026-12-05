@@ -1,8 +1,9 @@
-/* The vermilion key's settings. vermilion-key.css draws the key from --vk-* properties; this sets them, from the
+/* The vermilion key, Matte's primary action (the rule is at the top of vermilion-key.css), and its settings.
+   vermilion-key.css draws the key from --vk-* properties; this sets them, from the
    version the Button Lab has put on the site (vermilion-key-versions.js). A version holds two whole sets, one for
    the dark finish and one for the light, and nothing is shared between them.
 
-   VermilionKey.make(text)      a key: the button, its lit edge and halo, the arrow, the spot kept on the pointer
+   VermilionKey.make(text)      a key (.m-action): the button, its lit edge and halo, the arrow, the spot kept on the pointer
    VermilionKey.activeConfig()  { dark, light }, the version on the site, every property filled in
    VermilionKey.apply(config)   write a config to the page (the lab calls it as the faders move)
    VermilionKey.normalize(c)    a saved config, with anything missing taken from the defaults */
@@ -48,7 +49,7 @@
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9a1 1 0 0 0 1-1V5.061a1 1 0 0 1 1.811-.75l6.836 6.836a1.207 1.207 0 0 1 0 1.707l-6.836 6.835a1 1 0 0 1-1.811-.75V16a1 1 0 0 0-1-1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M4 9v6"/></svg>';
   function make(text) {
     const key = document.createElement('button'), label = document.createElement('span'), halo = document.createElement('span');
-    key.className = 'bay__open'; key.type = 'button';
+    key.className = 'bay__open m-action'; key.type = 'button';   // .m-action is its Matte name; .bay__open is what the Work page places it by
     label.className = 'glow'; label.textContent = text;
     halo.className = 'glow__halo'; halo.setAttribute('aria-hidden', 'true'); label.prepend(halo);
     label.insertAdjacentHTML('beforeend', ARROW);

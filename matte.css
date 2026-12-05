@@ -340,16 +340,27 @@
 .m-push[aria-pressed="true"] > .m-led, .m-push[aria-checked="true"] > .m-led { scale: 0.9; }
 .m-push:active::before, .m-push:active > .m-led { scale: 0.86; transition-duration: var(--m-press); }   /* a finger pushes it just past its resting depth */
 
-/* ---- Fader: a native range input dressed as a slot and a cap with a white line ---- */
-.m-fader { appearance: none; -webkit-appearance: none; width: 168px; height: 28px; margin: 0; background: none; cursor: grab; touch-action: none; }
+/* ---- Fader: a native range input dressed as a slot and a rockered cap, seen from straight overhead. The cap is 36 by
+        20, the long side along its travel. From above its outline is a plain rectangle, so the rocker is all in the light:
+        the face is dished, both ends standing up into the light and the middle, where the white index line crosses
+        it, lying in shade. Four grip ridges are cut across each half. matte.js lays the iron filings over the face
+        from the same sizes (its T). ---- */
+.m-fader { appearance: none; -webkit-appearance: none; width: 168px; height: 28px; margin: 0; background: none; cursor: grab; touch-action: none;
+  --m-fader-groove: rgb(0 0 0 / calc(0.5 * var(--m-shade) + 0.08));                    /* a cut between two ridges */
+  --m-fader-ridge: rgb(255 255 255 / calc(0.03 + 0.04 * var(--m-gloss)));              /* the lit shoulder of a ridge */
+  --m-fader-cap:
+    linear-gradient(90deg, transparent 17px, var(--m-mark) 17px 19px, transparent 19px),                                               /* the index line */
+    linear-gradient(90deg, transparent 16px, rgb(0 0 0 / calc(0.45 * var(--m-shade))) 16px 17px, transparent 17px 19px, rgb(0 0 0 / calc(0.45 * var(--m-shade))) 19px 20px, transparent 20px),   /* the channel it is set in */
+    repeating-linear-gradient(90deg, var(--m-fader-groove) 0 1px, var(--m-fader-ridge) 1px 2px, transparent 2px 3px) 3px 0 / 11px 100% no-repeat,    /* ridges, left half */
+    repeating-linear-gradient(270deg, var(--m-fader-groove) 0 1px, var(--m-fader-ridge) 1px 2px, transparent 2px 3px) 22px 0 / 11px 100% no-repeat,  /* and right */
+    linear-gradient(90deg, rgb(255 255 255 / calc(0.03 + 0.03 * var(--m-gloss))), transparent 28%, rgb(0 0 0 / calc(0.5 * var(--m-shade))) 45% 55%, transparent 72%, rgb(255 255 255 / calc(0.03 + 0.03 * var(--m-gloss)))),   /* the dish */
+    linear-gradient(180deg, color-mix(in srgb, var(--m-cap-hi) 40%, var(--m-cap)), var(--m-cap));   /* a shade under a key's face: the ridges and the dish's lit ends bring it back level with the other controls */
+  --m-fader-cast: 0 1px 0 rgb(255 255 255 / calc(0.16 * var(--m-gloss))) inset, 0 0 0 1px var(--m-edge), 0 4px 7px rgb(0 0 0 / calc(0.7 * var(--m-shade))); }
+.m-fader:active { cursor: grabbing; }
 .m-fader::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--m-well); box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.9 * var(--m-shade))) inset, 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))); }
 .m-fader::-moz-range-track { height: 6px; border-radius: 3px; background: var(--m-well); box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.9 * var(--m-shade))) inset, 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))); }
-.m-fader::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 26px; margin-top: -10px; border-radius: 3px;
-  background: linear-gradient(90deg, transparent 43%, var(--m-mark) 43% 57%, transparent 57%), linear-gradient(180deg, var(--m-cap-hi), var(--m-cap));
-  box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.16 * var(--m-gloss))) inset, 0 0 0 1px var(--m-edge), 0 4px 6px rgb(0 0 0 / calc(0.7 * var(--m-shade))); }
-.m-fader::-moz-range-thumb { width: 16px; height: 26px; border: 0; border-radius: 3px;
-  background: linear-gradient(90deg, transparent 43%, var(--m-mark) 43% 57%, transparent 57%), linear-gradient(180deg, var(--m-cap-hi), var(--m-cap));
-  box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.16 * var(--m-gloss))) inset, 0 0 0 1px var(--m-edge), 0 4px 6px rgb(0 0 0 / calc(0.7 * var(--m-shade))); }
+.m-fader::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 20px; margin-top: -7px; border-radius: 3px; background: var(--m-fader-cap); box-shadow: var(--m-fader-cast); }
+.m-fader::-moz-range-thumb { width: 36px; height: 20px; border: 0; border-radius: 3px; background: var(--m-fader-cap); box-shadow: var(--m-fader-cast); }
 
 /* ---- Meter: a row of segments; the last few run in the accent. matte.js fills it from data-segments. ---- */
 .m-meter { display: inline-flex; gap: 3px; padding: 5px 6px; border-radius: var(--m-radius-well); background: var(--m-meter);
@@ -444,6 +455,9 @@ select.m-input { appearance: none; -webkit-appearance: none; padding-right: 30px
 
 /* =====================================================================================================
    Actions: the key in its ranks. One primary per panel; quiet for the least important.
+   A page's clear primary action is not a rank of this key: it is the vermilion key, .m-action, drawn by
+   vermilion-key.css and built with VermilionKey.make() (vermilion-key.js). Use it wherever a page has a clear
+   primary action (Open project on a Work record).
    ===================================================================================================== */
 .matte .m-key--lg { height: 36px; padding: 0 18px; font-size: var(--m-text-legend-lg); }
 .matte .m-key--primary { background: linear-gradient(180deg, var(--m-primary-hi), var(--m-primary-lo)); color: var(--m-primary-fg); }

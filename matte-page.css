@@ -55,7 +55,7 @@
   .rail-collapsed .nav .chip { font-size: 0; letter-spacing: 0; }   /* the label goes; the lamp and the icon (sized in px) stay */
   .rail-collapsed .nav .chip .chip__label { display: none; }
   .rail-opening .nav .chip { color: transparent; transition: none; }   /* unfolding: the labels wait for the room, then fade in */
-  .nav .chip.nav__fold { display: inline-flex; width: var(--chip-h); padding: 0; justify-content: center; margin-top: auto; }
+  .nav .chip.nav__fold { display: inline-flex; margin-top: auto; }   /* the size of every other key in the rail */
   .nav .nav__fold ~ .dropdown--controls { margin-top: 0; }
   .nav__fold .fold-open, .rail-collapsed .nav__fold .fold-close { display: none; }
   .rail-collapsed .nav__fold .fold-open { display: block; }
@@ -78,8 +78,9 @@
   /* the column starts one --space-4 past the hairline, the same gap as between the rail's buttons and the hairline */
   .home, .foot-col { max-width: none; margin-left: calc(var(--space-5) + var(--rail-w) + var(--space-4) + 1px); margin-right: 0;
     padding-left: var(--space-4); padding-right: var(--space-5); }
-  /* Folded, those two give up the lamp's room: each hugs its icon, with a key's usual padding, at the right edge of the keys above */
-  .rail-collapsed .nav a.chip:is([target], [download]) { width: auto; gap: 0; align-self: flex-end; }   /* no gap: the folded label is still a flex item */
+  /* Folded, those two (and the fold key and Controls below them) give up the lamp's room: each hugs its icon, with a key's usual padding, at the right edge of the keys above */
+  .rail-collapsed .nav :is(a.chip:is([target], [download]), .nav__fold, .dropdown--controls .chip) { width: auto; gap: 0; align-self: flex-end; }   /* no gap: the folded label is still a flex item. The fold key and Controls have no lamp either, and fold to the same size */
+  .rail-collapsed .nav .dropdown--controls { align-self: flex-end; }
   .rail-collapsed .nav a.chip:is([target], [download])::before { content: none; }
 }
 @media (max-width: 1099px) { .nav .nav__fold { display: none; } }   /* only the rail folds */

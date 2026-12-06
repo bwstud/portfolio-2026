@@ -51,6 +51,8 @@
     return OUTER[Math.floor(((turn + 1 / 16) % 1) * 8) % 8];         // slices centred on the clock positions
   }
 
+  window.boomName = soundAt;   // which sound a press at a point plays: the cover shapes its pulse on it (cover/pulses.js)
+
   window.boom = (x, y) => {
     const name = Number.isFinite(x) && Number.isFinite(y) ? soundAt(x, y) : NAMES[Math.floor(Math.random() * NAMES.length)];
     if (!window.boomContext()) return name;                             // no Web Audio: silent

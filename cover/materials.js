@@ -8,6 +8,13 @@
 //     (after the cursor and the pulses have pushed it about), px the point on the screen. plate(q) gives the plate's
 //     movement there and its slope; line(r) the distance in px to the nearest still line, where sand would lie.
 //
+// Rules for this menu [confirmed 2026-12-06]:
+//   - A material's name is one word. Brian: "call iron filings "Iron", call luminous filaments "Filaments", call Light
+//     rays "Rays", call Sliced waves "Slices"".
+//   - A material that uses flat colour takes it from Matte's tokens (body, vermilion, copper, print), not a palette of
+//     its own. Brian: "change the slice colors to colors derived from Matte". Kept to flat-colour materials: Filaments
+//     and Rays keep their own light.
+//
 // To add one: add an entry to LIST. The first entry (iron filings) is the default. The choice is kept in the browser; ?material=<id> picks one for a screenshot.
 (() => {
   // the figure, the same sum the cover's simulation uses: x is how far the plate moves, yz its slope per px
@@ -34,7 +41,7 @@
     #endif
     ${PLATE}
     uniform float uDpr, uTime, uDim, uFade, uGather;
-    uniform vec4 uRect; uniform vec3 uMouse; uniform vec2 uKey; uniform vec4 uPulse[4];
+    uniform vec4 uRect; uniform vec3 uMouse; uniform vec2 uKey; uniform vec4 uPulse[8]; uniform float uBand[8];
     uniform sampler2D uStir; uniform vec3 uStirSize;               // the air the cursor has stirred: how far it has carried each point, and the size of that map in px (z: in use)
     float line(vec3 r) { return abs(r.x) / (length(r.yz) + 0.0015); }
     float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -50,9 +57,9 @@
     vec2 warp(vec2 q) {
       if (uStirSize.z > 0.5) q -= (texture2D(uStir, q / uStirSize.xy).rg - 128.0 / 255.0) * (255.0 / 127.0 * 150.0);   // carried along in the cursor's wake
       if (uMouse.z > 0.5) { vec2 d = q - uMouse.xy; float l = length(d) + 0.001, f = max(0.0, 1.0 - l / 170.0); q -= d / l * f * f * 70.0; }
-      for (int i = 0; i < 4; i++) {
+      for (int i = 0; i < 8; i++) {
         vec4 P = uPulse[i];
-        if (P.w > 0.0) { vec2 d = q - P.xy; float l = length(d) + 0.001, s = (l - P.z) / 90.0; if (abs(s) < 1.0) q -= d / l * P.w * (1.0 - s * s) * 26.0; }
+        if (P.w > 0.0) { vec2 d = q - P.xy; float l = length(d) + 0.001, s = (l - P.z) / uBand[i]; if (abs(s) < 1.0) q -= d / l * P.w * (1.0 - s * s) * 26.0; }
       }
       return q;
     }`;

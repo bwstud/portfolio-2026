@@ -173,37 +173,53 @@
       .hook__go { margin-top: 22px; }
     }
     @media (max-width: 380px) { .freq { display: none; } }
-    /* A phone held upright. The sentence comes down to a reading size, and the panel is two by two at full size, so
-       every control is large enough for a thumb: the volume fader, tall, over the sound switch on the left; the knob,
-       larger, over the frequency window and its keys on the right. A seam runs each way between them. */
+    /* A phone held upright. The sentence comes down to a reading size, and the panel is two rows, so it covers little of
+       the plate: the sound switch, the knob and the frequency window with its keys in a row, at full size for a thumb,
+       and under them, across a seam, the volume fader lying on its side between its legend and its level. */
     @media (max-width: 600px) and (orientation: portrait) {
       .hook { padding-top: calc(60px + env(safe-area-inset-top)); }   /* clear of the Materials and Tone keys */
       .hook__text { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
       .hook__name { font-size: .8em; }
-      .dock { zoom: 1; margin-top: 20px; display: inline-grid; grid-template-columns: auto 2px auto; grid-template-rows: 216px 2px auto; }
+      .dock { zoom: 1; margin-top: 20px; display: inline-grid; grid-template-columns: auto 2px auto 2px auto; grid-template-rows: auto 2px auto; }
       .switch { display: contents; }
-      .switch__part { grid-row: auto; grid-template-rows: none; align-content: center; justify-items: center; gap: 10px; padding: 14px 22px; }
-      .switch__vol { grid-area: 1 / 1; grid-template-rows: auto 1fr auto; align-content: stretch; }
-      .switch__sound { grid-area: 3 / 1; align-content: start; }   /* its legend on the line of Freq across the seam; the lamp on the line of the chevrons; the switch midway */
-      .switch__sound .toggle { margin-top: var(--sound-gap); } .switch__sound .state { margin-top: var(--sound-gap); }
-      .switch__sound { --sound-gap: 18.4px; }
+      .switch__part { grid-row: auto; grid-template-rows: none; }
+      /* its legend on the line of Freq, the lamp on the line of the chevrons, the switch midway */
+      .switch__sound { grid-area: 1 / 1; grid-template-rows: auto 1fr auto; justify-items: center; padding: 16px 14px; }
       .switch__sound .toggle { grid-area: auto; }
-      .state { grid-area: auto; align-self: auto; translate: none; justify-self: center; }
-      .knob-wrap { grid-area: 1 / 3; place-self: center; margin: 0; zoom: 1.18; }
-      .readout { grid-area: 3 / 3; padding: 14px 16px; }
-      .dock__sep { grid-area: 1 / 2 / 4 / 3; }
-      .dock__sep--far, .dock__sep--switch { display: none; }   /* the fader is over the switch here, with the seam across the panel between them */
-      .dock__sep--row { display: block; grid-area: 2 / 1 / 3 / 4; width: auto; height: 2px; background: linear-gradient(180deg, #0a0a0a 50%, rgba(255, 255, 255, 0.055) 50%); }
-      .fader { --u: 1.6667px; width: 40px; height: 100%; }   /* a larger cap again, 45px along its travel and 25 across */
-      .fader__fill { height: calc(var(--v) * var(--travel) + 6px); }
-      .toggle { zoom: 1.15; }
-      .freq { display: flex; height: 60px; }
-      .dock .hop { height: 34px; }
+      .state { grid-area: auto; align-self: auto; translate: none; justify-self: center; margin-bottom: 14px; }
+      .knob-wrap { grid-area: 1 / 3; place-self: center; margin: 8px 6px; }
+      .readout { grid-area: 1 / 5; padding: 16px 12px; }
+      .freq { display: flex; width: 104px; height: 60px; }
+      .dock .hop { height: 32px; }
+      .dock__sep { grid-area: 1 / 2; }
+      .dock__sep--far { grid-area: 1 / 4; }
+      .dock__sep--switch { display: none; }
+      .dock__sep--row { display: block; grid-area: 2 / 1 / 3 / -1; width: auto; height: 2px; background: linear-gradient(180deg, #0a0a0a 50%, rgba(255, 255, 255, 0.055) 50%); }
+      /* the fader on its side, right for louder, as Matte's own fader lies (matte.css): the light still falls from the
+         top, so the cap's dish runs end to end, both ends standing up into the light and the middle, where the index
+         line crosses it, in shade. In units of --u: 27 along its travel, 15 across, 45 by 25px here. */
+      .switch__vol { grid-area: 3 / 1 / 4 / -1; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 10px 14px 10px 16px; }
+      .fader { --u: 1.6667px; justify-self: stretch; width: auto; height: 40px; }
+      .fader::before { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 6px; margin: -3px 0 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) inset, 0 0 0 1px #050505 inset, 0 1px 0 rgba(255, 255, 255, 0.08); }
+      .fader__fill { left: 3px; bottom: auto; top: 50%; width: calc(var(--v) * var(--travel) + 6px); height: 2px; margin: -1px 0 0; }
+      .fader__cap { left: calc(var(--v) * var(--travel)); bottom: auto; top: 50%; width: var(--cap); height: calc(15 * var(--u)); margin: calc(-7.5 * var(--u)) 0 0;
+        background:
+          linear-gradient(90deg, transparent calc(12 * var(--u)), rgba(0, 0, 0, 0.5) calc(12 * var(--u)) calc(13 * var(--u)), transparent calc(13 * var(--u)) calc(14 * var(--u)), rgba(0, 0, 0, 0.5) calc(14 * var(--u)) calc(15 * var(--u)), transparent calc(15 * var(--u))),   /* the channel the index line is set in */
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0 var(--u), rgba(255, 255, 255, 0.07) var(--u) calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(3 * var(--u))) calc(1 * var(--u)) 0 / calc(11 * var(--u)) 100% no-repeat,    /* ridges, left half */
+          repeating-linear-gradient(270deg, rgba(0, 0, 0, 0.55) 0 var(--u), rgba(255, 255, 255, 0.07) var(--u) calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(3 * var(--u))) calc(15 * var(--u)) 0 / calc(11 * var(--u)) 100% no-repeat,  /* and right */
+          linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 28%, rgba(0, 0, 0, 0.4) 45% 55%, transparent 72%, rgba(255, 255, 255, 0.06)),   /* the dish */
+          linear-gradient(180deg, #313132, #212122); }
+      .fader__cap::after { left: calc(13 * var(--u)); right: auto; top: 0; bottom: 0; width: var(--u); height: auto; }
+      .cap--vol, .vol-num { justify-self: auto; }
       .hook__go { margin-top: 18px; }
     }
-    @media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {   /* a short phone: the same panel, a size down. 700, not 655, since the panel grew 40px for its taller fader */
+    /* narrower phones: the same panel, a size down, so its row of three fits between the page's margins */
+    @media (max-width: 389px) and (orientation: portrait) { .dock { zoom: .92; } }
+    @media (max-width: 339px) and (orientation: portrait) { .dock { zoom: .8; } }
+    @media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {   /* a short phone: the sentence a size down */
       .hook__text { font-size: clamp(1.25rem, 5.6vw, 1.5rem); }
-      .dock { zoom: .8; margin-top: 16px; }
+      .dock { margin-top: 16px; }
       .hook__go { margin-top: 14px; }
     }
     @media (max-height: 520px) and (orientation: landscape) {
@@ -293,6 +309,7 @@
   <script src="cover/dissolve-versions.js"></script>
   <script src="cover/dissolve.js"></script>
   <script src="cover/boom.js"></script>
+  <script src="cover/pulses.js"></script>           <!-- what each click sound is like, measured (tools/make-pulses.mjs): its pulse takes after it -->
   <script src="halftone.js"></script>          <!-- for its cursor wake (Halftone.stir), which the vapor rides -->
   <script src="cover/voice-versions.js"></script>   <!-- the voice the plate starts with, set in the Tone Lab -->
   <script src="cover/drones/index.js"></script>      <!-- the recorded voices, if any have been made (tools/make-drones.mjs) -->
@@ -312,9 +329,14 @@
       Filings.attach(power, filings, { z: 1, face: () => ({ x: power.getAttribute('aria-checked') === 'true' ? power.offsetWidth - 25 : 3, y: 3, w: 22, h: 22, round: true }) });
       Filings.attach(knob, filings, { z: 1, pulse: false, face: () => ({ x: 5, y: 5, w: knob.offsetWidth - 10, h: knob.offsetHeight - 10, round: true }) });   // above the cap, under the grip's mark
       const vol = document.getElementById('vol');
-      const volCap = vol.querySelector('.fader__cap'), capU = () => volCap.offsetHeight / 27;   // the cap is 27 units along its travel, with the index line in a channel across rows 12 to 14
-      Filings.attach(vol, filings, { z: 1, pulse: false, snap: true, cut: () => ({ x: 0, y: 12 * capU(), w: volCap.offsetWidth, h: 3 * capU() }),
-        face: () => ({ x: volCap.offsetLeft, y: (vol.offsetHeight - volCap.offsetHeight) * (1 - (vol.getAttribute('aria-valuenow') / 100)), w: volCap.offsetWidth, h: volCap.offsetHeight }) });
+      // the cap is 27 units along its travel, with the index line in a channel across units 12 to 14. It travels up
+      // and down, or, on an upright phone, where the fader lies on its side, left and right
+      const volCap = vol.querySelector('.fader__cap'), lying = () => vol.offsetWidth > vol.offsetHeight;
+      const capU = () => (lying() ? volCap.offsetWidth : volCap.offsetHeight) / 27, volV = () => vol.getAttribute('aria-valuenow') / 100;
+      Filings.attach(vol, filings, { z: 1, pulse: false, snap: true,
+        cut: () => (lying() ? { x: 12 * capU(), y: 0, w: 3 * capU(), h: volCap.offsetHeight } : { x: 0, y: 12 * capU(), w: volCap.offsetWidth, h: 3 * capU() }),
+        face: () => (lying() ? { x: (vol.offsetWidth - volCap.offsetWidth) * volV(), y: volCap.offsetTop, w: volCap.offsetWidth, h: volCap.offsetHeight }
+          : { x: volCap.offsetLeft, y: (vol.offsetHeight - volCap.offsetHeight) * (1 - volV()), w: volCap.offsetWidth, h: volCap.offsetHeight }) });
     }
   </script>
   <script>
@@ -462,7 +484,41 @@
     addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; } });
     document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; });
     window.boomOn?.(window, (e) => !e.target.closest?.('a, button, .mats, .dock'));   // the same presses that send a pulse
-    const pulse = (x, y) => { pulses.push({ x, y, t: performance.now() }); if (pulses.length > 4) pulses.shift(); };
+    // A pulse takes after the sound its click plays (cover/pulses.js, measured from the files by tools/make-pulses.mjs):
+    //   - one ring for each rise in the sound's loudness, sent at that moment: a hit is one ring, a rumble that comes
+    //     in waves is several. The slower the rise, the wider and softer its ring.
+    //   - the higher the sound, the quicker and narrower its rings, as bending waves are in a real plate. There the
+    //     speed goes as the square root of the pitch; PITCH_POWER pushes that a little, so it shows.
+    // The plain ring every click used to send is the middle of the range, and what a click with no sound gets.
+    const PULSE_SPEED = 1100, PULSE_BAND = 90, PITCH_POWER = 0.75;
+    const PLAIN = [{ at: 0, speed: PULSE_SPEED, band: PULSE_BAND, gain: 1 }];
+    const ringsOf = (() => {
+      const shapes = window.PULSE_SHAPES || {}, all = Object.values(shapes), made = {};
+      const mid = all.length ? Math.exp(all.reduce((s, v) => s + Math.log(v.hz), 0) / all.length) : 1;   // the middle pitch of the set
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      return (name) => {
+        const shape = shapes[name];
+        if (!shape) return PLAIN;
+        if (made[name]) return made[name];
+        const k = clamp((shape.hz / mid) ** PITCH_POWER, 0.6, 1.6), speed = PULSE_SPEED * k;
+        return (made[name] = shape.rings.map(([at, size, rise]) => {
+          const band = Math.min(320, PULSE_BAND / k + rise * speed / 2);
+          // a ring that passes a grain sooner pushes a little harder and one that lingers a little softer, so each moves the sand about as far
+          return { at, speed, band, gain: size * clamp(Math.sqrt((PULSE_BAND / PULSE_SPEED) / (band / speed)), 0.5, 1.4) };
+        }));
+      };
+    })();
+    const pulse = (x, y) => { pulses.push({ x, y, t: performance.now(), rings: ringsOf(window.boomName?.(x, y)) }); if (pulses.length > 4) pulses.shift(); };
+    // the rings in flight, as x, y, radius, strength (fading as they spread), band: five numbers each
+    const ringsNow = (now, far, out) => {
+      for (const p of pulses) for (const g of p.rings || PLAIN) {
+        const age = (now - p.t) / 1000 - g.at;
+        if (age < 0) continue;
+        const r = age * g.speed;
+        if (r < far) out.push(p.x, p.y, r, g.gain * Math.max(0, 1 - r / far) ** 1.5, g.band);
+      }
+      return out;
+    };
     // The crosshair answers the press too: light runs out from its centre along the four arms (.xhair, in the styles).
     const xhair = (() => {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
@@ -594,16 +650,12 @@
     if (inLab) window.coverLab = { play() { endLeave(); startLeave(); } };   // the lab's Play key
 
     // ---- sand ------------------------------------------------------------------------------
-    const REST = 0.11, DAMP = 0.86, HEAL = 0.004, RUSH = 0.02, PULSE = 2.9, MOUSE_R = 130, PULSE_SPEED = 1100, PULSE_BAND = 90;
+    const REST = 0.11, DAMP = 0.86, HEAL = 0.004, RUSH = 0.02, PULSE = 2.9, MOUSE_R = 130;
     const WANDER = (1 - DAMP) / DAMP;                       // a nudge to a grain's speed carries it this many times less far than the same nudge to its place
     function step(k, now) {
       const G = grainOf(mat), K = 0.07 * S * G.pull, wander = WANDER * G.wander, inv = 1 / CELL, mr = finger ? Math.min(MOUSE_R, 0.24 * Math.min(W, H)) : MOUSE_R, R2 = mr * mr;
       const far = Math.hypot(W, H);
-      const live = [];
-      for (const p of pulses) {
-        const r = (now - p.t) / 1000 * PULSE_SPEED;
-        if (r < far) live.push(p.x, p.y, r, PULSE * Math.max(0, 1 - r / far) ** 1.5);
-      }
+      const live = ringsNow(now, far, []);
       const damp = Math.pow(DAMP, k);
       const rushing = now < rushUntil, heal = rushing ? RUSH : HEAL, od = gather ? Math.pow(0.72, k) : rushing ? Math.pow(0.8, k) : damp;
       const g = gather && tgt && from && tgt.length === N * 2 && from.length === N * 2;
@@ -638,10 +690,10 @@
             px += dx * g; py += dy * g;
           }
         }
-        for (let q = 0; q < live.length; q += 4) {
+        for (let q = 0; q < live.length; q += 5) {
           const dx = sx - live[q], dy = sy - live[q + 1], d = Math.sqrt(dx * dx + dy * dy) + 0.001;
-          const s = (d - live[q + 2]) / PULSE_BAND;
-          if (s > -1 && s < 1) { const g = live[q + 3] * (1 - s * s) / d; px += dx * g; py += dy * g; }
+          const s = (d - live[q + 2]) / live[q + 4];
+          if (s > -1 && s < 1) { const g = PULSE * live[q + 3] * (1 - s * s) / d; px += dx * g; py += dy * g; }
         }
         if (px !== 0 || py !== 0 || ox !== 0 || oy !== 0) {
           let ovx = (ovel[ix] + (px - ox * heal) * k) * od, ovy = (ovel[iy] + (py - oy * heal) * k) * od;
@@ -925,7 +977,15 @@
       volTo = v;
       if (!volRaf) { volT = performance.now(); volRaf = requestAnimationFrame(volStep); }
     };
-    const volAt = (e) => { const r = fader.getBoundingClientRect(), cap = faderCap.getBoundingClientRect().height; volPull(Math.min(100, Math.max(0, Math.round((1 - (e.clientY - r.top - cap / 2) / (r.height - cap)) * 100)))); };
+    // on an upright phone the fader lies on its side, right for louder; everywhere else it stands, up for louder
+    const flat = matchMedia('(max-width: 600px) and (orientation: portrait)');
+    const lie = () => fader.setAttribute('aria-orientation', flat.matches ? 'horizontal' : 'vertical');
+    lie(); flat.addEventListener('change', lie);
+    const volAt = (e) => {
+      const r = fader.getBoundingClientRect(), c = faderCap.getBoundingClientRect();
+      const at = flat.matches ? (e.clientX - r.left - c.width / 2) / (r.width - c.width) : 1 - (e.clientY - r.top - c.height / 2) / (r.height - c.height);
+      volPull(Math.min(100, Math.max(0, Math.round(at * 100))));
+    };
     fader.addEventListener('pointerdown', (e) => { fader.setPointerCapture(e.pointerId); fader.focus({ preventScroll: true }); volAt(e); e.preventDefault(); });
     fader.addEventListener('pointermove', (e) => { if (fader.hasPointerCapture(e.pointerId)) volAt(e); });
     fader.addEventListener('wheel', (e) => { e.preventDefault(); setVol(Math.round(vol - Math.sign(e.deltaY) * (e.shiftKey ? 10 : 2))); }, { passive: false });
@@ -1104,9 +1164,10 @@
         gl.uniform1i(u('uStir'), 0);
         gl.uniform3f(u('uStirSize'), stirred ? wake.cols * wake.cell : 1, stirred ? wake.rows * wake.cell : 1, stirred ? 1 : 0);
         gl.uniform3f(u('uMouse'), mouse.x, mouse.y, mouse.on && !stirred ? 1 : 0);
-        const far = Math.hypot(W, H), pu = new Float32Array(16);
-        pulses.forEach((p, i) => { const r = (now - p.t) / 1000 * PULSE_SPEED; if (i < 4 && r < far) pu.set([p.x, p.y, r, Math.max(0, 1 - r / far) ** 1.5], i * 4); });
-        gl.uniform4fv(u('uPulse[0]'), pu);
+        const far = Math.hypot(W, H), pu = new Float32Array(32), bands = new Float32Array(8).fill(PULSE_BAND);
+        const flying = ringsNow(now, far, []).slice(-40);           // the shader takes eight rings: the newest
+        for (let i = 0; i * 5 < flying.length; i++) { pu.set(flying.slice(i * 5, i * 5 + 4), i * 4); bands[i] = flying[i * 5 + 4]; }
+        gl.uniform4fv(u('uPulse[0]'), pu); gl.uniform1fv(u('uBand[0]'), bands);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else {
         const G = mat.grains;

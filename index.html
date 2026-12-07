@@ -165,6 +165,7 @@
     .dock .hop:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 0 0 1px #070707, 0 1px 0 #0c0c0c, 0 2px 3px rgba(0, 0, 0, 0.5); }
     .hop svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
     .hook__inner { display: flex; flex-direction: column; align-items: center; }
+    html.is-bare .hook { display: none; }   /* the Plate Lab's "plate alone": the sentence, the panel and Recent Work are put away */
     /* Phones. The controls shrink as a whole (zoom keeps the knob's pointer maths true), and turned sideways
        the controls and Recent Work sit side by side under the sentence so everything fits on one screen. */
     @media (max-width: 600px) {
@@ -317,6 +318,8 @@
   <script src="cover/drones/index.js"></script>      <!-- the recorded voices, if any have been made (tools/make-drones.mjs) -->
   <script src="cover/voices.js"></script>           <!-- the voices the plate can sound with, and the Tone menu that picks one -->
   <script src="cover/materials.js"></script>   <!-- what the plate is covered in, and the Materials menu that picks it -->
+  <script src="cover/plate-versions.js"></script>
+  <script src="cover/plate.js"></script>       <!-- the plate's settings, as tuned in the Plate Lab; lays the saved material settings over materials.js -->
   <script src="filings-versions.js"></script>
   <script src="filings.js"></script>
   <script>
@@ -388,8 +391,10 @@
     const FIGURES = [[4, 7, 1], [3, 8, -1], [5, 8, -1], [6, 9, 1], [7, 9, -1], [4, 11, 1], [5, 11, -1], [7, 10, 1], [8, 10, 1], [6, 12, -1]];
     const NOTES = [220, 247.5, 277.2, 330, 370, 440, 495, 554.4, 660, 740];   // A major pentatonic, so the drift is easy on the ear
     const F_MIN = 200, F_MAX = 800;
-    const CYCLE = 4.8;                                        // seconds for the drift to go from one figure to the next
-    const IDLE = 3500;                                        // ms after the knob is let go before the drift takes over again
+    // the plate's settings (cover/plate.js), as the Plate Lab saved them: P.cycle, seconds for the drift to go from one
+    // figure to the next; P.idle, ms after the knob is let go before the drift takes over again; and the grains', the
+    // cursor's and the pulses' numbers further down. Read where they are used, so the lab can change them as the plate runs.
+    const P = window.Plate.activeConfig();
     const CELL = 4;                                           // field grid, in CSS px
 
     // what the plate is covered in (cover/materials.js): grains run the simulation below, fields are drawn by a shader alone
@@ -492,17 +497,19 @@
     //   - the higher the sound, the quicker and narrower its rings, as bending waves are in a real plate. There the
     //     speed goes as the square root of the pitch; PITCH_POWER pushes that a little, so it shows.
     // The plain ring every click used to send is the middle of the range, and what a click with no sound gets.
-    const PULSE_SPEED = 1100, PULSE_BAND = 90, PITCH_POWER = 0.75;
-    const PLAIN = [{ at: 0, speed: PULSE_SPEED, band: PULSE_BAND, gain: 1 }];
+    // P.pulseSpeed (px/s), P.pulseBand (px) and P.pitchPower are those numbers for a sound of middle pitch.
+    const plain = () => [{ at: 0, speed: P.pulseSpeed, band: P.pulseBand, gain: 1 }];
     const ringsOf = (() => {
-      const shapes = window.PULSE_SHAPES || {}, all = Object.values(shapes), made = {};
+      const shapes = window.PULSE_SHAPES || {}, all = Object.values(shapes); let made = {}, madeWith = '';
       const mid = all.length ? Math.exp(all.reduce((s, v) => s + Math.log(v.hz), 0) / all.length) : 1;   // the middle pitch of the set
       const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
       return (name) => {
         const shape = shapes[name];
-        if (!shape) return PLAIN;
+        if (!shape) return plain();
+        const PULSE_SPEED = P.pulseSpeed, PULSE_BAND = P.pulseBand, key = PULSE_SPEED + ' ' + PULSE_BAND + ' ' + P.pitchPower;
+        if (key !== madeWith) { made = {}; madeWith = key; }       // the lab changed a number: the rings are made again
         if (made[name]) return made[name];
-        const k = clamp((shape.hz / mid) ** PITCH_POWER, 0.6, 1.6), speed = PULSE_SPEED * k;
+        const k = clamp((shape.hz / mid) ** P.pitchPower, 0.6, 1.6), speed = PULSE_SPEED * k;
         return (made[name] = shape.rings.map(([at, size, rise]) => {
           const band = Math.min(320, PULSE_BAND / k + rise * speed / 2);
           // a ring that passes a grain sooner pushes a little harder and one that lingers a little softer, so each moves the sand about as far
@@ -513,7 +520,7 @@
     const pulse = (x, y) => { pulses.push({ x, y, t: performance.now(), rings: ringsOf(window.boomName?.(x, y)) }); if (pulses.length > 4) pulses.shift(); };
     // the rings in flight, as x, y, radius, strength (fading as they spread), band: five numbers each
     const ringsNow = (now, far, out) => {
-      for (const p of pulses) for (const g of p.rings || PLAIN) {
+      for (const p of pulses) for (const g of p.rings || plain()) {
         const age = (now - p.t) / 1000 - g.at;
         if (age < 0) continue;
         const r = age * g.speed;
@@ -628,7 +635,7 @@
       const go = () => {
         if (hold) return;
         if (!inLab) { location.href = cta.href; return; }
-        parent.dissolveLab.done((performance.now() - started) * rate);   // in the lab: report, pause, and put the cover back
+        parent.dissolveLab?.done((performance.now() - started) * rate);   // in the lab: report, pause, and put the cover back
         setTimeout(endLeave, 600);
       };
       leaving = { at: started, rate, c, fx: window.Dissolve ? Dissolve.run(dock, c, { onDone: go, hold }) : null };
@@ -652,9 +659,10 @@
     if (inLab) window.coverLab = { play() { endLeave(); startLeave(); } };   // the lab's Play key
 
     // ---- sand ------------------------------------------------------------------------------
-    const REST = 0.11, DAMP = 0.86, HEAL = 0.004, RUSH = 0.02, PULSE = 2.9, MOUSE_R = 130;
-    const WANDER = (1 - DAMP) / DAMP;                       // a nudge to a grain's speed carries it this many times less far than the same nudge to its place
+    const RUSH = 0.02;
     function step(k, now) {
+      const REST = P.rest, DAMP = P.damp, HEAL = P.heal, PULSE = P.pulse, MOUSE_R = P.mouseR, PUSH = P.mousePush;   // the Plate Lab's numbers (cover/plate.js)
+      const WANDER = (1 - DAMP) / DAMP;                     // a nudge to a grain's speed carries it this many times less far than the same nudge to its place
       const G = grainOf(mat), K = 0.07 * S * G.pull, wander = WANDER * G.wander, inv = 1 / CELL, mr = finger ? Math.min(MOUSE_R, 0.24 * Math.min(W, H)) : MOUSE_R, R2 = mr * mr;
       const far = Math.hypot(W, H);
       const live = ringsNow(now, far, []);
@@ -688,7 +696,7 @@
         if (mouse.on) {
           const dx = sx - mouse.x, dy = sy - mouse.y, d2 = dx * dx + dy * dy;
           if (d2 < R2 && d2 > 0.01) {
-            const d = Math.sqrt(d2), f = 1 - d / mr, g = f * f * 3.2 / d;
+            const d = Math.sqrt(d2), f = 1 - d / mr, g = f * f * PUSH / d;
             px += dx * g; py += dy * g;
           }
         }
@@ -726,7 +734,7 @@
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
       attribute vec2 aPos; attribute float aSeed;
       ${MATS.PLATE}
-      uniform float uDpr, uDim, uFade; uniform mediump float uShape; uniform vec2 uSize; uniform vec4 uRect;
+      uniform float uDpr, uDim, uFade, uQuiet; uniform mediump float uShape, uSpecks; uniform vec2 uSize; uniform vec4 uRect;
       varying float vA, vSeed, vLight, vGlint; varying vec2 vDir;
       void main() {
         gl_Position = vec4(aPos.x / uRes.x * 2.0 - 1.0, 1.0 - aPos.y / uRes.y * 2.0, 0.0, 1.0);
@@ -745,20 +753,20 @@
           float face = -sign(r.x) * r.z / gl * abs(k) * crest * 2.33;   // how far the ground here leans towards the light, -1 to 1
           vLight = (0.7 + 0.4 * crest) * (1.0 + 0.55 * face);
           vGlint = pow(abs(vDir.x), 6.0) * step(0.7, fract(aSeed * 13.7));   // lying across the light, three in ten flash
-          if (uShape > 3.5) {                                    // powder: most of it soft puffs that pile into a heap, three in ten a single fine speck
+          if (uShape > 3.5) {                                    // powder: most of it soft puffs that pile into a heap, a share (three in ten, say) each a single fine speck
             vGlint = 0.0;
-            gl_PointSize = step(fract(aSeed * 29.3), 0.3) > 0.5 ? max(1.0, uSize.x * 0.24) * uDpr : (uSize.x + uSize.y * fract(aSeed * 7.13)) * uDpr;
+            gl_PointSize = step(fract(aSeed * 29.3), uSpecks) > 0.5 ? max(1.0, uSize.x * 0.24) * uDpr : (uSize.x + uSize.y * fract(aSeed * 7.13)) * uDpr;
           }
         }
         // the sand goes quiet behind the sentence
         float d = max(max(uRect.x - aPos.x, aPos.x - uRect.z), max(uRect.y - aPos.y, aPos.y - uRect.w));
-        vA = mix(1.0 - 0.93 * uDim, 1.0, smoothstep(-10.0, 100.0, d)) * uFade;
+        vA = mix(1.0 - uQuiet * uDim, 1.0, smoothstep(-10.0, 100.0, d)) * uFade;
         vSeed = aSeed;
       }`));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
       precision mediump float;
       varying float vA, vSeed, vLight, vGlint; varying vec2 vDir;
-      uniform mediump float uShape; uniform float uTime; uniform vec3 uC1, uC2, uC3;
+      uniform mediump float uShape, uSpecks; uniform float uTime, uSpark, uPuff, uTooth; uniform vec3 uC1, uC2, uC3;
       void main() {
         vec2 c = gl_PointCoord - 0.5;
         float body = smoothstep(0.25, 0.12, dot(c, c)), lift = 1.0;                                 // a round grain
@@ -769,10 +777,13 @@
           // no hard grains in it, thinning to a haze at its edges; every screen pixel takes a little more or less of
           // it, which is the powder's tooth. A speck is one fine crisp grain, the scatter round the heap. The heap is
           // lit as the filings' ridge is, each puff a little brighter at its top, with a faint shade under it
-          float r2 = dot(c, c) * 4.0, speck = step(fract(vSeed * 29.3), 0.3);
+          float r2 = dot(c, c) * 4.0, speck = step(fract(vSeed * 29.3), uSpecks);
           float tooth = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
-          float puff = exp(-r2 * 3.5) * 0.2 * (0.4 + 1.2 * tooth), grain = smoothstep(1.0, 0.3, r2) * 0.8;
+          float puff = exp(-r2 * 3.5) * uPuff * mix(1.0, 0.4 + 1.2 * tooth, uTooth), grain = smoothstep(1.0, 0.3, r2) * 0.8;
           float a = mix(puff, grain, speck) * vA * (0.6 + 0.4 * vSeed);
+          if (speck * step(fract(vSeed * 71.3), uSpark) > 0.5) {  // a dark powder's rare highlight: one speck in a great many is a white fleck
+            a = grain * 1.25 * vA; gl_FragColor = vec4(vec3(a), a); return;
+          }
           float tone = vLight * (0.85 - 0.5 * c.y * (1.0 - speck)) * (0.85 + 0.3 * fract(vSeed * 3.7));
           vec3 chalk = tone < 0.6 ? mix(uC1, uC2, clamp(tone / 0.6, 0.0, 1.0)) : mix(uC2, uC3, clamp((tone - 0.6) / 0.5, 0.0, 1.0));
           vec2 s = c - vec2(0.0, 0.14);
@@ -848,6 +859,10 @@
       resize();                                                  // a field may be drawn at a lower pixel count
       if (!m.field) { const want = wantGrains(); if (Math.abs(want - N) > N * 0.05) seedGrains(want); if (gather) startGather(); }
     }
+    // For the Plate Lab, which shows the cover in a frame and changes P and the materials' entries as it runs:
+    // show(id) puts a material on the plate, and regrain() makes the grains again when their count has changed.
+    window.coverPlate = { P, show: (id) => { const m = MATS.LIST.find((x) => x.id === id); if (m) setMaterial(m); },
+      regrain() { if (!mat.field) { const want = wantGrains(); if (want !== N) { seedGrains(want); if (gather) startGather(); } } } };
     const matsNav = MATS.menu(setMaterial);
     if (!reduced && window.Filings) Filings.attach(matsNav.querySelector('.mats__toggle'), Filings.activeConfig());
 
@@ -866,7 +881,7 @@
     function hopFrom(i, start) {
       if (i + dir < 0 || i + dir >= NOTES.length || Math.random() < 0.18) dir = -dir;
       if (i + dir < 0 || i + dir >= NOTES.length) dir = -dir;
-      auto = { from: NOTES[i], to: NOTES[i + dir], start, dur: CYCLE * 1000 };
+      auto = { from: NOTES[i], to: NOTES[i + dir], start, dur: P.cycle * 1000 };
     }
     let advancedAt = null;
     function advance(now) {
@@ -877,7 +892,7 @@
       if (advancedAt !== null) { const dt = now - advancedAt; if (gather || frozen || leaving || dt > 250) { if (auto) auto.start += dt; touched += dt; } }
       advancedAt = now;
       if (!reduced) {
-        if (!auto && !drag && now - touched > IDLE) {
+        if (!auto && !drag && now - touched > P.idle) {
           // pick the drift back up: settle on the nearest note first
           let near = 0;
           NOTES.forEach((n, i) => { if (Math.abs(Math.log(n / freq)) < Math.abs(Math.log(NOTES[near] / freq))) near = i; });
@@ -1193,7 +1208,7 @@
       if (frozen && !leaving && !mustDraw) { requestAnimationFrame(frame); return; }   // frozen: the last frame stays on the canvas
       mustDraw = false;
       if (frozen) now = frozenAt;                                    // a redraw while frozen shows the moment it froze
-      const dim = Math.max(0, Math.min(1, (simMs - TEXT_AT + 300) / 900));
+      const dim = window.coverPlate.bare ? 0 : Math.max(0, Math.min(1, (simMs - TEXT_AT + 300) / 900));   // the Plate Lab can show the plate alone: nothing to go quiet behind
 
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (mat.field) {
@@ -1203,7 +1218,7 @@
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         gl.uniform2f(u('uRes'), W, H); gl.uniform1f(u('uDpr'), canvas.width / W); gl.uniform1f(u('uS'), S);
         gl.uniform3f(u('uA'), fig[0][0], fig[0][1], fig[0][2]); gl.uniform3f(u('uB'), fig[1][0], fig[1][1], fig[1][2]); gl.uniform1f(u('uW'), fig[2]);
-        gl.uniform1f(u('uTime'), ((now - t0) / 1000) % 3600); gl.uniform1f(u('uDim'), dim); gl.uniform1f(u('uFade'), fade);
+        gl.uniform1f(u('uTime'), ((now - t0) / 1000) % 3600); gl.uniform1f(u('uDim'), dim); gl.uniform1f(u('uFade'), fade); gl.uniform1f(u('uQuiet'), mat.field.quiet);
         gl.uniform1f(u('uGather'), pulled < 0.002 ? 0 : pulled);
         const kr = cta.getBoundingClientRect(); gl.uniform2f(u('uKey'), kr.left + kr.width / 2, kr.top + kr.height / 2);
         gl.uniform4f(u('uRect'), rect[0], rect[1], rect[2], rect[3]);
@@ -1211,7 +1226,7 @@
         gl.uniform1i(u('uStir'), 0);
         gl.uniform3f(u('uStirSize'), stirred ? wake.cols * wake.cell : 1, stirred ? wake.rows * wake.cell : 1, stirred ? 1 : 0);
         gl.uniform3f(u('uMouse'), mouse.x, mouse.y, mouse.on && !stirred ? 1 : 0);
-        const far = Math.hypot(W, H), pu = new Float32Array(32), bands = new Float32Array(8).fill(PULSE_BAND);
+        const far = Math.hypot(W, H), pu = new Float32Array(32), bands = new Float32Array(8).fill(P.pulseBand);
         const flying = ringsNow(now, far, []).slice(-40);           // the shader takes eight rings: the newest
         for (let i = 0; i * 5 < flying.length; i++) { pu.set(flying.slice(i * 5, i * 5 + 4), i * 4); bands[i] = flying[i * 5 + 4]; }
         gl.uniform4fv(u('uPulse[0]'), pu); gl.uniform1fv(u('uBand[0]'), bands);
@@ -1226,7 +1241,8 @@
         gl.uniform2f(loc('uRes'), W, H); gl.uniform1f(loc('uDpr'), dpr); gl.uniform1f(loc('uFade'), fade);
         gl.uniform4f(loc('uRect'), rect[0], rect[1], rect[2], rect[3]);
         gl.uniform1f(loc('uDim'), dim);
-        gl.uniform1f(loc('uShape'), G.shape); { const grow = grainGrow(); gl.uniform2f(loc('uSize'), G.size[0] * grow, G.size[1] * grow); } gl.uniform1f(loc('uTime'), ((now - t0) / 1000) % 3600);
+        gl.uniform1f(loc('uShape'), G.shape); gl.uniform1f(loc('uQuiet'), G.quiet ?? 0.93);
+        { const D = window.Plate.POWDER; gl.uniform1f(loc('uSpark'), G.spark ?? D.spark); gl.uniform1f(loc('uSpecks'), G.specks ?? D.specks); gl.uniform1f(loc('uPuff'), G.puff ?? D.puff); gl.uniform1f(loc('uTooth'), G.tooth ?? D.tooth); } { const grow = grainGrow(); gl.uniform2f(loc('uSize'), G.size[0] * grow, G.size[1] * grow); } gl.uniform1f(loc('uTime'), ((now - t0) / 1000) % 3600);
         gl.uniform3fv(loc('uC1'), G.tints[0]); gl.uniform3fv(loc('uC2'), G.tints[1]); gl.uniform3fv(loc('uC3'), G.tints[2]);
         if (fig) { gl.uniform1f(loc('uS'), S); gl.uniform3fv(loc('uA'), fig[0]); gl.uniform3fv(loc('uB'), fig[1]); gl.uniform1f(loc('uW'), fig[2]); }
         gl.drawArrays(gl.POINTS, 0, N);

@@ -2,7 +2,7 @@
 // materials it can draw it with, and the Materials menu, bottom left, that switches between them.
 //
 // Two kinds:
-//   - grains: the plate's own simulation (sand, salt, iron filings). Each is a look and a few numbers for the physics.
+//   - grains: the plate's own simulation (powder, iron filings, sand). Each is a look and a few numbers for the physics.
 //   - field: no grains. A shader draws the figure straight from the plate's maths, so it can be a vapour, a liquid,
 //     a cloth, light. Each is the body of a GLSL function, vec3 shade(vec2 q, vec2 px): q is the point on the plate
 //     (after the cursor and the pulses have pushed it about), px the point on the screen. plate(q) gives the plate's
@@ -15,7 +15,7 @@
 //     its own. Brian: "change the slice colors to colors derived from Matte". Kept to flat-colour materials: Filaments
 //     and Rays keep their own light.
 //
-// To add one: add an entry to LIST. The first entry (Dust) is the default. The choice is kept in the browser; ?material=<id> picks one for a screenshot.
+// To add one: add an entry to LIST. The first entry (Ash) is the default. The choice is kept in the browser; ?material=<id> picks one for a screenshot.
 (() => {
   // the figure, the same sum the cover's simulation uses: x is how far the plate moves, yz its slope per px
   const PLATE = `
@@ -40,7 +40,7 @@
     precision mediump float;
     #endif
     ${PLATE}
-    uniform float uDpr, uTime, uDim, uFade, uGather;
+    uniform float uDpr, uTime, uDim, uFade, uGather, uQuiet;
     uniform vec4 uRect; uniform vec3 uMouse; uniform vec2 uKey; uniform vec4 uPulse[8]; uniform float uBand[8];
     uniform sampler2D uStir; uniform vec3 uStirSize;               // the air the cursor has stirred: how far it has carried each point, and the size of that map in px (z: in use)
     float line(vec3 r) { return abs(r.x) / (length(r.yz) + 0.0015); }
@@ -73,7 +73,7 @@
       }
       vec3 col = max(shade(warp(q), px), 0.0) * m;
       float d = max(max(uRect.x - px.x, px.x - uRect.z), max(uRect.y - px.y, px.y - uRect.w));   // it goes quiet behind the sentence
-      col *= mix(1.0 - QUIET * uDim, 1.0, smoothstep(-10.0, 100.0, d)) * uFade;
+      col *= mix(1.0 - uQuiet * uDim, 1.0, smoothstep(-10.0, 100.0, d)) * uFade;
       col = min(col, 1.0);
       gl_FragColor = vec4(col, max(col.r, max(col.g, col.b)));   // light over the page's ground (premultiplied): clear where the field is dark
     }`;
@@ -113,15 +113,20 @@
     // per: one grain for this many square px. size: [smallest, extra] in px. shape: 0 round, 1 square crystal, 2 sliver,
     // 3 a sliver under the light, 4 powder (both below).
     // wander: how much the plate tosses them. pull: how hard the slope moves them. tints: two body colours and a rare third.
-    // The default (2026-12-06): fine chalk powder. Not grains you can pick out: soft puffs that pile into a matt white heap
+    // quiet (0.93 unless given): how far it dims behind the sentence. A powder also takes puff (how dense one puff is, 0.2),
+    // specks (the share that are single fine grains, 0.3) and tooth (how much each screen pixel varies it, 1).
+    // All of these can be tuned in the Plate Lab (experiments/plate-lab/), whose saved version is laid over this list.
+    // The default (2026-12-06): Dust's powder (below), dark. Its heaps are a charcoal grey that the light only lifts to
+    // a mid grey, and white is rare. spark: the share of its fine specks that are white flecks (about one particle in 80).
+    { id: 'ash', name: 'Ash', grains: { per: 9, size: [5, 4], shape: 4, wander: 1, pull: 1, spark: 0.04,
+      tints: [[0.07, 0.074, 0.085], [0.25, 0.257, 0.275], [0.5, 0.51, 0.54]] } },
+    // Fine chalk powder (2026-12-06). Not grains you can pick out: soft puffs that pile into a matt white heap
     // along a still line and thin to a haze at its edges, with fine specks scattered round it. Depth and light are the
     // Filings' (below): the heap is a ridge, its upper flank lit from the top of the page and its lower in shade.
     // size: a puff's width. tints: the powder in shade, in the open, and white where the light falls on it.
     { id: 'dust', name: 'Dust', grains: { per: 9, size: [5, 4], shape: 4, wander: 1, pull: 1,
       tints: [[0.3, 0.31, 0.34], [0.74, 0.75, 0.77], [1.0, 1.0, 1.0]] } },
-    { id: 'iron', name: 'Iron', grains: { per: 12, size: [2.4, 2.2], shape: 2, wander: 0.7, pull: 0.85,
-      tints: [[0.27, 0.285, 0.31], [0.4, 0.42, 0.46], [0.68, 0.7, 0.75]] } },
-    // A trial beside Iron (2026-12-06): the same filings, lit. Each sliver is a rounded bar with its upper side in the
+    // Iron filings, lit (2026-12-06; the flat Iron they began beside is gone). Each sliver is a rounded bar with its upper side in the
     // light from the top of the page; one that lies across the light glints. A pile along a still line is a ridge, its
     // upper flank lit and its lower in shade, worked out from the plate's own slope. Each grain shades the ones under it.
     // tints: the steel's ramp, from shade to its lit top.
@@ -197,17 +202,17 @@
       return col * (smoothstep(0.36, 0.3, fx) + 0.16);` } },
   ];
 
-  const fragment = (m) => `${FIELD_HEAD}\n#define QUIET ${m.field.quiet.toFixed(3)}\nvec3 shade(vec2 q, vec2 px) {${m.field.body}\n}\n${FIELD_MAIN}`;
+  const fragment = (m) => `${FIELD_HEAD}\nvec3 shade(vec2 q, vec2 px) {${m.field.body}\n}\n${FIELD_MAIN}`;   // the cover sets uQuiet from the material's quiet as it draws
 
   // ---- the choice ---------------------------------------------------------------------------------
   const KEY = 'cover-material';
   const byId = (id) => LIST.find((m) => m.id === id);
   let current = LIST[0];
-  try { current = byId(new URLSearchParams(location.search).get('material')) || byId(localStorage.getItem(KEY)) || LIST[0]; } catch (err) { /* the first: Dust */ }
+  try { current = byId(new URLSearchParams(location.search).get('material')) || byId(localStorage.getItem(KEY)) || LIST[0]; } catch (err) { /* the first: Ash */ }
 
   // ---- the Materials menu, bottom left: a Matte key that opens a list of the materials ---------------
   // Built from Matte's menu: a head on the rows' text edge, a seam between rows, a lamp at the left of each, lit on
-  // the material in use. It is as tall as its rows, never scrolled. The cover puts the iron filings on the key (index.html).
+  // the material in use. It is as tall as its rows, never scrolled. The cover lays iron filings over the key's face (filings.js, in index.html).
   const PILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="19" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="20" cy="19" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="8" cy="12" r="2"/></svg>';   // Lucide's circle-pile
   function menu(onPick) {
     const css = document.createElement('style');

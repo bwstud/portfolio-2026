@@ -164,7 +164,9 @@
       box-shadow: 0 1px 0 rgba(255, 255, 255, 0.11) inset, 0 0 0 1px #070707, 0 3px 0 #0c0c0c, 0 6px 7px rgba(0, 0, 0, 0.5);
       transition: color 150ms, transform 90ms ease-out, box-shadow 90ms ease-out; }
     .dock .hop:hover { color: #fff; }
+    .dock .hop[hidden] { display: none; }
     .dock .hop:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 0 0 1px #070707, 0 1px 0 #0c0c0c, 0 2px 3px rgba(0, 0, 0, 0.5); }
+    .hop[aria-pressed="true"] .hop__pause, .hop:not([aria-pressed="true"]) .hop__play { display: none; }   /* paused, the key shows play */
     .hop svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
     .hook__inner { display: flex; flex-direction: column; align-items: center; }
     html.is-bare .hook { display: none; }   /* the Plate Lab's "plate alone": the sentence, the panel and Recent Work are put away */
@@ -292,6 +294,10 @@
             <button class="hop" id="prev" type="button" title="Glide to the figure below ( [ )" aria-label="Previous figure">
               <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg>
             </button>
+            <button class="hop hop--pause" id="pause" type="button" aria-pressed="false" title="Hold the plate on this figure (P)" aria-label="Pause the drift">
+              <svg class="hop__pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.25 3v6M7.75 3v6"/></svg>
+              <svg class="hop__play" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3.1v5.8L9 6z"/></svg>
+            </button>
             <button class="hop" id="next" type="button" title="Glide to the figure above ( ] )" aria-label="Next figure">
               <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg>
             </button>
@@ -415,15 +421,17 @@
       rect = [r.left, r.top, r.right, r.bottom];
     }
 
+    // The plate is a square as wide as the window, up to the shape of an ordinary screen. On a wider window than that it
+    // stays that size and the figure carries on past its edges, mirrored, so the lines are no further apart than usual.
+    // The Plate Lab's zoom (P.zoom) makes it bigger or smaller than that, and the figures with it.
+    const plateSize = () => Math.min(Math.max(W, H) / 2, 0.9 * H) * (P.zoom > 0 ? P.zoom : 1);
     function resize() {
       const oldW = W, oldH = H;
       mustDraw = true;                                           // a resized canvas is blank: draw it again, even while frozen
       W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, mat.field ? mat.field.dpr : 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      // The plate is a square as wide as the window, up to the shape of an ordinary screen. On a wider window than that it
-      // stays that size and the figure carries on past its edges, mirrored, so the lines are no further apart than usual.
-      S = Math.min(Math.max(W, H) / 2, 0.9 * H);
+      S = plateSize();
       gw = Math.ceil(W / CELL) + 1; gh = Math.ceil(H / CELL) + 1;
       U = new Float32Array(gw * gh); FX = new Float32Array(gw * gh); FY = new Float32Array(gw * gh);
       tabs = {};
@@ -725,8 +733,13 @@
         vel[ix] = vx; vel[iy] = vy;
         x += vx * k;
         y += vy * k;
-        if (x < -6) x = -6; else if (x > W + 6) x = W + 6;
-        if (y < -6) y = -6; else if (y > H + 6) y = H + 6;
+        // A grain carried past the edge of the window comes back in somewhere at random, at rest, and finds a line again.
+        // Held just outside, as they were, grains drawn to a still line beyond the edge (the figure carries on past it)
+        // stayed there unseen, and the plate thinned out a little with every figure the drift visited.
+        if (x < -6 || x > W + 6 || y < -6 || y > H + 6) {
+          if (g) { x = x < -6 ? -6 : x > W + 6 ? W + 6 : x; y = y < -6 ? -6 : y > H + 6 ? H + 6 : y; }   // gathering: each grain has its own spot under the key
+          else { x = Math.random() * W; y = Math.random() * H; vel[ix] = vel[iy] = 0; ox = oy = 0; off[ix] = off[iy] = ovel[ix] = ovel[iy] = 0; }
+        }
         pos[ix] = x; pos[iy] = y;
         if (g) { ox = gx - x; oy = gy - y; off[ix] = ox; off[iy] = oy; }
         shown[ix] = x + ox; shown[iy] = y + oy;
@@ -866,8 +879,9 @@
     }
     // For the Plate Lab, which shows the cover in a frame and changes P and the materials' entries as it runs:
     // show(id) puts a material on the plate, regrain() makes the grains again when their count has changed, and
-    // figure(i) turns the plate to a figure's note, as the knob would.
+    // figure(i) turns the plate to a figure's note, as the knob would; rescale() takes up a new zoom.
     window.coverPlate = { P, show: (id) => { const m = MATS.LIST.find((x) => x.id === id); if (m) setMaterial(m); }, figure: (i) => { if (NOTES[i]) setFreq(NOTES[i]); },
+      rescale() { const s = plateSize(); if (s !== S) { S = s; tabs = {}; mustDraw = true; } },
       regrain() { if (!mat.field) { const want = wantGrains(); if (want !== N) { seedGrains(want); if (gather) startGather(); } } } };
     const matsNav = MATS.menu(setMaterial);
     if (!reduced && window.Filings) Filings.attach(matsNav.querySelector('.mats__toggle'), Filings.activeConfig());
@@ -883,7 +897,7 @@
     const $ = (id) => document.getElementById(id);
     let freq = NOTES[Math.floor(Math.random() * NOTES.length)];    // a different first figure each visit
     let strength = 1;                                               // 1 on a note, 0 halfway between two
-    let auto = null, dir = Math.random() < 0.5 ? -1 : 1, touched = -1e9, drag = null;
+    let auto = null, dir = Math.random() < 0.5 ? -1 : 1, touched = -1e9, drag = null, paused = false;
     function hopFrom(i, start) {
       if (i + dir < 0 || i + dir >= NOTES.length || Math.random() < 0.18) dir = -dir;
       if (i + dir < 0 || i + dir >= NOTES.length) dir = -dir;
@@ -895,10 +909,10 @@
       // the drift's clock stops, so the readout and the knob freeze and pick up where they were afterwards
       // The same goes for a long gap between frames (the tab was in the background): without it the drift would
       // run through every hop it missed, one a frame, and the knob would thrash.
-      if (advancedAt !== null) { const dt = now - advancedAt; if (gather || frozen || leaving || dt > 250) { if (auto) auto.start += dt; touched += dt; } }
+      if (advancedAt !== null) { const dt = now - advancedAt; if (gather || frozen || leaving || dt > 250) { if (auto) auto.start += dt; touched += dt; } else if (paused && auto && !auto.hold) auto.start += dt; }   // paused: the drift holds, a glide from the keys still runs
       advancedAt = now;
       if (!reduced) {
-        if (!auto && !drag && now - touched > P.idle) {
+        if (!auto && !drag && !paused && now - touched > P.idle) {
           // pick the drift back up: settle on the nearest note first
           let near = 0;
           NOTES.forEach((n, i) => { if (Math.abs(Math.log(n / freq)) < Math.abs(Math.log(NOTES[near] / freq))) near = i; });
@@ -941,9 +955,21 @@
     }
     $('prev').addEventListener('click', () => jump(-1));
     $('next').addEventListener('click', () => jump(1));
+    // Pause: the drift stops where it is, even between two figures, and stays stopped until play. The keys either side
+    // and the knob still turn the plate; it holds wherever they leave it. With reduced motion there is no drift to stop.
+    const pauseKey = $('pause');
+    function setPaused(v) {
+      paused = v;
+      pauseKey.setAttribute('aria-pressed', String(v));
+      pauseKey.setAttribute('aria-label', v ? 'Play the drift' : 'Pause the drift');
+      pauseKey.title = v ? 'Let the plate drift again (P)' : 'Hold the plate on this figure (P)';
+    }
+    if (reduced) pauseKey.hidden = true;
+    pauseKey.addEventListener('click', () => setPaused(!paused));
     addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea')) return;
       if (e.key === '[') jump(-1); else if (e.key === ']') jump(1);
+      else if ((e.key === 'p' || e.key === 'P') && !reduced) setPaused(!paused);
     });
 
     // ---- sound (off until the switch is flipped) ----------------------------------------------

@@ -183,7 +183,7 @@
       .has-board .bay:first-of-type .fields.is-shown > div { animation: none; }
       /* the first record's name doesn't slide: it comes up out of a blur on the title's focus curve, and is sharp as the
          title finishes inking in (--ink-ends, set by the sequence script) */
-      .has-board:not(.is-arriving) .bay:first-of-type > div:first-of-type > .bay__name { animation: name-resolve var(--ink-ends, 1850ms) cubic-bezier(0.3, 0, 0.3, 1) both; }
+      .has-board:not(.is-arriving) .bay:first-of-type > div:first-of-type .bay__name { animation: name-resolve var(--ink-ends, 1850ms) cubic-bezier(0.3, 0, 0.3, 1) both; }
       @keyframes name-resolve { from { opacity: 0; filter: blur(var(--resolve-blur, 18px)); } }
       @keyframes bay-left { from { opacity: 0; transform: translateX(calc(-1 * var(--record-drop, 24px))); } }
       @keyframes bay-drop { from { opacity: 0; transform: translateY(calc(-1 * var(--record-drop, 24px))); } }
@@ -215,7 +215,7 @@
       .has-reveal .bay:not(:first-of-type) .fields.is-shown > div,
       .has-reveal .bay:not(:first-of-type) .fields.is-shown::before { animation: none; }
       /* the name is under the title, so it waits for the title: held until the title is legible (the script adds .is-named) */
-      .has-ink .bay:not(:first-of-type) > div:first-of-type.is-in:not(.is-named, .is-shown) > .bay__name { animation-play-state: paused; }
+      .has-ink .bay:not(:first-of-type) > div:first-of-type.is-in:not(.is-named, .is-shown) .bay__name { animation-play-state: paused; }
       @keyframes bay-rule { from { scale: 0 1; } }
     }
     /* Each record's title inks in out of a gooey mass as it comes into the window, the way the project sheet's tagline
@@ -227,7 +227,7 @@
        700ms curve. The list itself doesn't move: !important because the first record's entrance is set on it by a
        longer selector. A record shown at once (.is-shown) shows its tags at once. */
     @media (prefers-reduced-motion: no-preference) {
-      .has-ink .bay :is(.bay__meta, .bay__tagrow) { animation: none !important; }
+      .has-ink .bay :is(.bay__meta, .bay__namerow) { animation: none !important; }
       .has-ink .bay .bay__meta > li { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--k, 0) * 60ms) both paused; }
       .has-ink .bay .bay__meta.is-up > li { animation-play-state: running; }
       .has-ink .bay > .is-shown .bay__meta > li { animation: none; }
@@ -263,14 +263,11 @@
        the Close key or a press on the page beside it puts it away. ---- */
     .bay__media { position: relative; }
     .bay__media { position: relative; }
-    /* Open project: a vermilion key beside the record's tags, at the right of the words' four columns and level with the
-       first tag (under the tags where the columns are too narrow for both), the height of Try the prototype (Matte's
-       large key, 36px), dark ink in both themes. High in the record, so it is in the window without scrolling. */
-    .bay__tagrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-5); margin: var(--space-5) 0 0; }
-    .bay__tagrow > .bay__meta, .bay__tagrow > .bay__keys { margin: 0; }
-    /* Open project sits on the last tag's line: its bottom edge on the foot of the tag's letters, which is 5px above
-       the bottom of the tag's line (12px mono capitals in an 18px line) */
-    .bay__tagrow > .bay__keys { margin-bottom: 5px; }
+    /* Open project: a vermilion key on the project name's line, at the right of the words' four columns, centred on the
+       name (under it where the columns are too narrow for both), the height of Try the prototype (Matte's large key,
+       36px), dark ink in both themes. High in the record, so it is in the window without scrolling. */
+    .bay__namerow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-3); }
+    .bay__namerow > .bay__name, .bay__namerow > .bay__keys { margin: 0; }
     /* the vermilion Open project key is drawn by vermilion-key.css, from the version tuned in the Button Lab (vermilion-key.js) */
 
     .sheet { --sheet-left: 0px; --sheet-ms: var(--sheet-leave-ms, 520ms); position: fixed; inset: 0 0 0 auto; width: calc(100vw - var(--sheet-left)); max-width: none; height: 100dvh; max-height: none;
@@ -399,7 +396,7 @@
     .sheet .sheet__scrub { margin-top: var(--space-3); }   /* the film's scrubber (matte.css), on the sheet's ground under the picture */
     /* a picture among the words, with its caption: the space above it that it has below, and the caption in the legend's type */
     .sheet .sheet__prose p + .sheet__clip { margin-top: var(--space-5); }
-    .sheet__clip figcaption { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .sheet__clip figcaption, .sheet__film figcaption { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     /* a phone's screen (Blackbird): at a phone's size, not the column's, its corners a phone's; two side by side when paired */
     .sheet .sheet__phones { display: flex; gap: var(--grid-gutter); }
     .sheet .sheet__phones video { width: min(240px, 46%); aspect-ratio: 360 / 782; border-radius: 28px; background: transparent; }
@@ -687,13 +684,13 @@
           </dl>
           <dl class="bay__specs">
             <div><dt class="mono">Role</dt><dd>Staff Product Designer (design lead)</dd></div>
-            <div><dt class="mono">Team</dt><dd>Led 2 designers; partnered with the Head of Design, 3 PMs, a researcher and 5 front-end engineers</dd></div>
+            <div><dt class="mono">Team</dt><dd>Led 2 designers; partnered with 3 PMs, a researcher and 5 front-end engineers</dd></div>
             <div><dt class="mono">Time</dt><dd>July–October 2026 · live in November</dd></div>
           </dl>
           <p class="bay__keys matte"><a class="m-key m-key--lg" href="https://groom-lake-opal.vercel.app/login.html" target="_blank" rel="noopener">Try the prototype<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
         </div>
         <figure class="bay__media" data-hold data-wall="images/groom-lake-wall/" data-count="24" data-clips="all" data-focus data-hd data-compare="images/groom-lake-compare/"
-                data-film="images/groom-lake-hero.mp4?v=3" data-film-poster="images/groom-lake-hero-poster.webp?v=3"
+                data-film="images/groom-lake-hero.mp4?v=3" data-film-poster="images/groom-lake-hero-poster.webp?v=3" data-film-caption="Examples of Praxis UI across the app."
                 data-label="A drifting wall of screens from the redesigned Ideagen EHSQ Enterprise: dashboards, incident records, audits, reports and forms">
           <img src="images/groom-lake-dashboard-1200.webp"
                srcset="images/groom-lake-dashboard-1200.webp 1200w, images/groom-lake-dashboard-2000.webp 2000w"
@@ -709,11 +706,11 @@
         <!-- the facts the sheet shows under the title -->
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Staff Product Designer (design lead)</dd></div>
-          <div><dt>Team</dt><dd>Led 2 designers; partnered with the Head of Design, 3 PMs, a researcher and 5 front-end engineers</dd></div>
+          <div><dt>Team</dt><dd>Led 2 designers; partnered with 3 PMs, a researcher and 5 front-end engineers</dd></div>
           <div><dt>When</dt><dd>July–October 2026</dd></div>
-          <div><dt>Scope</dt><dd>Redesigned Ideagen EHSQ Enterprise, the flagship web app, and its design system</dd></div>
+          <div><dt>Scope</dt><dd>Redesigned Ideagen EHSQ Enterprise, the flagship web app, and created its design system</dd></div>
           <div><dt>What I made</dt><dd>A coded prototype of the redesigned app, and Praxis, an agent-first design system</dd></div>
-          <div><dt>Status</dt><dd>Live since November 2026</dd></div>
+          <div><dt>Status</dt><dd>Live</dd></div>
           <div><dt>Outcome</dt><dd>Deals lost with UX flagged as a reason fell from 41% of losses to 17%. System Usability Scale up 18 points, from 52 to 70.</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
@@ -722,6 +719,9 @@
           <p>Momentum had been building for over a year to overhaul the UX and the time had come. With revenue on the line, I was asked to lead the redesign. I had two objectives. The first was to preserve the essentials from the current experience, but make something elegant and modern. We believed we had the best product on the market under the hood. Now the surface needed to match. The second was to picture the future of EHS work, and layer agentic tools and services into the new experience. Build for the future, and bring existing customers along for the ride.</p>
         </template>
         <template class="bay__section" data-title="Custom Workspaces">
+          <p class="sheet__ask">How much personalization does a person actually need?</p>
+          <p>EHSQ Enterprise had taken a one-size-fits-all approach to much of its UX out of necessity. The interface was intentionally standardized after a long history of bespoke customizations had led to projects running late and over budget. But the resulting sameness poorly represented what the software could do. Functionally, we could tailor virtually every aspect of the system. The UI conventions, however, were limited.</p>
+          <p>A generic default landing page, designed to orient users to their tasks and the system, had left most feeling ignored and underserved. I had pushed for more context-aware dashboards in the past, but been told the complexity was too great. AI gave us the ability to overcome it. What if the first thing a user sees when they log in felt like walking into their own garage, with all their tools laid out in the right place, ready to use? I worked with our Product and Sales teams to define user archetypes, then designed a default set of workspace components for each. I created a layout system that deferred to users’ preferences, letting them rearrange and recompose their workspace at will. Then I went a step further.</p>
           <figure class="sheet__clip">
             <video src="images/groom-lake-workspaces.mp4" poster="images/groom-lake-workspaces-poster.webp" width="1512" height="950"
                    muted loop playsinline preload="none" data-take="after"
@@ -733,16 +733,15 @@
               <button type="button" role="radio" aria-checked="false" data-take="before">Before</button>
               <button type="button" role="radio" aria-checked="true" data-take="after">After</button>
             </div>
+            <figcaption>The default landing page of the app, before and after Praxis.</figcaption>
           </figure>
-          <p class="sheet__ask">How much personalization does a person actually need?</p>
-          <p>EHSQ Enterprise had taken a one-size-fits-all approach to much of its UX out of necessity. The interface was intentionally standardized after a long history of bespoke customizations had led to projects running late and over budget. But the resulting sameness poorly represented what the software could do. Functionally, we could tailor virtually every aspect of the system. The UI conventions, however, were limited.</p>
-          <p>A generic default landing page, designed to orient users to their tasks and the system, had left most feeling ignored and underserved. I had pushed for more context-aware dashboards in the past, but been told the complexity was too great. AI gave us the ability to overcome it. What if the first thing a user sees when they log in felt like walking into their own garage, with all their tools laid out in the right place, ready to use? I worked with our Product and Sales teams to define user archetypes, then designed a default set of workspace components for each. I created a layout system that deferred to users’ preferences, letting them rearrange and recompose their workspace at will. Then I went a step further.</p>
           <blockquote class="sheet__pull"><p>…the most powerful version of this workspace engine wasn’t the one most people needed.</p></blockquote>
           <p>In the past, we had offered a set of pre-built components that people could use to build a dashboard. Their saved searches could be jammed into various formats and wedged into a layout slot, but the components weren’t responsive and quickly broke. It got the job done, kind of, but was clunky and required real knowledge of the system. I wanted to make composing the right data and actions on a dashboard as easy as asking for it. I designed a feature for generating workspace components based on a user’s intent. Elevated one level, the same system allowed users to generate an entire workspace. I developed a visual grammar for components and a taxonomy of user intents so the agent could compose the most legible form of the data. Like everything else the agent produces, a generated component isn’t a black box. It’s built from ordinary saved searches and filters that people can open, check and edit.</p>
           <figure class="sheet__clip">
             <video src="images/groom-lake-workspaces-build.mp4" poster="images/groom-lake-workspaces-build-poster.webp" width="1512" height="950"
                    muted loop playsinline preload="none"
                    aria-label="Asking Mazlan for a dashboard component: Mazlan asks which areas, which permits and whether to flag permits waiting on an induction, shows a preview with the component’s name and settings, then adds Live permits, shutdown areas to the dashboard"></video>
+            <figcaption>Generating workspace components with Mazlan.</figcaption>
           </figure>
           <p>In sessions our researcher ran with customers who reviewed the prototype, managers, coordinators and other office workers responded enthusiastically. The average boots-on-the-ground worker did not. They expressed a passing curiosity, but the most powerful version of this workspace engine wasn’t the one most people needed. This system was designed for people who oversee work and manage activities across a facility or organization. Frontline workers need to get in, log something or find an assignment, and get out. Data visualizations and customizable views aren’t valuable. Time and attention are. We had role-based rules in the system, so for users at that tier, we set the final product up so that admins create the workspace for them, and workers simply use it.</p>
         </template>
@@ -755,7 +754,7 @@
                  srcset="images/groom-lake-create-new-before-1200.webp 1200w, images/groom-lake-create-new-before-2400.webp 2400w"
                  sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
                  alt="The old Create New menu: a dialog listing well over a hundred record types alphabetically in six columns, many with truncated names such as “COMP - Compliance Cal…”, with only a filter field to narrow them">
-            <figcaption>The old Create New Menu</figcaption>
+            <figcaption>The old Create New Menu.</figcaption>
           </figure>
           <p>AI has proven a fantastic triage partner. I designed a new way of creating records in the product, guided by Mazlan, Ideagen’s AI. Users describe the events surrounding them, or the problem they’re trying to solve, and Mazlan directs them to the appropriate workflow. As the user adds information to the conversation, Mazlan transposes it to the corresponding fields in the form. If a user isn’t sure how to proceed, Mazlan knows what the steps are and who the next step is assigned to. If a user already knows what they need to do and wants to just get to work, that path remains available to them. AI assists when called on, and defers otherwise.</p>
           <blockquote class="sheet__pull"><p>AI assists when called on, and defers otherwise.</p></blockquote>
@@ -764,6 +763,7 @@
             <video src="images/groom-lake-agentic.mp4" poster="images/groom-lake-agentic-poster.webp" width="1512" height="950"
                    muted loop playsinline preload="none"
                    aria-label="Reporting an incident to Mazlan: describing a line break exposure by voice, Mazlan checking the permit and classifying the incident, then opening a draft incident record beside the chat"></video>
+            <figcaption>Agentic incident triage and record creation.</figcaption>
           </figure>
           <p>This operating model matters most on mobile, where Enterprise users work on their feet and with their hands, often in PPE, in the wind and the rain. That story belongs to <a href="work.html#blackbird">Blackbird</a>.</p>
         </template>
@@ -778,6 +778,7 @@
                  srcset="images/groom-lake-praxis-for-agents-1200.webp?v=2 1200w, images/groom-lake-praxis-for-agents-2400.webp?v=2 2400w"
                  sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
                  alt="PRAXIS-FOR-AGENTS.md open in a code editor at its Color chapter: a section headed “Reach for these first” explaining semantic color, then tables of text, surface and border tokens with their light and dark values">
+            <figcaption>An example of guidance embedded in the markdown. Praxis tells agents consuming it to select colors based on their context of use.</figcaption>
           </figure>
           <p>AI also let me build in accessibility, which had always been painfully manual. I wrote accessibility rules into CLAUDE.md and ran automated audits throughout the design process. When the prototype was nearly complete, two designers from outside the project red-teamed it for WCAG violations and flagged only nine minor items. Accessibility can be seen as nice-to-have, but when pursuing federal contracts it’s a hard requirement, and I made it a priority from the start.</p>
           <p>In September the project moved into engineering, and I moved with it. Because Praxis lived in code, engineers weren’t translating mockups. They were building from the same components we had designed with. Through September and October I worked alongside five front-end engineers and three PMs, reviewing builds against the prototype, settling the questions a prototype always leaves open, and pushing PRs myself when fixing something was faster than describing it. When QA found a mistake in the record guides, the step-by-step help inside each form, I fixed it and shipped it the same afternoon, with no handoff. The opt-in beta opened in mid-October.</p>
@@ -786,6 +787,7 @@
                  srcset="images/groom-lake-praxis-pr-1200.webp?v=3 1200w, images/groom-lake-praxis-pr-2400.webp?v=3 2400w"
                  sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
                  alt="A merged GitHub pull request I authored, “Open Praxis toolbar menus from 90% scale instead of from zero”: a What / why note on the menu animation, then a list of the changes, with 15 files changed and an engineer’s approval">
+            <figcaption>One of my PRs refining the build.</figcaption>
           </figure>
           <p>Praxis was immediately used to revamp four other products and, over the following months, served as the foundation for Nexus, which became Ideagen’s official product design system.</p>
         </template>
@@ -797,6 +799,7 @@
                  srcset="images/groom-lake-filters-before-1200.webp 1200w, images/groom-lake-filters-before-2400.webp 2400w"
                  sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="754" loading="lazy" decoding="async"
                  alt="The old Select Filters dialog: dozens of field names in four columns, each with a small type icon, five of them ticked (Current Assignee, Current Task, Date Due, Department and Site) and repeated as chips along the bottom, above Cancel and Add">
+            <figcaption>The old way of adding filters to a search.</figcaption>
           </figure>
           <p>It’s common sense to say that users will find your software easy to use if it works the way their other apps work. I looked to examples from e-commerce. Clothes and shoes and cars. I repositioned the filtering surface, redesigned the filter controls, separated standard and advanced filtering, and made a variety of other quality-of-life improvements, all while preserving every power-user feature from the existing system. In usability tests conducted by our research team with 10 participants, the time to reach the desired result fell from 27 seconds to 14, and Customer Effort Score went from 2 (difficult) to 4 (easy). Our robust search tools have gone from an opaque mess we struggled to explain to an understandable tool we can sell.</p>
           <p>But revamping the UI was only half of the job. I wanted to design an AI-based journey that could avoid the filter friction entirely. It was a tricky proposition. A significant portion of our existing audience had decades of muscle memory in the old UI, and I’d learned first-hand what that meant. Many times I had come up with a solution to a strongly signaled UX problem only to find that users didn’t care that it was better. They hated that it was different.</p>
@@ -806,6 +809,7 @@
             <video src="images/groom-lake-filters.mp4" poster="images/groom-lake-filters-poster.webp" width="1512" height="950"
                    muted loop playsinline preload="none"
                    aria-label="Filtering search results: the filters panel, then asking Mazlan to show incidents involving Zak at Heathrow, Mazlan proposing module, assignee and site filters, applying them to the panel, and showing the 2 matching records"></video>
+            <figcaption>Filtering in Praxis.</figcaption>
           </figure>
           <p>That last part matters most. Mazlan doesn’t return a black-box answer. It builds the same filters anyone could have built by hand, laid out where people can read them, check them and change them. That principle started with Mazlan Builder, where everything the agent proposed landed in a configuration spec, and it runs through all of my AI work since: whatever the agent does lands in something a person already knows how to inspect, whether it’s a spec, a filter or a form field.</p>
         </template>
@@ -825,7 +829,7 @@
           <p>Other aspects of my work changed over the course of Groom Lake. Claude Code made output incredibly fast, but my brain is still single-threaded, and it takes me much longer to review and process that output than to create it. In the past, I would think something through before touching Figma. Now I found myself feeding ideas to Claude and spending most of my time tuning the work afterward. I was overeager at first, drunk with power, firing off exploratory features and tweaks until I lost track of what I was doing. I’m trying to keep Claude sessions limited to one task, time-box explorations, and only multi-task when necessary. Focus and prioritization will be a greater challenge in this new world, not a smaller one.</p>
           <blockquote class="sheet__pull"><p>…my brain is still single-threaded.</p></blockquote>
           <p>I also think QA moves further up the process as design starts working in code. Because we were building a design system as we went, screens drifted from it and from each other. Something like a script supervisor, checking consistency screen to screen and element to element against the source of truth, would have been hugely helpful. I built more effective checks into Praxis over time, but its early days were inconsistent.</p>
-          <p>That said, I found working directly in the means of production enormously satisfying. As a means of communicating intent, aligning stakeholders, validating ideas with users, and exploring design directions in the first place, a fully coded prototype, in the browser or on the phone, with real data and real interactions, is far more effective than my best work in Figma ever was.</p>
+          <p>That said, I found working directly in the means of production enormously satisfying. As a tool for communicating intent, aligning stakeholders, validating ideas with users, and exploring design directions in the first place, a fully coded prototype, in the browser or on the phone, with real data and real interactions, is far more effective than my best work in Figma ever was.</p>
         </template>
       </article>
 
@@ -1341,14 +1345,14 @@
       // the record's Matte keys have iron in their paint, as the nav's buttons do (filings.js, the version tuned in the Button Lab)
       const ironOn = window.Filings && !matchMedia('(prefers-reduced-motion: reduce)').matches, ironCfg = ironOn ? Filings.activeConfig() : null;
       if (ironOn) document.querySelectorAll('.bay__keys .m-key').forEach(el => Filings.attach(el, ironCfg));   // Try the prototype. Open project has none: its lit edge and highlight are its effect
-      // Open project: a vermilion key beside the record's tags (in a row built around them here), for a record with a
+      // Open project: a vermilion key on the project name's line (in a row built around the name here), for a record with a
       // sheet to open: a wall, or its own sections. The sheet's script makes it open the sheet.
       document.querySelectorAll('.bay').forEach(bay => {
         if (!(bay.querySelector('.bay__media[data-wall]') || (bay.querySelector('template.bay__section') && bay.querySelector('.bay__media')))) return;
         const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
         const words = bay.querySelector(':scope > div:first-of-type');
-        const tags = words.querySelector('.bay__meta'), row = el('div', 'bay__tagrow'), keys = el('p', 'bay__keys matte');
-        if (tags) { tags.replaceWith(row); row.append(tags, keys); } else { row.append(keys); words.querySelector('.bay__name').after(row); }
+        const plate = words.querySelector('.bay__name'), row = el('div', 'bay__namerow'), keys = el('p', 'bay__keys matte');
+        plate.replaceWith(row); row.append(plate, keys);
         const open = VermilionKey.make('Open project');   // the key, its lit edge and its arrow (vermilion-key.js)
         open.setAttribute('aria-haspopup', 'dialog');
         open.setAttribute('aria-label', 'Open the ' + (bay.querySelector('.bay__name .vh') || bay.querySelector('.bay__name')).textContent.trim() + ' project');
@@ -1394,7 +1398,7 @@
         // comes into view, and the keys under them straight after the last of those (they don't wait to be scrolled to);
         // then the cards, together
         const lastSpec = [...words.querySelectorAll('.bay__specs > div')].pop() || null;
-        const openKey = words.querySelector('.bay__tagrow .bay__open');
+        const openKey = words.querySelector('.bay__namerow .bay__open');
         const rowEls = [...words.querySelectorAll('.bay__brief > div, .bay__specs > div, .bay__keys > *')].filter(el => el !== openKey);
         const rowFlow = flow(rowEls, 'is-go',
           el => el.parentElement.classList.contains('bay__keys') ? lastSpec : null);
@@ -2122,6 +2126,7 @@
           video.src = filmed.dataset.film;
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.autoplay = true;   // with reduced motion it is still until its scrubber's key is pressed
           figure.append(video);
+          if (filmed.dataset.filmCaption) figure.append(make('figcaption', '', filmed.dataset.filmCaption));   // under the scrubber, which goes in after the video
           if (written.length) body.firstElementChild.prepend(figure); else body.prepend(figure);   // at the head of the first section, over its title
         }
         body.querySelectorAll('.sheet__takes').forEach(seg => {   // a before and an after: the switch shows the one chosen, from its start
@@ -2204,7 +2209,7 @@
         else { pushed = false; if (sheet.open) hide(); }
       });
       document.querySelectorAll('.bay').forEach(bay => {
-        const open = bay.querySelector('.bay__keys > .bay__open');   // built beside the tags (the records' script)
+        const open = bay.querySelector('.bay__keys > .bay__open');   // built beside the name (the records' script)
         if (!open) return;
         open.addEventListener('click', () => { fill(bay); show(); toProject(bay.id); });
       });

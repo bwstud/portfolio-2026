@@ -129,9 +129,9 @@
     // Iron filings, lit (2026-12-06; the flat Iron they began beside is gone). Each sliver is a rounded bar with its upper side in the
     // light from the top of the page; one that lies across the light glints. A pile along a still line is a ridge, its
     // upper flank lit and its lower in shade, worked out from the plate's own slope. Each grain shades the ones under it.
-    // tints: the steel's ramp, from shade to its lit top.
+    // tints: the steel's ramp, from shade to its lit top. Darkened by about a third (2026-12-07), the same cool steel.
     { id: 'filings', name: 'Filings', grains: { per: 12, size: [2.8, 2.6], shape: 3, wander: 0.7, pull: 0.85,
-      tints: [[0.11, 0.115, 0.13], [0.36, 0.375, 0.41], [0.8, 0.815, 0.86]] } },
+      tints: [[0.075, 0.078, 0.088], [0.245, 0.255, 0.279], [0.544, 0.554, 0.585]] } },
     { id: 'sand', name: 'Sand', grains: { per: 11, size: [1.2, 1.3], shape: 0, wander: 1, pull: 1,
       tints: [[0.78, 0.718, 0.6], [0.855, 0.894, 0.89], [0.875, 0.753, 0.424]] } },
 

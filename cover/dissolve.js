@@ -33,8 +33,9 @@
     gravityCurve: 3,     // how late the pull builds
     drift: 26,           // sideways wander of a crumb, px/s
     size: 1.9,           // particle size, px
-    life: 680,           // how long a crumb lasts, ms
-    after: 300,          // ms from the last of the panel until it is over (the cover then opens the work page)
+    life: 680,           // how long a crumb lasts before the rush, ms. From the rush on, none fades: each is carried up and out of the window
+    after: 300,          // ms from the last of the panel until it is over (the cover then opens the work page), and never before
+                         // the last crumb has left the window
   };
   // the panel's own greys only: its body, its raised parts and knurling, and now and then the grey of its printed legends
   const COLOURS = ['#212122', '#262627', '#2f2f31', '#2f2f31', '#3a3a3c', '#3a3a3c', '#48484b', '#48484b', '#5a5a5e', '#8a8a8c', '#b4b4b6'];
@@ -148,8 +149,11 @@
       const g = c.gravityStart + (c.gravityEnd - c.gravityStart) * Math.pow(u, c.gravityCurve), s = dt / 1000;
       for (let i = motes.length - 1; i >= 0; i--) {
         const m = motes[i];
-        m.life += dt; m.vy -= g * m.lift * s; m.vx *= 0.985; m.x += m.vx * s; m.y += m.vy * s;
-        if (m.life > m.span || m.y < -10) { motes[i] = motes[motes.length - 1]; motes.pop(); }
+        // before the rush a crumb fades as it goes; from the rush on it keeps the light it has and is carried out of the window
+        if (t < c.popAt) m.life += dt;
+        m.vy -= g * m.lift * s; m.vx *= 0.985; m.x += m.vx * s; m.y += m.vy * s;
+        const out = m.y < -10 || m.x < -10 || m.x > innerWidth + 10;
+        if (out || m.life > m.span) { motes[i] = motes[motes.length - 1]; motes.pop(); }
       }
     }
     function draw() {
@@ -165,7 +169,10 @@
       if (t < 0) { raf = requestAnimationFrame(frame); return; }      // not yet
       step(t, Math.min(50, t - last)); last = t;
       draw();
-      if (t >= c.popAt + c.rush + c.after) { done = true; onDone && onDone(); return; }
+      // over once the panel has gone, its time after has passed and every crumb has left the window (a few seconds at
+      // most, if one were somehow held up). Ending with crumbs still in the air froze them there while the work page loaded.
+      const end = c.popAt + c.rush + c.after;
+      if (t >= end && (!motes.length || t >= end + 3000)) { done = true; onDone && onDone(); return; }
       raf = requestAnimationFrame(frame);
     }
     const api = {

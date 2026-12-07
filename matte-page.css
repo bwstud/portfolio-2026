@@ -65,7 +65,7 @@
   .rail-collapsed .nav .chip { font-size: 0; letter-spacing: 0; }   /* the label goes; the lamp and the icon (sized in px) stay */
   .rail-collapsed .nav .chip .chip__label { display: none; }
   .rail-opening .nav .chip { color: transparent; transition: none; }   /* unfolding: the labels wait for the room, then fade in */
-  .nav .chip.nav__fold { display: inline-flex; width: auto; gap: 0; align-self: flex-start; }   /* the height of every other key in the rail; open or folded, only as wide as its icon */
+  .nav .chip.nav__fold { display: inline-flex; width: var(--rail-w-folded); align-self: flex-start; }   /* the height of every other key in the rail; open or folded, the folded rail's width, so it never moves */
   /* LinkedIn and brian.md sit at the foot of the rail, just above the fold key: the gap opens above LinkedIn */
   .nav .nav__links > a.chip[target] { margin-top: auto; }
   .nav .nav__fold ~ .dropdown--controls { margin-top: 0; }
@@ -77,13 +77,13 @@
   .nav__links { flex: 1; }
   .nav .chip { width: 100%; justify-content: flex-start; }
   .nav .theme-toggle.chip { justify-content: center; }   /* the light/dark key is a square with only an icon: it sits in the middle */
-  /* LinkedIn and brian.md have no lamp (they leave the site or download), but keep the lamp's room empty, so every
-     label in the rail starts on one line. brian.md's icon comes after its label, so it keeps the icon's room too. */
-  .nav a.chip:is([target], [download])::before { content: ""; flex: none; width: 5px; margin-right: 2px; }
-  /* Folded, those two (and the fold key and Controls below them) give up the lamp's room: each hugs its icon, with a key's usual padding, at the right edge of the keys above */
-  .rail-collapsed .nav :is(a.chip:is([target], [download]), .nav__fold, .dropdown--controls .chip) { width: auto; gap: 0; align-self: flex-end; }   /* no gap: the folded label is still a flex item. The fold key and Controls have no lamp either, and fold to the same size */
-  .rail-collapsed .nav .dropdown--controls { align-self: flex-end; }
-  .rail-collapsed .nav a.chip:is([target], [download])::before { content: none; }
+  /* LinkedIn, brian.md, the fold key and Controls have no lamp (they leave the site, download, fold the rail or open a
+     menu), but keep the lamp's room empty, so every label in the rail starts on one line and, folded, every icon sits
+     in one column. brian.md's icon comes after its label, so it keeps the icon's room too.
+     Folding, none of them changes its own size or place: they fill the rail as it narrows, as the lit keys do, and the
+     fold key is the folded width throughout. Switching them to hug their icons at the rail's right edge made them
+     jump to the far side of the still-wide rail and ride it back in. */
+  .nav :is(a.chip:is([target], [download]), .nav__fold, .dropdown--controls .chip)::before { content: ""; flex: none; width: 5px; margin-right: 2px; }
   /* A hairline between the rail and the page, from the top of the rail's first button to the bottom of its last. It
      belongs to the page, not the rail, so that it lies under the footer: the halftone's dots close over it. */
   body::before { content: ""; position: fixed; top: var(--space-6); bottom: var(--space-6); width: 1px;

@@ -13,7 +13,7 @@
   <script src="../../button-versions.js"></script>
   <script src="../../buttons.js"></script>
   <link rel="stylesheet" href="../../styles.css">
-  <link rel="stylesheet" href="../../matte.css?v=19">   <!-- the Matte system itself -->
+  <link rel="stylesheet" href="../../matte.css?v=25">   <!-- the Matte system itself -->
   <link rel="stylesheet" href="../../vermilion-key.css">       <!-- the primary action key -->
   <script src="../../vermilion-key-versions.js"></script>
   <script src="../../vermilion-key.js"></script>
@@ -35,6 +35,23 @@
     .ds-toc a { display: block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--step--1); color: var(--muted); text-decoration: none; transition: color 0.15s, border-color 0.15s; }
     .ds-toc a:hover { color: var(--fg); border-color: var(--line-strong); }
     .ds-toc a span { margin-right: 6px; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.06em; }
+    /* The section key: once the list above has scrolled away, a key at the top right names the section in view, and
+       opens the same list as a Matte menu with a lamp on that section. Built from the list above by the script at the
+       foot of the page. Below the rail's width it sits beside the Menu key. */
+    .secnav { position: fixed; top: 20px; right: max(20px, env(safe-area-inset-right)); z-index: var(--m-layer-sticky);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 150ms, transform 150ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 150ms; }
+    .secnav.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .secnav .secnav__key { height: 36px; margin: 0; padding: 0 12px; gap: 8px; max-width: min(260px, 60vw); }
+    .secnav__key span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .secnav__no { flex: none; color: var(--m-print-dim); }
+    .secnav__menu .secnav__no { min-width: 2ch; }   /* Tune has no number: its name still starts on the others' edge */
+    .secnav__key .secnav__no:empty { display: none; }
+    .secnav__key svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .secnav__menu { min-width: 250px; max-height: calc(100vh - 84px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .secnav__menu .m-menu__item > span:last-child { margin-left: 0; color: inherit; }   /* the name follows its number; it is not a trailing note */
+    .secnav__menu .m-menu__item { padding-block: 8px; }
+    @media (max-width: 1099px) { .secnav { top: 14px; right: 64px; } .secnav .secnav__key { height: 34px; } }
+    @media (prefers-reduced-motion: reduce) { .secnav { transform: none; transition: none; } }
 
     /* a section: number, name, status, a short lede, then specimens */
     .sec { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: var(--space-6); }
@@ -52,6 +69,9 @@
     .spec figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: var(--step--1); }
     .spec code, .ds-mono { font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
 
+    .scrub-demo { display: grid; gap: 12px; width: min(520px, 100%); }
+    .scrub-demo video { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: #0c0e12; }
+    .scrub-specs .spec { width: min(520px, 100%); }
     /* Status: settled is final and safe to build on; draft is still being tried; legacy is kept from the site before Matte */
     .ds-status { font-family: var(--font-mono); font-size: var(--step--2); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
     .ds-status--settled { border-color: transparent; background: var(--c-teal); color: var(--c-night); }
@@ -223,6 +243,8 @@
           <li><a href="../bison-lab/">Bison Lab</a></li>
           <li><a href="../reveal-lab/">Reveal Lab</a></li>
           <li><a href="../tone-lab/">Tone Lab</a></li>
+          <li><a href="../plate-lab/">Plate Lab</a></li>
+          <li><a href="../scrubber-lab/">Scrubber Lab</a></li>
           <li><a href="./" aria-current="page">Matte</a></li>
           <li><a href="../../">Chladni sand cover</a></li>
         </ul>
@@ -614,6 +636,24 @@
             <span class="m-state m-legend"><span class="m-led m-led--white is-on"></span>Signal</span>
           </div></div>
           <figcaption><b>Lamp</b><code>.m-led</code></figcaption>
+        </figure>
+      </div>
+      <h3 class="ds-h3" id="scrubber">Scrubber <span class="ds-status">Draft</span> <small>A film’s place, and a way through it</small></h3>
+      <p>Laid out as a tape deck’s transport: a key that plays and pauses, a counter whose wheels roll as the film runs, a key back to zero, and a slot lit in the accent between two reels that wind as it plays. The cap stands up when the pointer or the keyboard is on the slot: drag it, or use the arrow keys. Plain, it sits on the page under the film. Floating, it is a small solid module over the foot of the picture, there while the pointer is on the film or the film is paused.</p>
+      <div class="grid scrub-specs">
+        <figure class="spec">
+          <div class="scrub-demo">
+            <video id="scrub-a" src="../../images/groom-lake-agentic.mp4" poster="../../images/groom-lake-agentic-poster.webp" width="1512" height="950" muted loop playsinline preload="metadata" aria-label="A clip from Groom Lake: an agentic workflow"></video>
+            <div class="m-scrub" data-for="scrub-a"></div>
+          </div>
+          <figcaption><b>Scrubber</b><code>.m-scrub[data-for]</code></figcaption>
+        </figure>
+        <figure class="spec">
+          <div class="scrub-demo m-scrub-host">
+            <video id="scrub-b" src="../../images/groom-lake-agentic.mp4" poster="../../images/groom-lake-agentic-poster.webp" width="1512" height="950" muted loop playsinline preload="metadata" aria-label="A clip from Groom Lake: an agentic workflow"></video>
+            <div class="m-scrub m-scrub--float" data-for="scrub-b"></div>
+          </div>
+          <figcaption><b>Floating scrubber</b><code>.m-scrub-host · .m-scrub--float</code></figcaption>
         </figure>
       </div>
     </section>
@@ -1200,6 +1240,50 @@
     </section>
   </div>
   </main>
+  <nav class="secnav matte" id="secnav" aria-label="Sections">
+    <button class="m-key secnav__key" type="button" popovertarget="secnav-menu"><span class="secnav__no" id="secnav-no"></span><span id="secnav-name">Sections</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="m-pop m-panel m-panel--col m-menu secnav__menu" popover id="secnav-menu"></div>
+  </nav>
+  <script>
+    // The section key: the list in the page's header, as a menu that stays in reach. The key names the section in view;
+    // its menu lamps it. Shown once the header's list has scrolled away.
+    (() => {
+      const nav = document.getElementById('secnav'), menu = document.getElementById('secnav-menu'), toc = document.querySelector('.ds-toc');
+      if (!nav || !toc) return;
+      const items = [...toc.querySelectorAll('a')].map((a) => {
+        const no = a.querySelector('span'), el = document.getElementById(a.hash.slice(1));
+        return el && { id: a.hash.slice(1), el, no: no ? no.textContent : '', name: [...a.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() };
+      }).filter(Boolean);
+      menu.innerHTML = '<span class="m-menu__head m-legend m-legend--dim">Sections</span>' + items.map((s) =>
+        `<a class="m-menu__item" href="#${s.id}" aria-current="false"><span class="secnav__no">${s.no}</span><span>${s.name}</span></a>`).join('');
+      const links = [...menu.querySelectorAll('a')];
+      let now = null;
+      function mark() {
+        // the section in view: the last one, down the page, whose top has passed a third of the way down the window.
+        // The Tune dock rides along at the foot of the window while it is sticky, so it is never "where you are" then.
+        const line = innerHeight * 0.34, flow = items.filter((s) => getComputedStyle(s.el).position !== 'sticky').sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1));
+        let at = flow[0];
+        for (const s of flow) if (s.el.getBoundingClientRect().top <= line) at = s;
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) for (const s of flow) if (s.el.getBoundingClientRect().top < innerHeight) at = s;   // at the foot of the page, the last one on screen
+        if (at === now) return;
+        now = at;
+        document.getElementById('secnav-no').textContent = at.no; document.getElementById('secnav-name').textContent = at.name;
+        nav.querySelector('.secnav__key').setAttribute('aria-label', `Sections. Now in ${at.no ? at.no + ' ' : ''}${at.name}`);
+        links.forEach((a, i) => a.setAttribute('aria-current', String(items[i] === at)));
+      }
+      let queued = false;
+      addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; mark(); }); } }, { passive: true });
+      addEventListener('resize', mark);
+      menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.hidePopover(); });
+      menu.addEventListener('toggle', (e) => { if (e.newState === 'open') menu.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' }); });
+      new IntersectionObserver(([entry]) => {
+        const on = !entry.isIntersecting && entry.boundingClientRect.top < 0;   // the header's list is above the window
+        nav.classList.toggle('is-on', on);
+        if (!on && menu.matches(':popover-open')) menu.hidePopover();
+      }).observe(toc);
+      mark();
+    })();
+  </script>
 
   <div class="endframe">
     <footer class="project--band endband">
@@ -1230,7 +1314,7 @@
 
   <script src="../../filings-versions.js"></script>
   <script src="../../filings.js"></script>
-  <script src="../../matte.js?v=9"></script>
+  <script src="../../matte.js?v=24"></script>
   <script src="../../split-flap.js"></script>
   <script src="../../split-flap-versions.js"></script>
   <script src="../../halftone.js"></script>

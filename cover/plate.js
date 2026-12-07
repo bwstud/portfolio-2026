@@ -27,7 +27,13 @@
     pulseSpeed: 1100,    // how fast a ring spreads, px/s, for a sound of middle pitch
     pulseBand: 90,       // how wide a ring is, px
     pitchPower: 0.75,    // how much a sound's pitch quickens and narrows its rings: 0 is not at all
+    // the figures the drift visits, in order of rising pitch, and the note the plate rings at for each. A figure is
+    // [n, m, sign]: cos(nπu)cos(mπv) + sign · cos(mπu)cos(nπv). The notes rise, inside the knob's 200 to 800 Hz; these
+    // are A major pentatonic, so the drift is easy on the ear. Between two notes the plate shows a blend of the two figures.
+    figures: [[4, 7, 1], [3, 8, -1], [5, 8, -1], [6, 9, 1], [7, 9, -1], [4, 11, 1], [5, 11, -1], [7, 10, 1], [8, 10, 1], [6, 12, -1]],
+    notes: [220, 247.5, 277.2, 330, 370, 440, 495, 554.4, 660, 740],
   };
+  const F_MIN = 200, F_MAX = 800;   // the knob's range (index.html)
   // a material's settings, as the lab names them, and where each lives in its entry. Grains only, but for quiet.
   const hex = (c) => '#' + c.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, '0')).join('');
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -50,11 +56,17 @@
     }
   }
   const active = () => { const s = window.PLATE_VERSIONS; return (s && s.versions && s.versions.find((v) => v.id === s.active)) || { config: {} }; };
-  const plateOf = (config) => Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, Number.isFinite(config[k]) ? config[k] : DEFAULTS[k]]));
+  // a version's figures and notes are used only if they are whole: ten of each, the notes rising inside the knob's range
+  const okFigures = (f) => Array.isArray(f) && f.length === DEFAULTS.figures.length && f.every((x) => Array.isArray(x) && x.length === 3 && x.every(Number.isFinite) && x[0] > 0 && x[1] > 0 && Math.abs(x[2]) === 1);
+  const okNotes = (n) => Array.isArray(n) && n.length === DEFAULTS.notes.length && n.every((x, i) => Number.isFinite(x) && x > F_MIN && x < F_MAX && (i === 0 || x > n[i - 1]));
+  const plateOf = (config) => Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k,
+    k === 'figures' ? (okFigures(config[k]) ? config[k] : DEFAULTS[k]).map((f) => [...f])
+    : k === 'notes' ? [...(okNotes(config[k]) ? config[k] : DEFAULTS[k])]
+    : Number.isFinite(config[k]) ? config[k] : DEFAULTS[k]]));
 
   const list = (window.CoverMaterials && window.CoverMaterials.LIST) || [];
   const original = Object.fromEntries(list.map((m) => [m.id, read(m)]));   // as materials.js has them, before any version
   for (const m of list) write(m, (active().config.materials || {})[m.id]);
 
-  window.Plate = { DEFAULTS, POWDER, activeConfig: () => plateOf(active().config), plateOf, read, write, original };
+  window.Plate = { DEFAULTS, POWDER, F_MIN, F_MAX, activeConfig: () => plateOf(active().config), plateOf, read, write, original };
 })();

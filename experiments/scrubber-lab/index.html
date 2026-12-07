@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scrubber: seven reel-to-reel directions</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../matte.css?v=20">
+  <style>
+    /* Seven ways to turn a reel-to-reel machine into Matte's scrubber (2026-12-06). A comparison page, not a part of the
+       system: every option here drives the one film on the left, so they all move together and can be judged side by
+       side. The reels are true to a tape deck: the tape leaves the left pack and winds onto the right, each pack's
+       radius follows how much tape is on it, and a reel turns faster the smaller its pack (the angle is worked out
+       from the pack's radius, so winding through the film by hand spins them as a deck's fast wind would). */
+    body { margin: 0; min-height: 100vh; background: var(--c-night); color: var(--c-mist); font: 400 var(--step-0)/1.5 var(--font-sans); }
+    .lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(520px, 46%); min-height: 100vh; }
+    .stage { position: sticky; top: 0; height: 100vh; box-sizing: border-box; display: grid; grid-template-rows: auto 1fr; padding: 20px 28px 28px; min-width: 0; }
+    .stage__head { display: flex; align-items: baseline; gap: 20px; padding-bottom: 20px; }
+    .stage__head h1 { margin: 0; font: 600 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; }
+    .stage__film { align-self: center; }
+    .stage video { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: #0c0e12; }
+    .side { display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #08090b; border-left: 1px solid rgb(255 255 255 / 0.06); }
+    .opt { display: flex; }
+    .opt > .m-cell { width: 100%; box-sizing: border-box; gap: 14px; justify-items: stretch; }
+    .opt__head { display: flex; align-items: baseline; gap: 12px; }
+    .opt__no { font: 400 var(--step--1)/1 var(--font-mono); letter-spacing: 0.1em; color: var(--m-print-dim); }
+    .opt__name { margin: 0; font: 600 var(--step-1)/1.1 var(--font-display); color: var(--m-print-hi); }
+    .opt p { margin: 0; max-width: 60ch; color: var(--m-print); font-size: var(--step--1); line-height: 1.5; }
+    .bench { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 0 6px; }
+    .matte .play { width: 28px; min-width: 0; height: 28px; padding: 0; }
+    .play svg { width: 11px; height: 11px; fill: currentColor; stroke: none; }
+    .play .ic-pause, .is-playing .play .ic-go { display: none; } .is-playing .play .ic-pause { display: block; }
+    .time { flex: none; font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--m-print-dim); }
+    .time b { font-weight: 400; color: var(--m-print); }
+
+    /* a reel, seen from straight overhead: the tape pack, and over it a flange with three windows that turns */
+    .spool { flex: none; display: block; overflow: visible; pointer-events: none; }
+    .spool__pack { fill: #6a4e3a; stroke: #2a1e15; stroke-width: 1; }                /* oxide brown, nearly black */
+    .spool__lines { fill: none; stroke: rgb(0 0 0 / 0.22); stroke-width: 0.6; }
+    .spool__rim { fill: none; stroke: url(#rim); stroke-width: 4; }
+    .spool__spoke { fill: var(--m-cap-hi); stroke: var(--m-edge); stroke-width: 0.6; }
+    .spool__hub { fill: var(--m-cap); stroke: var(--m-edge); stroke-width: 0.8; }
+    .spool__hole { fill: var(--m-well); }
+    .spool__base { fill: var(--m-well); }
+
+    /* a slot with the film's light in it, as the plain scrubber has */
+    .slot { position: relative; flex: 1; min-width: 60px; height: 28px; cursor: pointer; touch-action: none; }
+    .slot__cut { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; overflow: hidden; background: var(--m-well); box-shadow: 0 1px 2px rgb(0 0 0 / 0.9) inset, 0 1px 0 rgb(255 255 255 / 0.08); }
+    .slot__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--at) * 100%); background: var(--m-signal); }
+    .cap { position: absolute; top: 50%; left: calc(var(--at) * 100%); width: 10px; height: 18px; margin: -9px 0 0 -5px; border-radius: 2px; pointer-events: none;
+      background: linear-gradient(90deg, transparent 4px, var(--m-mark) 4px 6px, transparent 6px), linear-gradient(180deg, var(--m-cap-hi), var(--m-cap));
+      box-shadow: 0 1px 0 rgb(255 255 255 / 0.16) inset, 0 0 0 1px var(--m-edge), 0 3px 5px rgb(0 0 0 / 0.7); }
+
+    /* 1 Transport: the tape runs under a fixed head */
+    .o1 .path { position: relative; flex: 1; min-width: 80px; height: 40px; overflow: hidden; cursor: grab; touch-action: none; border-radius: 4px; background: var(--m-well); box-shadow: var(--m-well-shadow);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+    .o1 .path:active { cursor: grabbing; }
+    .o1 .tape { position: absolute; top: 9px; left: 50%; height: 22px; will-change: transform;
+      background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.28) 0 1px, transparent 1px 120px) 0 0 / 100% 9px no-repeat,
+                  repeating-linear-gradient(90deg, rgb(255 255 255 / 0.16) 0 1px, transparent 1px 24px) 0 0 / 100% 5px no-repeat, #2b2420; }
+    .o1 .tape::before, .o1 .tape::after { content: ""; position: absolute; top: 0; bottom: 0; width: 600px; background: repeating-linear-gradient(115deg, #6b6a66 0 10px, #5b5a57 10px 20px); }   /* leader, either end */
+    .o1 .tape::before { right: 100%; } .o1 .tape::after { left: 100%; }
+    .o1 .tape span { position: absolute; bottom: 2px; transform: translateX(3px); font: 400 9px/1 var(--m-font); letter-spacing: 0.04em; color: rgb(255 255 255 / 0.5); }
+    .o1 .head { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--m-signal); pointer-events: none; }
+    .o1 .head::before { content: ""; position: absolute; left: -6px; top: 0; width: 14px; height: 5px; border-radius: 0 0 2px 2px; background: var(--m-cap-hi); box-shadow: 0 0 0 1px var(--m-edge); }
+
+    /* 3 Flatbed: the film itself between the plates */
+    .o3 .film { position: relative; flex: 1; min-width: 80px; height: 46px; cursor: pointer; touch-action: none; border-radius: 3px; background: #0b0b0b; box-shadow: var(--m-well-shadow); overflow: hidden; }
+    .o3 canvas { position: absolute; left: 0; top: 7px; width: 100%; height: 32px; display: block; }
+    .o3 .film::before, .o3 .film::after { content: ""; position: absolute; left: 0; right: 0; height: 7px; background: radial-gradient(circle, rgb(255 255 255 / 0.22) 1.3px, transparent 1.6px) 0 50% / 8px 7px repeat-x; }   /* sprocket holes */
+    .o3 .film::before { top: 0; } .o3 .film::after { bottom: 0; }
+    .o3 .dim { position: absolute; top: 7px; height: 32px; right: 0; left: calc(var(--at) * 100%); background: rgb(8 8 8 / 0.62); pointer-events: none; }
+    .o3 .gate { position: absolute; top: 3px; bottom: 3px; left: calc(var(--at) * 100%); width: 2px; margin-left: -1px; background: var(--m-signal); pointer-events: none; }
+
+    /* 4 Counter: the number is the instrument */
+    .o4 .counter { flex: none; display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 6px; border-radius: 4px; background: #050505; box-shadow: var(--m-well-shadow); }
+    .o4 .wheel { position: relative; width: 14px; height: 24px; overflow: hidden; border-radius: 2px; background: linear-gradient(180deg, #0b0b0b, #1c1c1d 50%, #0b0b0b); }
+    .o4 .wheel i { position: absolute; left: 0; top: 0; display: block; font: 400 15px/24px var(--m-font); font-style: normal; text-align: center; width: 100%; color: var(--m-lit); will-change: transform; }
+    .o4 .wheel--red i { color: var(--m-signal); }
+    .o4 .sep { font: 400 15px/1 var(--m-font); color: var(--m-print-dim); }
+    .matte .o4 .zero { height: 28px; padding: 0 9px; min-width: 0; }
+
+    /* 5 Jog: the reel is the control */
+    .o5 .jog { position: relative; flex: none; width: 96px; height: 96px; cursor: grab; touch-action: none; border-radius: 50%; }
+    .o5 .jog:active { cursor: grabbing; }
+    .o5 .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .o5 .ring circle { fill: none; stroke-width: 3; }
+    .o5 .ring .off { stroke: var(--m-well); } .o5 .ring .on { stroke: var(--m-signal); stroke-linecap: round; }
+    .o5 .jog .spool { position: absolute; left: 10px; top: 10px; }
+    .o5 .col { display: grid; gap: 10px; justify-items: start; }
+
+    /* 6 Two packs: nothing but the reels */
+    .o6 .pair { flex: none; display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: 10px; cursor: ew-resize; touch-action: none;
+      background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo)); box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-edge), var(--m-drop); }
+    .o6 .thread { position: relative; width: 74px; height: 28px; display: grid; place-items: center; }
+    .o6 .thread::before { content: ""; position: absolute; left: -14px; right: -14px; top: 1px; height: 2px; background: #2b2420; box-shadow: 0 1px 0 rgb(255 255 255 / 0.05); }
+
+    /* 7 Splices: the tape is cut into the film's chapters */
+    .o7 .wrap { position: relative; flex: 1; min-width: 80px; }
+    .o7 .chapters { display: flex; gap: 0; height: 12px; margin-bottom: 4px; }
+    .o7 .chapters span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--m-text-legend)/12px var(--m-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--m-print-dim); transition: color var(--m-light-off); }
+    .o7 .chapters span.is-now { color: var(--m-print-hi); transition-duration: var(--m-light-on); }
+    .o7 .lengths { position: relative; display: flex; gap: 3px; height: 10px; cursor: pointer; touch-action: none; padding: 9px 0; margin: -9px 0; }
+    .o7 .len { position: relative; height: 10px; overflow: hidden; background: var(--m-well); box-shadow: 0 1px 2px rgb(0 0 0 / 0.9) inset, 0 1px 0 rgb(255 255 255 / 0.08); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }   /* cut on the slant, as a splicing block cuts */
+    .o7 .len:first-child { clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); border-radius: 3px 0 0 3px; } .o7 .len:last-child { clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); border-radius: 0 3px 3px 0; }
+    .o7 .len i { position: absolute; inset: 0 auto 0 0; background: var(--m-signal); }
+    .o7 .cap { top: 21px; }
+    .o7 .tip { position: absolute; bottom: calc(100% + 6px); padding: 5px 7px; border-radius: 3px; transform: translateX(-50%); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity var(--m-hover);
+      background: var(--m-lit); color: #111; font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.06em; }
+    .o7 .wrap:hover .tip { opacity: 1; }
+    @media (max-width: 1000px) { .lab { grid-template-columns: 1fr; } .stage { position: sticky; height: auto; z-index: 2; background: var(--c-night); padding-bottom: 16px; } .stage__film { max-width: 420px; } }
+  </style>
+</head>
+<body class="matte matte--dark">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4d"/><stop offset="1" stop-color="#1d1d1f"/></linearGradient>
+  </defs></svg>
+  <div class="lab">
+    <section class="stage" aria-label="The film">
+      <header class="stage__head">
+        <a class="m-legend" href="../design-system/#scrubber">← Matte</a>
+        <h1>Scrubber: seven reel-to-reel directions</h1>
+      </header>
+      <div class="stage__film"><video id="film" src="../../images/groom-lake-hero.mp4" poster="../../images/groom-lake-hero-poster.webp" muted loop playsinline preload="auto" aria-label="The Groom Lake film"></video></div>
+    </section>
+    <aside class="side" id="side" aria-label="Options"></aside>
+  </div>
+
+  <script src="../../filings-versions.js"></script>
+  <script src="../../filings.js"></script>
+  <script src="../../matte.js?v=10"></script>
+  <script>
+    const v = document.getElementById('film'), side = document.getElementById('side');
+    const dur = () => (Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 30);
+    const clock = (t) => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    const seek = (t) => { v.currentTime = Math.min(dur() - 0.05, Math.max(0, t)); };
+    const toggle = () => (v.paused ? v.play().catch(() => {}) : v.pause());
+    const PLAY = '<button class="m-key play" type="button" data-plain aria-label="Play or pause"><svg class="ic-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L11 6z"/></svg><svg class="ic-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5h3v9H2zM7 1.5h3v9H7z"/></svg></button>';
+    const TIME = '<span class="time"><b data-now>0:00</b> / <span data-total>0:30</span></span>';
+
+    // ---- a reel -------------------------------------------------------------------------------
+    // In a 100-unit box. The pack runs from the hub (R0) out to RMAX; set(share, angle) gives it the share of the
+    // tape it holds and how far it has turned.
+    const R0 = 15, RMAX = 41, TURNS = 16;                            // TURNS: how many times the emptier reel goes round in the whole film
+    const packR = (share) => Math.sqrt(R0 * R0 + share * (RMAX * RMAX - R0 * R0));   // the pack's area, not its radius, follows the tape
+    const K = TURNS * 2 * Math.PI / (RMAX - R0);                     // a reel's angle is this times its pack's radius: tape wound at a steady speed
+    function reel(px) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      el.setAttribute('viewBox', '-50 -50 100 100'); el.setAttribute('width', px); el.setAttribute('height', px); el.setAttribute('class', 'spool'); el.setAttribute('aria-hidden', 'true'); el.style.width = el.style.height = px + 'px';
+      const spokes = [0, 120, 240].map((a) => `<rect class="spool__spoke" x="-4.5" y="-46" width="9" height="34" rx="2" transform="rotate(${a})"/>`).join('');
+      const holes = [60, 180, 300].map((a) => `<circle class="spool__hole" r="2.2" cx="0" cy="-7.5" transform="rotate(${a})"/>`).join('');
+      el.innerHTML = `<circle class="spool__base" r="46"/><circle class="spool__pack" r="${R0}"/><circle class="spool__lines" r="20"/><circle class="spool__lines" r="27"/><circle class="spool__lines" r="34"/>
+        <g class="spool__turn">${spokes}<circle class="spool__hub" r="13"/>${holes}</g><circle class="spool__rim" r="46"/>`;
+      const pack = el.querySelector('.spool__pack'), turn = el.querySelector('.spool__turn'), lines = [...el.querySelectorAll('.spool__lines')];
+      return { el, set(share, angle) {
+        const r = packR(share);
+        pack.setAttribute('r', r.toFixed(2)); lines.forEach((l) => { l.style.display = Number(l.getAttribute('r')) < r - 1 ? '' : 'none'; });
+        turn.setAttribute('transform', `rotate(${(angle * 180 / Math.PI % 360).toFixed(2)})`);
+      } };
+    }
+    // the pair on a deck: the left one gives the tape up, the right one takes it; both turn the same way
+    function pair(px) {
+      const a = reel(px), b = reel(px);
+      return { a: a.el, b: b.el, set(f) { a.set(1 - f, -K * packR(1 - f)); b.set(f, K * packR(f)); } };
+    }
+
+    // ---- shared: dragging something to move through the film ----------------------------------
+    // onDown(e) may seek; onMove(e, start) gets the first event's state. The film holds still under the hand.
+    function hold(el, onDown, onMove) {
+      let was = null, start = null;
+      el.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); el.setPointerCapture(e.pointerId); was = !v.paused; v.pause(); start = { x: e.clientX, y: e.clientY, t: v.currentTime }; onDown && onDown(e, start); });
+      el.addEventListener('pointermove', (e) => { if (start) onMove(e, start); });
+      const up = () => { if (!start) return; start = null; if (was) v.play().catch(() => {}); };
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    }
+    const along = (el, e) => { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / (r.width || 1))); };
+    const toPlace = (el) => hold(el, (e) => seek(along(el, e) * dur()), (e) => seek(along(el, e) * dur()));
+
+    // ---- the options -------------------------------------------------------------------------------
+    const ticks = [];                                             // each option's (t, d, f) => void, run every frame
+    function option(no, name, about, cls, build) {
+      const card = document.createElement('section');
+      card.className = 'opt m-panel m-panel--col m-panel--flat';
+      card.innerHTML = `<div class="m-cell"><div class="opt__head"><span class="opt__no">${no}</span><h2 class="opt__name">${name}</h2></div><p>${about}</p><div class="bench ${cls}"></div></div>`;
+      side.append(card);
+      const bench = card.querySelector('.bench');
+      const tick = build(bench);
+      bench.querySelectorAll('.play').forEach((b) => b.addEventListener('click', toggle));
+      const now = bench.querySelector('[data-now]'), total = bench.querySelector('[data-total]');
+      ticks.push((t, d, f) => { bench.classList.toggle('is-playing', !v.paused); bench.style.setProperty('--at', f.toFixed(4)); if (now) { now.textContent = clock(t); total.textContent = clock(d); } tick && tick(t, d, f); });
+    }
+
+    option('01', 'Transport', 'The faithful one. The head stays put in the middle and the tape runs under it, as on the machine: a ruler is printed on the tape, a tick a second and a number every five. Drag the tape to pull it through. The reels show how much is left; striped leader marks each end.', 'o1', (b) => {
+      const PX = 24, p = pair(40);
+      b.innerHTML = PLAY + '<div class="path" role="slider" tabindex="0" aria-label="Place in the film"><div class="tape"></div><div class="head"></div></div>' + TIME;
+      const path = b.querySelector('.path'), tape = b.querySelector('.tape');
+      path.before(p.a); path.after(p.b);
+      let made = 0;
+      hold(path, null, (e, s) => seek(s.t - (e.clientX - s.x) / PX));
+      return (t, d, f) => {
+        if (made !== d) { made = d; tape.style.width = d * PX + 'px'; tape.querySelectorAll('span').forEach((x) => x.remove()); for (let s = 0; s < d; s += 5) { const n = document.createElement('span'); n.style.left = s * PX + 'px'; n.textContent = clock(s); tape.append(n); } }
+        tape.style.transform = `translateX(${(-t * PX).toFixed(1)}px)`; p.set(f);
+      };
+    });
+
+    option('02', 'Light on tape', 'The scrubber you have now, with a reel at each end. The slot is the tape: lit as far as the film has played, with the same cap. The reels do no work but tell you at a glance where you are, and spin when you drag. The smallest step from today.', 'o2', (b) => {
+      const p = pair(36);
+      b.innerHTML = PLAY + '<div class="slot" role="slider" tabindex="0" aria-label="Place in the film"><span class="slot__cut"><span class="slot__fill"></span></span><span class="cap"></span></div>' + TIME;
+      const slot = b.querySelector('.slot'); slot.before(p.a); slot.after(p.b); toPlace(slot);
+      return (t, d, f) => p.set(f);
+    });
+
+    option('03', 'Flatbed', 'A film editor’s table in place of a tape deck: the strip between the plates is the film itself, frame by frame, with its sprocket holes. What has played is bright, what is to come is dim, and a lit gate marks the frame showing. You can see where a scene is before you go to it.', 'o3', (b) => {
+      const p = pair(40);
+      b.innerHTML = PLAY + '<div class="film" role="slider" tabindex="0" aria-label="Place in the film"><canvas></canvas><span class="dim"></span><span class="gate"></span></div>' + TIME;
+      const film = b.querySelector('.film'), canvas = film.querySelector('canvas'); film.before(p.a); film.after(p.b); toPlace(film);
+      // the frames: a second copy of the film, stepped through once and drawn into the strip
+      const src = document.createElement('video'); src.muted = true; src.preload = 'auto'; src.src = v.currentSrc || v.src;
+      src.addEventListener('loadedmetadata', () => {
+        const h = 64, w = Math.round(h * src.videoWidth / src.videoHeight), n = Math.max(6, Math.round(film.clientWidth * 2 / w)), g = canvas.getContext('2d');
+        canvas.width = n * w; canvas.height = h;
+        let i = 0;
+        const next = () => { if (i >= n) return; src.currentTime = (i + 0.5) / n * src.duration; };
+        src.addEventListener('seeked', () => { g.drawImage(src, i * w, 0, w, h); g.fillStyle = '#0b0b0b'; g.fillRect(i * w, 0, 2, h); i++; next(); });
+        next();
+      });
+      return (t, d, f) => p.set(f);
+    });
+
+    option('04', 'Counter', 'A deck’s tape counter does the talking: number wheels behind a window that roll as the film runs, the tenths in the accent, and a key that winds back to zero. The slot under the reels is thinner and quieter, because the number carries the place.', 'o4', (b) => {
+      const p = pair(36), wheel = (red) => `<span class="wheel${red ? ' wheel--red' : ''}"><i>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].join('<br>')}</i></span>`;
+      b.innerHTML = PLAY + `<div class="counter" aria-hidden="true">${wheel()}<span class="sep">:</span>${wheel()}${wheel()}<span class="sep">.</span>${wheel(true)}</div><button class="m-key zero" type="button" aria-label="Back to the start">000</button>
+        <div class="slot" role="slider" tabindex="0" aria-label="Place in the film"><span class="slot__cut"><span class="slot__fill"></span></span><span class="cap"></span></div>`;
+      const slot = b.querySelector('.slot'), wheels = [...b.querySelectorAll('.wheel i')]; slot.before(p.a); slot.after(p.b); toPlace(slot);
+      b.querySelector('.zero').addEventListener('click', () => seek(0));
+      // a wheel turns only while the one to its right goes from 9 to 0, as a mechanical counter's do
+      const carry = (x, base) => Math.floor(x) + Math.max(0, (x % 1) * base - (base - 1));
+      return (t, d, f) => {
+        const tenths = (t * 10) % 10, ones = carry((t % 10), 10) % 10, tens = carry((t % 60) / 10, 100) % 6, mins = carry(t / 60, 600) % 10;
+        [mins, tens, ones, tenths].forEach((x, i) => { wheels[i].style.transform = `translateY(${(-x * 24).toFixed(1)}px)`; });
+        p.set(f);
+      };
+    });
+
+    option('05', 'Jog', 'One reel, and it is the control: put a finger on it and turn it to wind the film, a turn for every four seconds, so a single frame is easy to find. The ring round it is the whole film, lit as far as it has played. Takes more room than a bar, and suits a film worth studying.', 'o5', (b) => {
+      const r = reel(76), C = 2 * Math.PI * 46;
+      b.innerHTML = `<div class="jog" role="slider" tabindex="0" aria-label="Turn to move through the film"><svg class="ring" viewBox="-50 -50 100 100" aria-hidden="true"><circle class="off" r="46"/><circle class="on" r="46" stroke-dasharray="${C}"/></svg></div><div class="col">${PLAY}${TIME}</div>`;
+      const jog = b.querySelector('.jog'), on = b.querySelector('.on'); jog.append(r.el);
+      const ang = (e) => { const q = jog.getBoundingClientRect(); return Math.atan2(e.clientY - q.top - q.height / 2, e.clientX - q.left - q.width / 2); };
+      let last = 0;
+      hold(jog, (e) => { last = ang(e); }, (e) => { const a = ang(e); let da = a - last; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; last = a; seek(v.currentTime + da / (2 * Math.PI) * 4); });
+      return (t, d, f) => { r.set(f, t / 4 * 2 * Math.PI); on.setAttribute('stroke-dashoffset', (C * (1 - f)).toFixed(2)); };
+    });
+
+    option('06', 'Two packs', 'No bar at all. The two reels are the whole readout: the left pack thins as the right one grows, with the time on the tape between them. Drag anywhere across it to wind. Small enough to float over a picture without covering much.', 'o6', (b) => {
+      const p = pair(34);
+      b.innerHTML = `<div class="pair" role="slider" tabindex="0" aria-label="Drag to move through the film"><div class="thread">${TIME}</div></div>` + PLAY;
+      const box = b.querySelector('.pair'), thread = box.querySelector('.thread'); thread.before(p.a); thread.after(p.b);
+      hold(box, null, (e, s) => seek(s.t + (e.clientX - s.x) / 220 * dur()));
+      return (t, d, f) => p.set(f);
+    });
+
+    option('07', 'Splices', 'The tape is cut into lengths and spliced on the slant, one length for each part of the film, named above it. Each lights as it plays, and the pointer reads out the part and the time under it. The best-behaved of the seven for a film with sections. The part names and timings here are placeholders.', 'o7', (b) => {
+      const p = pair(36), PARTS = [['Intake', 0], ['Dashboard', 0.3], ['Search', 0.52], ['Mazlan builds', 0.74]];
+      const span = (i) => (PARTS[i + 1] ? PARTS[i + 1][1] : 1) - PARTS[i][1];
+      b.innerHTML = PLAY + `<div class="wrap"><div class="chapters">${PARTS.map((c, i) => `<span style="flex: ${span(i)} 0 0">${c[0]}</span>`).join('')}</div>
+        <div class="lengths" role="slider" tabindex="0" aria-label="Place in the film">${PARTS.map((c, i) => `<span class="len" style="flex: ${span(i)} 0 0"><i></i></span>`).join('')}</div><span class="cap"></span><span class="tip"></span></div>` + TIME;
+      const wrap = b.querySelector('.wrap'), lengths = b.querySelector('.lengths'), tip = b.querySelector('.tip'), names = [...b.querySelectorAll('.chapters span')], fills = [...b.querySelectorAll('.len i')];
+      wrap.before(p.a); wrap.after(p.b); toPlace(lengths);
+      const partAt = (f) => PARTS.reduce((at, c, i) => (f >= c[1] ? i : at), 0);
+      lengths.addEventListener('pointermove', (e) => { const f = along(lengths, e); tip.style.left = f * 100 + '%'; tip.textContent = PARTS[partAt(f)][0] + ' · ' + clock(f * dur()); });
+      return (t, d, f) => {
+        const at = partAt(f);
+        names.forEach((n, i) => n.classList.toggle('is-now', i === at));
+        fills.forEach((x, i) => { x.style.width = Math.min(1, Math.max(0, (f - PARTS[i][1]) / span(i))) * 100 + '%'; });
+        p.set(f);
+      };
+    });
+
+    // every slider here takes the arrow keys (a second; five with Shift), Home, End and Space
+    side.addEventListener('keydown', (e) => {
+      if (!e.target.matches('[role="slider"]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      const step = e.shiftKey ? 5 : 1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') seek(v.currentTime + step); else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') seek(v.currentTime - step);
+      else if (e.key === 'Home') seek(0); else if (e.key === 'End') seek(dur()); else if (e.key === ' ' || e.key === 'Enter') toggle(); else return;
+      e.preventDefault();
+    });
+
+    Matte.init();
+    (function frame() { const t = v.currentTime, d = dur(), f = Math.min(1, t / d); ticks.forEach((k) => k(t, d, f)); requestAnimationFrame(frame); })();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
+  </script>
+</body>
+</html>

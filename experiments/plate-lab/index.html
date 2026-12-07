@@ -48,6 +48,17 @@
     .row--colour input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
     .row--colour input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 2px; }
     .row--colour input[type="color"]::-moz-color-swatch { border: 0; border-radius: 2px; }
+    /* a figure: its number and a key that turns the plate to it, then n, m, the sign and its note, each with its own Reset */
+    .fig { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; align-items: end; padding-top: 12px; border-top: 2px solid var(--m-well); box-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset; }
+    .fig__head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .fig__head .m-key { height: 24px; padding: 0 10px; margin: 0; }
+    .fig__cell { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 4px; min-width: 0; }
+    .fig__cell > .m-input, .fig__cell > .m-seg { grid-column: 1 / -1; }
+    .matte .fig__cell .row__num { grid-area: auto; grid-column: 1 / -1; }
+    .matte .fig__cell .row__reset { grid-area: auto; margin-right: -3px; padding: 0 3px; letter-spacing: 0.04em; }
+    .fig__cell.is-changed .row__num { color: var(--m-signal); }
+    .matte .fig__cell .m-seg { box-sizing: border-box; margin: 0; height: 24px; padding: 2px; display: grid; grid-template-columns: 1fr 1fr; }
+    .matte .fig__cell .m-seg button { min-width: 0; padding: 0; height: 20px; }
     .saved { display: grid; gap: 10px; }
     .saved__row { display: flex; gap: 8px; align-items: center; }
     .saved__row .m-input { flex: 1; min-width: 0; }
@@ -99,6 +110,10 @@
         <p class="m-legend m-legend--dim" id="status" role="status"></p>
       </div></div>
       <div id="groups"></div>
+      <div class="m-panel m-panel--col m-panel--flat"><div class="m-cell group" id="figs">
+        <h2 class="m-legend m-legend--lg">Figures and notes</h2>
+        <p class="m-legend m-legend--dim group__note">The ten figures the drift visits, lowest note first. A figure is cos(nπx)cos(mπy) ± cos(mπx)cos(nπy). Notes rise from one to the next, between 200 and 800 Hz; changing one starts the plate over.</p>
+      </div></div>
       <div class="m-panel m-panel--col m-panel--flat"><div class="m-cell group" id="mat-group"></div></div>
     </aside>
   </div>
@@ -153,7 +168,8 @@
     ];
     const MAT_COLOURS = [['tint0', 'Colour in shade'], ['tint1', 'Body colour'], ['tint2', 'Lit colour']];
     const PLAIN_COLOURS = [['tint0', 'Body colour, one'], ['tint1', 'Body colour, two'], ['tint2', 'Rare third colour']];   // unlit grains mix the first two
-    const PKEYS = Object.keys(Plate.DEFAULTS);
+    const PKEYS = Object.keys(Plate.DEFAULTS), NUMS = PKEYS.filter((k) => typeof Plate.DEFAULTS[k] === 'number');
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
     // state: what the lab holds now. start: what it was loaded with, which is what a Reset goes back to.
     const copy = (o) => JSON.parse(JSON.stringify(o));
@@ -174,9 +190,13 @@
     const win = () => frame.contentWindow;
     const live = () => { try { return win().coverPlate && win().Plate ? win() : null; } catch (e) { return null; } };
     // put everything the lab holds onto the running cover: the plate's numbers, every material's, the material shown
+    window.plateLab = { plate: () => copy(state.plate) };          // the cover in the frame starts from these (index.html)
     function push() {
       const w = live(); if (!w) return;
-      Object.assign(w.coverPlate.P, state.plate);
+      const P = w.coverPlate.P;
+      if (!same(P.notes, state.plate.notes)) { frame.src = frame.src; return; }   // the knob's stops are made from the notes as the cover starts: start it over
+      for (const k of NUMS) P[k] = state.plate[k];
+      state.plate.figures.forEach((f, i) => P.figures[i].splice(0, 3, ...f));   // in place: the cover holds on to these
       for (const m of w.CoverMaterials.LIST) w.Plate.write(m, state.mats[m.id]);
       w.coverPlate.bare = view.bare; w.document.documentElement.classList.toggle('is-bare', view.bare);
       w.coverPlate.show(view.material); w.coverPlate.regrain();
@@ -249,6 +269,65 @@
       set: (v) => { state.plate[r[0]] = v; const w = live(); if (w) w.coverPlate.P[r[0]] = v; },
     }))));
 
+    // the figures and their notes: a typed number each (n, m and the note), a pair of keys for the sign, a Reset each
+    const figSyncs = [];
+    function numCell(parent, id, label, name, step, range, ref, after) {
+      const cell = document.createElement('div');
+      cell.className = 'fig__cell';
+      cell.innerHTML = `<label class="m-legend m-legend--dim" for="${id}">${label}</label>
+        <button class="row__reset" type="button" hidden aria-label="Reset ${name}">Reset</button>
+        <input class="m-input row__num" type="number" id="${id}" step="${step}" aria-label="${name}, typed">`;
+      parent.append(cell);
+      const num = cell.querySelector('input'), x = cell.querySelector('.row__reset');
+      const sync = (from) => {
+        const v = ref.get(), [min, max] = range();
+        num.min = min; num.max = max;
+        if (from !== 'number') num.value = v;
+        const changed = v !== ref.start();
+        cell.classList.toggle('is-changed', changed); x.hidden = !changed;
+      };
+      const put = (v, from) => { ref.set(v); sync(from); after && after(); };
+      // typed: a number inside the range takes effect as it is typed; leaving the field (or Enter) tidies it
+      num.addEventListener('input', () => { const v = num.valueAsNumber, [min, max] = range(); if (Number.isFinite(v) && v >= min && v <= max) put(v, 'number'); });
+      num.addEventListener('change', () => { const v = num.valueAsNumber, [min, max] = range(); put(Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : ref.get()); });
+      x.addEventListener('click', () => { const [min, max] = range(); put(Math.min(max, Math.max(min, ref.start()))); });
+      figSyncs.push(sync);
+    }
+    let restart = 0;
+    const figSet = (i, j) => (v) => { state.plate.figures[i][j] = v; const w = live(); if (w) w.coverPlate.P.figures[i][j] = v; };
+    state.plate.figures.forEach((_, i) => {
+      const no = String(i + 1).padStart(2, '0'), box = document.createElement('div');
+      box.className = 'fig';
+      box.innerHTML = `<div class="fig__head"><span class="m-legend">Figure ${no}</span><button class="m-key" type="button" aria-label="Show figure ${no}">Show</button></div>`;
+      $('figs').append(box);
+      box.querySelector('.m-key').addEventListener('click', () => { const w = live(); if (w) w.coverPlate.figure(i); });
+      numCell(box, `fig-${i}-n`, 'n', `Figure ${no}, n`, 1, () => [1, 16], { get: () => state.plate.figures[i][0], start: () => start.plate.figures[i][0], set: figSet(i, 0) });
+      numCell(box, `fig-${i}-m`, 'm', `Figure ${no}, m`, 1, () => [1, 16], { get: () => state.plate.figures[i][1], start: () => start.plate.figures[i][1], set: figSet(i, 1) });
+      // the sign: plus or minus
+      const cell = document.createElement('div');
+      cell.className = 'fig__cell';
+      cell.innerHTML = `<span class="m-legend m-legend--dim" id="fig-${i}-sl">Sign</span>
+        <button class="row__reset" type="button" hidden aria-label="Reset Figure ${no}, sign">Reset</button>
+        <div class="m-seg" role="radiogroup" aria-labelledby="fig-${i}-sl"><button type="button" role="radio" data-s="1" aria-label="Plus">+</button><button type="button" role="radio" data-s="-1" aria-label="Minus">−</button></div>`;
+      box.append(cell);
+      const x = cell.querySelector('.row__reset'), keys = [...cell.querySelectorAll('[data-s]')];
+      const syncSign = () => {
+        const v = state.plate.figures[i][2];
+        keys.forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.s) === v)));
+        x.hidden = v === start.plate.figures[i][2];
+      };
+      keys.forEach((b) => b.addEventListener('click', () => { figSet(i, 2)(Number(b.dataset.s)); syncSign(); }));
+      x.addEventListener('click', () => { figSet(i, 2)(start.plate.figures[i][2]); syncSign(); });
+      figSyncs.push(syncSign);
+      // the note: kept between its neighbours, so the notes always rise
+      const notes = () => state.plate.notes;
+      numCell(box, `fig-${i}-hz`, 'Note, Hz', `Figure ${no}, note`, 0.1,
+        () => [Math.round(((i ? notes()[i - 1] : Plate.F_MIN) + 0.1) * 10) / 10, Math.round(((i < notes().length - 1 ? notes()[i + 1] : Plate.F_MAX) - 0.1) * 10) / 10],
+        { get: () => notes()[i], start: () => start.plate.notes[i], set: (v) => { notes()[i] = v; } },
+        () => { clearTimeout(restart); restart = setTimeout(push, 500); });   // the plate starts over with the new notes, once the typing stops
+    });
+    figSyncs.forEach((s) => s());
+
     // the material shown: its rows are made again whenever another is picked
     let matSyncs = [];
     function matRows() {
@@ -268,7 +347,7 @@
       for (const r of MAT_ROWS) if (r[0] in vals) matSyncs.push(faderRow(box, 'm-' + r[0], r, ref(r[0])));
       if (!m.field) for (const c of (m.grains.shape >= 3 ? MAT_COLOURS : PLAIN_COLOURS)) matSyncs.push(colourRow(box, 'm-' + c[0], c, ref(c[0])));
     }
-    const showAll = () => { syncs.forEach((s) => s()); matSyncs.forEach((s) => s()); };
+    const showAll = () => { syncs.forEach((s) => s()); figSyncs.forEach((s) => s()); matSyncs.forEach((s) => s()); };
 
     // ---- the transport: which material, the plate alone, the figures ------------------------------
     $('material').innerHTML = MATS.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
@@ -296,7 +375,7 @@
     const say = (text) => { $('status').textContent = text; };
     // a version stores only what differs: from Plate.DEFAULTS, and from each material as materials.js has it
     function changed() {
-      const config = Object.fromEntries(PKEYS.filter((k) => state.plate[k] !== Plate.DEFAULTS[k]).map((k) => [k, state.plate[k]]));
+      const config = Object.fromEntries(PKEYS.filter((k) => !same(state.plate[k], Plate.DEFAULTS[k])).map((k) => [k, copy(state.plate[k])]));
       const mats = {};
       for (const id in state.mats) {
         const d = Object.fromEntries(Object.keys(state.mats[id]).filter((k) => state.mats[id][k] !== Plate.original[id][k]).map((k) => [k, state.mats[id][k]]));

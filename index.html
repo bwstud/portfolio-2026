@@ -128,14 +128,14 @@
     .dock .vol-num { width: 4ch; padding: 0; border: 0; border-radius: 2px; background: none; text-align: center; user-select: text; -webkit-user-select: text;
       font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; color: var(--d-print); font-variant-numeric: tabular-nums; }
     /* the knob: a flat matte cap with a white dot, sitting on a copper ring that fills as the pitch rises */
-    .knob-wrap { position: relative; align-self: center; width: 116px; height: 116px; margin: 8px 14px; }
+    .knob-wrap { position: relative; top: 2.5px; align-self: center; width: 123.5px; height: 123.5px; margin: 8px 14px; }   /* this size, set this far down, puts its ring of lamps between two lines: the top lamps on the top of the switch and the fader, the bottom lamps on the foot of the fader's slot. The ring is open at the bottom, so its middle is below the lines' */
     .dial { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
     .dial .track { fill: none; stroke: #0a0a0a; stroke-width: 3; stroke-linecap: round; }
     .dial .value { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; }
     .dial .tick { fill: rgba(255, 255, 255, 0.26); transition: fill 0.2s; }
     .dial .tick.is-near { fill: #fff; }
     .dial .pos { display: none; }
-    .knob { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; cursor: grab; touch-action: none;
+    .knob { position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%; cursor: grab; touch-action: none;
       background: repeating-conic-gradient(from 0deg, #171718 0deg 2deg, #262627 2deg 4deg);      /* the knurled side */
       box-shadow: 0 0 0 1px #060606, 0 16px 18px -4px rgba(0, 0, 0, 0.8), 0 3px 4px rgba(0, 0, 0, 0.6); }
     .knob::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; pointer-events: none;   /* the cap; its light stays put while the grip turns */
@@ -144,10 +144,12 @@
     .knob:active { cursor: grabbing; }
     .knob__grip { position: absolute; inset: 0; z-index: 1; border-radius: 50%; will-change: transform; }
     .knob__mark { position: absolute; left: 50%; top: 12px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #efece6; }
-    /* the display: a recessed black window, its legend above it on the line of Sound and Vol, and the window and its
-       keys together in the middle of the room under the legend */
-    .readout { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
-    .readout .freq { margin-top: auto; } .readout .hops { margin-bottom: auto; }
+    /* the display: a recessed black window, its legend above it on the line of Sound and Vol. The window's top is on
+       the line of the top of the switch and the fader (11px under the legend, as they are), and it is as tall as it
+       takes to set the foot of its keys on the line of the foot of the fader's slot: the bottom padding is the room
+       under the fader, its 11px gap, its 11px reading and the panel's 16px */
+    .readout { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 38px; }
+    .readout .freq { flex: 1 1 0; margin-top: 1px; }
     .freq { position: relative; display: flex; align-items: flex-end; justify-content: space-between; width: 128px; height: 64px; padding: 0 10px 15px; border-radius: 5px;
       background: linear-gradient(180deg, #040404, #0b0b0b);
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.95) inset, 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -190,8 +192,10 @@
       .switch__sound .toggle { grid-area: auto; }
       .state { grid-area: auto; align-self: auto; translate: none; justify-self: center; }
       .knob-wrap { grid-area: 1 / 3; place-self: center; margin: 8px 6px; }
+      .knob-wrap { top: 0; width: 116px; height: 116px; } .knob { width: 80px; height: 80px; margin: -40px 0 0 -40px; }   /* the panel keeps its 344px */
       .readout { grid-area: 1 / 5; padding: 16px 12px; }
       .freq { display: flex; width: 104px; height: 60px; }
+      .readout .freq { flex: none; margin-top: auto; } .readout .hops { margin-bottom: auto; }   /* no fader beside them here: the window and its keys in the middle of the room under the legend */
       .dock .hop { height: 32px; }
       .dock__sep { grid-area: 1 / 2; }
       .dock__sep--far { grid-area: 1 / 4; }
@@ -230,7 +234,7 @@
       .hook__inner { flex-flow: row wrap; justify-content: center; align-items: center; column-gap: 20px; }
       .hook__text { flex-basis: 100%; }
       .dock { zoom: .66; margin-top: 18px; }
-      .fader { --u: 1px; height: 60px; } .switch { --pad-y: 12px; align-content: start; } .readout { padding-block: 12px; } .freq { height: 50px; padding-bottom: 9px; }   /* the three legends on one line, 12px down */   /* no height to spare sideways: the panel and its fader stay short */
+      .fader { --u: 1px; height: 60px; } .switch { --pad-y: 12px; align-content: start; } .knob-wrap { top: 0; width: 118px; height: 118px; } .knob { width: 82px; height: 82px; margin: -41px 0 0 -41px; } .readout { padding-block: 12px; } .freq { height: 50px; padding-bottom: 9px; } .readout .freq { flex: none; margin-top: auto; } .readout .hops { margin-bottom: auto; }   /* the three legends on one line, 12px down */   /* no height to spare sideways: the panel and its fader stay short */
       .hook__go { margin-top: 18px; }
     }
     /* An ultrawide window (the Work page's test for one). The type scale stops growing at 1600px, so here the sentence
@@ -388,13 +392,14 @@
     // page's longer side. The page shows the middle band of it.
     // In order of rising pitch (n² + m²). Each has a note the plate rings at; between two notes
     // the sand shows a blend of the figures either side.
-    const FIGURES = [[4, 7, 1], [3, 8, -1], [5, 8, -1], [6, 9, 1], [7, 9, -1], [4, 11, 1], [5, 11, -1], [7, 10, 1], [8, 10, 1], [6, 12, -1]];
-    const NOTES = [220, 247.5, 277.2, 330, 370, 440, 495, 554.4, 660, 740];   // A major pentatonic, so the drift is easy on the ear
-    const F_MIN = 200, F_MAX = 800;
-    // the plate's settings (cover/plate.js), as the Plate Lab saved them: P.cycle, seconds for the drift to go from one
-    // figure to the next; P.idle, ms after the knob is let go before the drift takes over again; and the grains', the
-    // cursor's and the pulses' numbers further down. Read where they are used, so the lab can change them as the plate runs.
+    // The figures and their notes are the Plate Lab's (cover/plate.js); as shipped the notes are A major pentatonic.
+    // The plate's other settings are there too: P.cycle, seconds for the drift to go from one figure to the next;
+    // P.idle, ms after the knob is let go before the drift takes over again; and the grains', the cursor's and the
+    // pulses' numbers further down. Read where they are used, so the lab can change them as the plate runs.
     const P = window.Plate.activeConfig();
+    try { if (new URLSearchParams(location.search).has('lab') && parent !== window && parent.plateLab) Object.assign(P, parent.plateLab.plate()); } catch (err) { /* not in the Plate Lab */ }   // in the lab's frame: the lab's settings from the first frame
+    const FIGURES = P.figures, NOTES = P.notes;
+    const F_MIN = 200, F_MAX = 800;
     const CELL = 4;                                           // field grid, in CSS px
 
     // what the plate is covered in (cover/materials.js): grains run the simulation below, fields are drawn by a shader alone
@@ -860,8 +865,9 @@
       if (!m.field) { const want = wantGrains(); if (Math.abs(want - N) > N * 0.05) seedGrains(want); if (gather) startGather(); }
     }
     // For the Plate Lab, which shows the cover in a frame and changes P and the materials' entries as it runs:
-    // show(id) puts a material on the plate, and regrain() makes the grains again when their count has changed.
-    window.coverPlate = { P, show: (id) => { const m = MATS.LIST.find((x) => x.id === id); if (m) setMaterial(m); },
+    // show(id) puts a material on the plate, regrain() makes the grains again when their count has changed, and
+    // figure(i) turns the plate to a figure's note, as the knob would.
+    window.coverPlate = { P, show: (id) => { const m = MATS.LIST.find((x) => x.id === id); if (m) setMaterial(m); }, figure: (i) => { if (NOTES[i]) setFreq(NOTES[i]); },
       regrain() { if (!mat.field) { const want = wantGrains(); if (want !== N) { seedGrains(want); if (gather) startGather(); } } } };
     const matsNav = MATS.menu(setMaterial);
     if (!reduced && window.Filings) Filings.attach(matsNav.querySelector('.mats__toggle'), Filings.activeConfig());

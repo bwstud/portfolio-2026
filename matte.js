@@ -7,6 +7,9 @@
    - [role=tablist]         tabs show the panel named by aria-controls.
    - .m-knob[data-options]  a rotary select: "A|B|C"; read el.option; data-for names an element to write it to.
    - .m-pop[popover]        positioned under its popovertarget. dialog.m-dialog opens from [data-dialog=id]; [data-close] closes.
+   - .m-scrub[data-for=id]  a scrubber for the video with that id: a play and pause key, a slot lit as far as the film
+                            has played between two reels, a counter and a key back to zero. Matte.scrub(el, video) does the same by script and returns
+                            { bind(video) } to hand it another film. Add .m-scrub--float, inside a .m-scrub-host, to lay it over the picture.
    - [data-tip]             a tooltip. .m-number [data-step] steps its input. Matte.toast(text) shows a toast.
    - Matte.show(el) / Matte.leave(el)  bring a part with .m-appear in, and send it off (matte.css, "Coming and going").
    - .m-key, .m-knob, .m-switch, .m-push, .m-rocker, .m-fader, .m-seg   the paint holds iron filings that stand up to the
@@ -141,11 +144,131 @@
 
   const ironed = new WeakSet();                                       // controls whose filings have their listeners already
   const IRON = '.m-key:not(.m-key--pad, .m-key--accent, .m-key--primary, .m-key--danger, .m-key--quiet, [disabled], [data-plain])';
+  // ---- scrubber: a film's place, and a way through it ----
+  const clock = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  // A reel, seen from straight overhead, in a 100-unit box: the tape pack, and over it a flange with three windows.
+  // The pack's area follows the tape on it; a reel's angle goes with its pack's radius, as tape wound at a steady speed.
+  const REEL_R0 = 15, REEL_RMAX = 41, REEL_K = 12 * 2 * Math.PI;   // both reels make 12 turns in the whole film, at one speed, in step
+  const packR = (share) => Math.sqrt(REEL_R0 * REEL_R0 + share * (REEL_RMAX * REEL_RMAX - REEL_R0 * REEL_R0));
+  // What is drawn, from the deck up: the deck seen through the windows, in the reel's shade; the pack, its windings as
+  // fine rings; the flange's shadow on the pack; the flange, a disc of black anodised metal with three windows; the hub.
+  // The flange turns but its light does not: the metal is a still, top-lit sheet seen through a mask that turns.
+  let reels = 0;
+  function reel() {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = 'm-reel-' + (++reels);
+    el.setAttribute('viewBox', '-50 -50 100 100'); el.setAttribute('class', 'm-scrub__reel'); el.setAttribute('aria-hidden', 'true');
+    const three = (make) => [0, 120, 240].map(make).join('');
+    el.innerHTML = `<defs>
+        <linearGradient id="${u}-metal" gradientUnits="userSpaceOnUse" x1="0" y1="-46" x2="0" y2="46"><stop offset="0" style="stop-color:var(--m-key-hi)"/><stop offset="1" style="stop-color:var(--m-key-lo)"/></linearGradient>
+        <radialGradient id="${u}-wind" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="2.6" spreadMethod="repeat"><stop offset="0" stop-color="#735441"/><stop offset="0.5" stop-color="#553c2d"/><stop offset="1" stop-color="#735441"/></radialGradient>
+        <linearGradient id="${u}-light" gradientUnits="userSpaceOnUse" x1="0" y1="-42" x2="0" y2="42"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.3"/></linearGradient>
+        <linearGradient id="${u}-shine" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="-8"><stop offset="0" style="stop-color:var(--m-shine)"/><stop offset="0.35" style="stop-color:var(--m-shine)"/><stop offset="1" style="stop-color:var(--m-shine)" stop-opacity="0"/></linearGradient>
+        <linearGradient id="${u}-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--m-key-hi)"/><stop offset="1" style="stop-color:var(--m-key-lo)"/></linearGradient>
+        <filter id="${u}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+        <filter id="${u}-grain" x="-50" y="-50" width="100" height="100" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="${reels}"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.42"/></filter>
+        <clipPath id="${u}-round"><circle r="46"/></clipPath>
+        <mask id="${u}-flange" maskUnits="userSpaceOnUse" x="-50" y="-50" width="100" height="100"><g class="is-turn"><circle r="46" fill="#fff"/>${three((a) => `<circle r="12.5" cy="-27.5" fill="#000" transform="rotate(${a})"/>`)}</g></mask>
+      </defs>
+      <circle r="46" cy="5.5" style="fill:var(--m-key-wall);stroke:var(--m-key-edge)" stroke-width="1"/>
+      <circle r="45" fill="#000" opacity="0.55"/>
+      <circle class="is-pack" r="${REEL_R0}" fill="url(#${u}-wind)"/><circle class="is-pack" r="${REEL_R0}" fill="url(#${u}-light)"/>
+      <g clip-path="url(#${u}-round)"><rect x="-50" y="-50" width="100" height="100" transform="translate(0 3)" mask="url(#${u}-flange)" filter="url(#${u}-soft)" opacity="0.7"/></g>
+      <rect x="-50" y="-50" width="100" height="100" fill="url(#${u}-metal)" mask="url(#${u}-flange)"/>
+      <g class="is-turn" fill="none" stroke-width="0.9">${three((a) => `<circle r="12.5" cy="-27.5" stroke="#000" stroke-opacity="0.55" transform="rotate(${a})"/>`)}</g>
+      <circle r="45.5" fill="none" style="stroke:var(--m-key-edge)" stroke-width="1"/><circle r="43.6" fill="none" stroke="url(#${u}-shine)" stroke-width="2.8"/>
+      <circle r="10.5" cy="1.2" fill="#000" opacity="0.45" filter="url(#${u}-soft)"/>
+      <circle r="10" fill="url(#${u}-cap)" style="stroke:var(--m-key-edge)" stroke-width="0.8"/>
+      <g mask="url(#${u}-flange)" style="opacity:calc(var(--m-speckle) * var(--m-speckle-gain));filter:var(--m-speckle-ink)"><g class="is-turn"><circle r="46" filter="url(#${u}-grain)"/></g></g>
+      <g class="is-turn">${three((a) => `<circle r="1.7" cy="-6" fill="#17171a" transform="rotate(${a + 60})"/>`)}</g>
+      <circle r="2.6" fill="#0c0c0e"/>`;
+    const packs = el.querySelectorAll('.is-pack'), turns = el.querySelectorAll('.is-turn');
+    return { el, set(share, angle) {
+      const r = packR(share).toFixed(2), spin = `rotate(${(angle * 180 / Math.PI % 360).toFixed(2)})`;
+      packs.forEach((c) => c.setAttribute('r', r)); turns.forEach((g) => g.setAttribute('transform', spin));
+    } };
+  }
+  function scrub(el, video) {
+    if (el.scrub) { if (video) el.scrub.bind(video); return el.scrub; }
+    el.classList.add('m-scrub');
+    el.innerHTML = `<button class="m-key m-scrub__play" type="button"><svg class="m-scrub__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg><svg class="m-scrub__pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+      <div class="m-scrub__track" role="slider" tabindex="0" aria-label="Place in the film" aria-valuemin="0"><span class="m-scrub__slot"><span class="m-scrub__fill"></span></span><span class="m-scrub__cap"></span><span class="m-scrub__time" aria-hidden="true"><b>0:00</b> / <span>0:00</span></span></div>
+`;
+    const key = el.querySelector('.m-scrub__play'), track = el.querySelector('.m-scrub__track'), slot = el.querySelector('.m-scrub__slot'), now = el.querySelector('.m-scrub__time b'), total = el.querySelector('.m-scrub__time span');
+    // the counter and its zero key go before the slot, and a reel at each end of it
+    const wheel = (tenths) => `<span class="m-scrub__wheel${tenths ? ' m-scrub__wheel--tenths' : ''}"><i>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].join('<br>')}</i></span>`;
+    track.insertAdjacentHTML('beforebegin', `<span class="m-scrub__counter" aria-hidden="true">${wheel()}<span class="m-scrub__sep">:</span>${wheel()}${wheel()}<span class="m-scrub__sep">.</span>${wheel(true)}</span><button class="m-key m-scrub__zero" type="button" data-tip="Start over" aria-label="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M3 20V4"/></svg></button>`);
+    const wheels = [...el.querySelectorAll('.m-scrub__wheel i')], zero = el.querySelector('.m-scrub__zero');
+    ironKey(key); ironKey(zero);                                     // a scrubber built after the page was wired still gets its iron
+    const supply = reel(), takeup = reel();
+    track.before(supply.el); track.after(takeup.el);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // a wheel turns only while the one to its right goes from 9 to 0, as a mechanical counter's do
+    const carry = (x, base) => Math.floor(x) + Math.max(0, (x % 1) * base - (base - 1));
+    let v = null, raf = 0, drag = null;
+    const length = () => (v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0);
+    function show() {
+      const d = length(), t = v ? v.currentTime : 0, playing = !!v && !v.paused && !v.ended;
+      el.style.setProperty('--m-scrub-at', d ? Math.min(1, t / d).toFixed(4) : 0);
+      now.textContent = clock(t); total.textContent = clock(d);
+      const f = d ? Math.min(1, t / d) : 0, tt = calm.matches ? Math.floor(t * 10) / 10 : t;
+      [carry(tt / 60, 600) % 10, carry((tt % 60) / 10, 100) % 6, carry(tt % 10, 10) % 10, calm.matches ? Math.floor(tt * 10) % 10 : (tt * 10) % 10]
+        .forEach((x, i) => { wheels[i].style.transform = `translateY(${(-(calm.matches ? Math.round(x) : x) * 22).toFixed(1)}px)`; });
+      supply.set(1 - f, REEL_K * f); takeup.set(f, REEL_K * f);
+      track.setAttribute('aria-valuemax', Math.round(d)); track.setAttribute('aria-valuenow', Math.round(t)); track.setAttribute('aria-valuetext', `${clock(t)} of ${clock(d)}`);
+      el.classList.toggle('is-playing', playing || !!(drag && drag.was)); el.classList.toggle('is-paused', !playing && !drag);
+      key.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    }
+    const tick = () => { show(); raf = v && !v.paused ? requestAnimationFrame(tick) : 0; };   // a film reports its time only a few times a second: while it plays, the light is moved every frame
+    const wake = () => { if (!raf) tick(); };
+    const EVENTS = ['play', 'playing', 'pause', 'ended', 'seeked', 'timeupdate', 'durationchange', 'loadedmetadata', 'emptied'];
+    function bind(next) {
+      if (v) EVENTS.forEach((n) => v.removeEventListener(n, wake));
+      v = next || null;
+      if (v) EVENTS.forEach((n) => v.addEventListener(n, wake));
+      cancelAnimationFrame(raf); raf = 0; tick();
+    }
+    // a pause from here is the reader's: held marks it, so a page that plays films as they come into view leaves it be
+    const toggle = () => { if (!v) return; if (v.paused) { delete v.dataset.held; v.play().catch(() => {}); } else { v.dataset.held = '1'; v.pause(); } };
+    const seek = (t) => { const d = length(); if (!d) return; v.currentTime = Math.min(d - 0.05, Math.max(0, t)); show(); };
+    const at = (e) => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / (r.width || 1))) * length(); };
+    key.addEventListener('click', toggle);
+    zero.addEventListener('click', () => seek(0));
+    track.addEventListener('pointerdown', (e) => {
+      if (e.button || !length()) return;
+      e.preventDefault(); track.focus({ preventScroll: true }); track.setPointerCapture(e.pointerId);
+      drag = { was: !v.paused, x: e.clientX, t: v.currentTime, wind: getComputedStyle(slot).display === 'none' }; v.pause();   // the film holds still under the hand, and carries on when let go
+      el.classList.add('is-dragging'); if (!drag.wind) seek(at(e));
+    });
+    // with a slot, the pointer's place is the film's; as two packs there is no slot, and the drag winds from where it was (the film's length in 240px)
+    track.addEventListener('pointermove', (e) => { if (drag) seek(drag.wind ? drag.t + (e.clientX - drag.x) / 240 * length() : at(e)); });
+    const drop = () => { if (!drag) return; const was = drag.was; drag = null; el.classList.remove('is-dragging'); if (was) v.play().catch(() => {}); show(); };
+    track.addEventListener('pointerup', drop); track.addEventListener('pointercancel', drop); track.addEventListener('lostpointercapture', drop);
+    track.addEventListener('keydown', (e) => {
+      if (!v || e.metaKey || e.ctrlKey || e.altKey) return;
+      const step = e.shiftKey ? 5 : 1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') seek(v.currentTime + step);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') seek(v.currentTime - step);
+      else if (e.key === 'Home') seek(0); else if (e.key === 'End') seek(length());
+      else if (e.key === ' ' || e.key === 'Enter') toggle();
+      else return;
+      e.preventDefault();
+    });
+    el.addEventListener('click', (e) => e.stopPropagation());        // laid over a film, a press on it is not a press on the film
+    el.scrub = { bind };
+    bind(video);
+    return el.scrub;
+  }
+
+  // iron in a key's paint (filings.js, the version tuned in the Button Lab), once for each key
+  function ironKey(el) {
+    if (!window.Filings || ironed.has(el) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    ironed.add(el); Filings.attach(el, Filings.activeConfig());
+  }
   function init(root = document) {
     wire();
+    root.querySelectorAll('.m-scrub[data-for]').forEach((el) => { const v = document.getElementById(el.dataset.for); if (v) scrub(el, v); });
     if (window.Filings && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const iron = Filings.activeConfig();                           // the version tuned in the Button Lab
-      root.querySelectorAll(IRON).forEach((el) => Filings.attach(el, iron));
+      root.querySelectorAll(IRON).forEach(ironKey);
     }
     root.querySelectorAll('.m-knob').forEach(knob);
     if (window.Filings && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -298,11 +421,17 @@
     const showTip = (el, wait) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (!tip) { tip = document.createElement('div'); tip.className = 'm-tip'; tip.setAttribute('role', 'tooltip'); (document.querySelector('.matte') ?? document.body).appendChild(tip); }
+        if (!tip) { tip = document.createElement('div'); tip.setAttribute('role', 'tooltip'); }
+        // it lives in the page's Matte root; for a control inside an open dialog it moves into the dialog, which is drawn over everything outside it
+        const over = el.closest('dialog[open]'), home = over ?? document.querySelector('.matte') ?? document.body;
+        tip.className = over && !over.matches('.matte') ? 'm-tip matte' : 'm-tip';
+        if (tip.parentNode !== home) home.appendChild(tip);
         tip.textContent = el.dataset.tip;
         const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
-        tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8))}px`;
-        tip.style.top = `${r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8}px`;
+        const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)), top = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+        tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+        const got = tip.getBoundingClientRect();   // inside a dialog that is moved or holds its own fixed parts, "fixed" is measured from the dialog: put right by what it is out
+        if (Math.abs(got.left - left) > 0.5 || Math.abs(got.top - top) > 0.5) { tip.style.left = `${2 * left - got.left}px`; tip.style.top = `${2 * top - got.top}px`; }
         tip.classList.add('is-on');
       }, wait);
     };
@@ -355,5 +484,5 @@
     });
   }
 
-  window.Matte = { init, meter, toast, show, leave };
+  window.Matte = { init, meter, toast, show, leave, scrub };
 })();

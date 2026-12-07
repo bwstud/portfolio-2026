@@ -78,12 +78,49 @@
       gl_FragColor = vec4(col, max(col.r, max(col.g, col.b)));   // light over the page's ground (premultiplied): clear where the field is dark
     }`;
 
+  // the ink's stages (see the Ink material below), up to the value v that is looked up in a gradient
+  const INK = `
+      #define E5(x) ((x) < 0.5 ? 16.0 * pow((x), 5.0) : 1.0 - 0.5 * pow(2.0 - 2.0 * (x), 5.0))
+      vec2 st = px / uRes, dp = floor(px * uDpr);
+      vec2 w = q + drift(q, 0.003, 0.05, 6.0) * 50.0;
+      // their level is a wide blur, a third of the screen from vein to full ink. The plate's own movement is that already:
+      // nothing on a still line, rising smoothly to the middle of each cell
+      float level = smoothstep(0.19, 0.8, smoothstep(0.0, 1.0, abs(plate(w).x) * 0.95) * 0.7 + 0.1);
+      float h = hash(dp * vec2(0.0173, 0.0191) + 0.31), white = hash(dp * vec2(0.0211, 0.0157) + 7.7) * 0.5;
+      float inkMask = clamp(((noise(st * 1.8 + uTime * 0.06) * 2.0 - 1.0) * 1.6 + 0.6) / 2.6, 0.0, 1.0);
+      float gm = 0.2 + 0.8 * clamp((noise(st * 0.8 + vec2(253.0, -290.0) + uTime * 0.1) * 2.0 - 1.0) * 1.6 + 0.6, 0.0, 1.0);
+      float grainMask = E5(gm);
+      // the hatching: a bump every 8px along a slanted line, and along a line that bends across the page
+      float a = sin(mod(px.x + px.y * 0.1, 8.0) / 8.0 * PI), sA = E5(a);
+      float b = sin(mod((st.y - 0.9) * length(uRes) * 0.5 * (st.x + 1.2), 8.0) / 8.0 * PI), sB = E5(b);
+      float strokes = sA * sB * white;
+      float depth = clamp(level + inkMask * 1.1, 0.0, 0.85) - h * 0.5;
+      float ink = (smoothstep(strokes, strokes + 0.4, depth) + h * 0.32) / 1.32;
+      float lifted = mix(0.1, 1.0, clamp(level + mix(0.32, 0.0, grainMask), 0.0, 1.0));
+      float vn = lifted * mix(0.8, 1.8, h);
+      float grain = (smoothstep(0.12, 1.0, vn) + h * 0.2) / 1.2;
+      float v = clamp(mix(ink, grain, vn), 0.0, 1.0);
+`;
+  // their gradient's five stops, at their positions: paper, two mid tones, deep, darkest
+  const ramp = (c) => { const v3 = (k) => `vec3(${c[k].map((x) => x.toFixed(3)).join(', ')})`; return `
+      vec3 c = mix(${v3(0)}, ${v3(1)}, clamp(v / 0.217, 0.0, 1.0));
+      c = mix(c, ${v3(2)}, clamp((v - 0.217) / 0.261, 0.0, 1.0));
+      c = mix(c, ${v3(3)}, clamp((v - 0.478) / 0.25, 0.0, 1.0));
+      return mix(c, ${v3(4)}, clamp((v - 0.728) / 0.272, 0.0, 1.0));`; };
+
   const LIST = [
     // ---- grains ---------------------------------------------------------------------------------
-    // per: one grain for this many square px. size: [smallest, extra] in px. shape: 0 round, 1 square crystal, 2 sliver.
+    // per: one grain for this many square px. size: [smallest, extra] in px. shape: 0 round, 1 square crystal, 2 sliver,
+    // 3 a sliver under the light (below).
     // wander: how much the plate tosses them. pull: how hard the slope moves them. tints: two body colours and a rare third.
     { id: 'iron', name: 'Iron', grains: { per: 12, size: [2.4, 2.2], shape: 2, wander: 0.7, pull: 0.85,
       tints: [[0.27, 0.285, 0.31], [0.4, 0.42, 0.46], [0.68, 0.7, 0.75]] } },
+    // A trial beside Iron (2026-12-06): the same filings, lit. Each sliver is a rounded bar with its upper side in the
+    // light from the top of the page; one that lies across the light glints. A pile along a still line is a ridge, its
+    // upper flank lit and its lower in shade, worked out from the plate's own slope. Each grain shades the ones under it.
+    // tints: the steel's ramp, from shade to its lit top.
+    { id: 'filings', name: 'Filings', grains: { per: 12, size: [2.8, 2.6], shape: 3, wander: 0.7, pull: 0.85,
+      tints: [[0.11, 0.115, 0.13], [0.36, 0.375, 0.41], [0.8, 0.815, 0.86]] } },
     { id: 'sand', name: 'Sand', grains: { per: 11, size: [1.2, 1.3], shape: 0, wander: 1, pull: 1,
       tints: [[0.78, 0.718, 0.6], [0.855, 0.894, 0.89], [0.875, 0.753, 0.424]] } },
 
@@ -108,6 +145,19 @@
         acc += mix(vec3(0.76, 0.84, 0.92), vec3(0.4, 0.5, 0.68), fi * 0.5) * dens * (0.4 - 0.1 * fi);
       }
       return acc;` } },
+    // A trial (2026-12-06): Propagande's ink shader (github.com/propagande-studio/Codrops-Ink-Shader, MIT), its stages
+    // rewritten here in GLSL with their numbers. Theirs starts from drifting Voronoi cells; here the plate's figure
+    // stands in for them, so the still lines are the pale veins and the ink pools between. From there it is theirs:
+    //   - a soft level of ink, 0 on a line and 1 in the middle of a cell (how far the plate moves there);
+    //   - two big, slow patches, one where the ink lies heavier and one where the grain shows more;
+    //   - a grain per screen pixel that multiplies the level before the colour is looked up, so it shows where the
+    //     gradient changes fastest and vanishes in the solid ink;
+    //   - two hatchings 8px apart, one slanted and one curved, multiplied, their threshold crumbled by white noise;
+    //   - the result read in their gradient ("themeblue"): paper, grey-green, teal, deep teal, near black.
+    { id: 'ink', name: 'Ink', field: { dpr: 2, quiet: 0.9, body: INK + ramp([[1.0, 1.0, 1.0], [0.471, 0.537, 0.502], [0.243, 0.408, 0.435], [0.051, 0.188, 0.224], [0.02, 0.035, 0.004]]) } },
+    // the same ink read in a ramp of Matte's own: the cream of a display's figures, the print of a legend, copper where
+    // the ink thins, copper sunk into the body's paint, the body
+    { id: 'copper', name: 'Copper', field: { dpr: 2, quiet: 0.9, body: INK + ramp([[0.92, 0.91, 0.88], [0.706, 0.706, 0.714], [0.878, 0.541, 0.235], [0.3, 0.19, 0.1], [0.067, 0.067, 0.071]]) } },
     { id: 'filaments', name: 'Filaments', field: { dpr: 2, quiet: 0.85, body: `
       // four strands that wander a little apart along each still line: white-hot cores in a violet haze
       float core = 0.0, glow = 0.0;

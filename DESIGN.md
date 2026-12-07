@@ -59,6 +59,8 @@ his approval. Change a rule in place when he reverses it, and note the date.
 - **Roles.** Söhne for text, Söhne Breit for titles, Söhne Mono for captions, legends and pills. "Captions should be
   sohne mono" (2026-11-08) The project sheet's body copy is Söhne; the serif trials and the font switcher were removed
   (log, 2026-12-02).
+- **Captions in a case study match.** They share one punctuation style, and each ends with a full stop. "Make them all
+  the same" [confirmed 2026-12-07]
 - **One fluid scale.** All type comes from the step tokens: body 16, ×1.2 at a 360px window to ×1.333 at 1600px, 10 and
   12 fixed. No literal sizes. Text that was 13 to 15px goes to 16 if it is read and 12 if it is a control or meta line.
   Lettering inside an experiment's own artwork and the split-flap board keep their sizes. (2026-11-20)
@@ -206,6 +208,11 @@ his approval. Change a rule in place when he reverses it, and note the date.
   button." The panel dissolves in sequence and speeds up sharply with no pop: "I want the dissolve to accelerate rapidly
   when we reach the 'pop' threshold." (2026-11-13) It starts crumbling organically and at random along its top, not in
   arcs (2026-12-05).
+- **The dissolve plays to its end.** Every particle is carried up and out of the window before the work page opens;
+  nothing freezes or is cut off by the page load. "I want the dissolve to conclude naturally, with all the particles
+  moving up and out of the frame before we get to the work page" [confirmed 2026-12-07]
+- **The plate stays full.** It looks as full after minutes as in its first seconds; grains never leak away or thin out
+  over time. "I need to keep a sense of fullness in the animation even when it runs for a few cycles" [confirmed 2026-12-07]
 - **Sound.**
   - The plate's voice is one continuous sound on the frequency being simulated, with restrained harmony. Nothing struck,
     plucked or phrased. "The sound should be continuous, and it should be focused on the frequency the Chladni

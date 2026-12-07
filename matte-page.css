@@ -65,7 +65,9 @@
   .rail-collapsed .nav .chip { font-size: 0; letter-spacing: 0; }   /* the label goes; the lamp and the icon (sized in px) stay */
   .rail-collapsed .nav .chip .chip__label { display: none; }
   .rail-opening .nav .chip { color: transparent; transition: none; }   /* unfolding: the labels wait for the room, then fade in */
-  .nav .chip.nav__fold { display: inline-flex; margin-top: auto; }   /* the size of every other key in the rail */
+  .nav .chip.nav__fold { display: inline-flex; }   /* the size of every other key in the rail */
+  /* LinkedIn and brian.md sit at the foot of the rail, just above the fold key: the gap opens above LinkedIn */
+  .nav .nav__links > a.chip[target] { margin-top: auto; }
   .nav .nav__fold ~ .dropdown--controls { margin-top: 0; }
   .nav__fold .fold-open, .rail-collapsed .nav__fold .fold-close { display: none; }
   .rail-collapsed .nav__fold .fold-open { display: block; }

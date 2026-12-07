@@ -11,7 +11,7 @@
   <style>
     /* Plate Lab: tune the cover's Chladni plate, the part behind the sentence and the control panel.
        The stage is the cover itself in a frame, running live: every fader changes the plate as it moves. The settings
-       are the plate's own (how it drifts, how its grains move, what the cursor and a click do: cover/plate.js) and each
+       are the plate's own (how big its figures are, how it drifts, how its grains move, what the cursor and a click do: cover/plate.js) and each
        material's (grain count, size, colours, how far it dims behind the sentence, and what a powder is made of:
        cover/materials.js). A saved version marked "on the cover" is what the front page runs. Saving needs the local
        server (dvs).
@@ -133,6 +133,9 @@
     // ---- the settings --------------------------------------------------------------------------
     // The plate's own: [key, label, min, max, step], in groups. The keys are Plate.DEFAULTS (cover/plate.js).
     const GROUPS = [
+      ['The plate', 'How big the figures are. 1 is the usual size; above it each shape fills more of the window, below it less.', [
+        ['zoom', 'Size of the figures, ×', 0.25, 4, 0.05],
+      ]],
       ['The drift', 'How the plate wanders from figure to figure when left alone.', [
         ['cycle', 'From one figure to the next, s', 1, 20, 0.1],
         ['idle', 'Waits after the knob, ms', 0, 15000, 100],
@@ -196,6 +199,7 @@
       const P = w.coverPlate.P;
       if (!same(P.notes, state.plate.notes)) { frame.src = frame.src; return; }   // the knob's stops are made from the notes as the cover starts: start it over
       for (const k of NUMS) P[k] = state.plate[k];
+      w.coverPlate.rescale();                                        // the zoom, if it has changed
       state.plate.figures.forEach((f, i) => P.figures[i].splice(0, 3, ...f));   // in place: the cover holds on to these
       for (const m of w.CoverMaterials.LIST) w.Plate.write(m, state.mats[m.id]);
       w.coverPlate.bare = view.bare; w.document.documentElement.classList.toggle('is-bare', view.bare);
@@ -266,7 +270,7 @@
       </div></div>`).join('');
     GROUPS.forEach(([, , rows], i) => rows.forEach((r) => syncs.push(faderRow($('g-' + i), r[0], r, {
       get: () => state.plate[r[0]], start: () => start.plate[r[0]],
-      set: (v) => { state.plate[r[0]] = v; const w = live(); if (w) w.coverPlate.P[r[0]] = v; },
+      set: (v) => { state.plate[r[0]] = v; const w = live(); if (w) { w.coverPlate.P[r[0]] = v; if (r[0] === 'zoom') w.coverPlate.rescale(); } },
     }))));
 
     // the figures and their notes: a typed number each (n, m and the note), a pair of keys for the sign, a Reset each

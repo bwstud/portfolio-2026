@@ -12,6 +12,8 @@
    version's material settings over CoverMaterials.LIST, so load it after cover/materials.js. */
 (() => {
   const DEFAULTS = {
+    // the plate
+    zoom: 1,             // how big the figures are: 1 is the usual size, above 1 each shape is bigger and fewer fit the window
     // the drift
     cycle: 4.8,          // seconds for the drift to go from one figure to the next
     idle: 3500,          // ms after the knob is let go before the drift takes over again

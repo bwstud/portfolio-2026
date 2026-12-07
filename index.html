@@ -47,10 +47,10 @@
     .hook { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center;
       padding: max(24px, env(safe-area-inset-top)) max(20px, 5vw, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, 5vw, env(safe-area-inset-left));
       pointer-events: none; }
-    /* 68px on a laptop; on a phone the sentence scales with the screen's width, and with its height when it's turned sideways */
-    .hook__text { margin: 0; max-width: 18em; text-wrap: balance; font: 600 var(--step-5)/1.08 var(--font-display);
+    /* The sentence is the name's size, 38px on a laptop, and wide enough to sit in two lines; on a phone the name leads and the sentence scales with the screen's width */
+    .hook__text { margin: 0; max-width: 24em; text-wrap: balance; font: 600 var(--step-3)/1.08 var(--font-display);
       letter-spacing: -.01em; color: var(--c-mist); }
-    .hook__name { display: block; margin-bottom: .24em; font-size: var(--step-3); line-height: 1.1; letter-spacing: -.005em; color: var(--c-ochre); }
+    .hook__name { display: block; margin-bottom: .24em; font-size: 1em; line-height: 1.1; letter-spacing: -.005em; color: var(--c-ochre); }
     .word { display: inline-block; opacity: 0; transform: translateY(.18em); filter: blur(6px); }
     .is-in .word { animation: word 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards; animation-delay: calc(var(--i) * 45ms); }   /* WORD_GAP in the script */
     @keyframes word { to { opacity: 1; transform: none; filter: none; } }
@@ -93,12 +93,12 @@
       transition: transform 220ms cubic-bezier(0.34, 1.3, 0.64, 1), scale 120ms ease-out; }
     .toggle[aria-checked="true"] .toggle__thumb { transform: translateX(28px); }
     .toggle:active .toggle__thumb { scale: 0.94; }
-    /* the lamp and its word sit under the switch, on the line of the chevrons in the frequency keys across the panel.
-       Switch and lamp share the control's row, both at its middle; --lamp-drop is how far below the switch's middle
-       the chevrons are. A translate, not a margin: a margin that deep made the row, and the panel, taller */
-    .switch__sound .toggle { grid-area: 2 / 1; }
-    .state { --lamp-drop: 46.25px;   /* from the middle of the panel down to the middle of the frequency keys, as the readout lays them out */
-       grid-area: 2 / 1; align-self: center; translate: 0 var(--lamp-drop); display: flex; align-items: center; gap: 7px; justify-self: start; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
+    /* the legend, the switch and the lamp with its word sit together at the top of the panel, the same gap between
+       each. Switch and lamp share the control's row, both from its top; --lamp-drop is the switch's height and the
+       gap. A translate, not a margin, so the lamp never makes the row, and the panel, taller */
+    .switch__sound .toggle { grid-area: 2 / 1; align-self: start; }
+    .state { --lamp-drop: 39px;   /* the switch's 28px and the 11px gap that's between the legend and the switch */
+       grid-area: 2 / 1; align-self: start; translate: 0 var(--lamp-drop); display: flex; align-items: center; gap: 7px; justify-self: start; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
     .lamp { width: 6px; height: 6px; border-radius: 50%; background: #2b2b2c;
       box-shadow: 0 1px 1px rgba(0, 0, 0, 0.8) inset, 0 0 0 1px #080808; transition: background 0.2s, box-shadow 0.2s; }
     .is-sounding .lamp { background: var(--accent);
@@ -179,15 +179,15 @@
     @media (max-width: 600px) and (orientation: portrait) {
       .hook { padding-top: calc(60px + env(safe-area-inset-top)); }   /* clear of the Materials and Tone keys */
       /* the name leads, the sentence under it reads a size down, and Recent Work is the largest thing to press */
-      .hook__text { font-size: clamp(1.25rem, 5.6vw, 1.5rem); }
+      .hook__text { font-size: clamp(1.25rem, 5.6vw, 1.5rem); max-width: 18em; }
       .hook__name { font-size: clamp(2rem, 9.8vw, 2.75rem); margin-bottom: .26em; }
       .dock { zoom: 1; margin-top: 44px; display: inline-grid; grid-template-columns: auto 2px auto 2px auto; grid-template-rows: auto 2px auto; }
       .switch { display: contents; }
       .switch__part { grid-row: auto; grid-template-rows: none; }
-      /* its legend on the line of Freq, the lamp on the line of the chevrons, the switch midway */
-      .switch__sound { grid-area: 1 / 1; grid-template-rows: auto 1fr auto; justify-items: center; padding: 16px 14px; }
+      /* its legend on the line of Freq, the switch and the lamp close under it */
+      .switch__sound { grid-area: 1 / 1; grid-template-rows: auto auto auto; align-content: start; row-gap: 11px; justify-items: center; padding: 16px 14px; }
       .switch__sound .toggle { grid-area: auto; }
-      .state { grid-area: auto; align-self: auto; translate: none; justify-self: center; margin-bottom: 14px; }
+      .state { grid-area: auto; align-self: auto; translate: none; justify-self: center; }
       .knob-wrap { grid-area: 1 / 3; place-self: center; margin: 8px 6px; }
       .readout { grid-area: 1 / 5; padding: 16px 12px; }
       .freq { display: flex; width: 104px; height: 60px; }
@@ -227,17 +227,16 @@
     }
     @media (max-height: 520px) and (orientation: landscape) {
       .hook__inner { flex-flow: row wrap; justify-content: center; align-items: center; column-gap: 20px; }
-      .hook__text { flex-basis: 100%; max-width: 22em; }
+      .hook__text { flex-basis: 100%; }
       .dock { zoom: .66; margin-top: 18px; }
-      .fader { --u: 1px; height: 60px; } .switch { --pad-y: 12px; align-content: start; } .readout { padding-block: 12px; } .freq { height: 50px; padding-bottom: 9px; } .state { --lamp-drop: 43px; }   /* the three legends on one line, 12px down */   /* no height to spare sideways: the panel and its fader stay short */
+      .fader { --u: 1px; height: 60px; } .switch { --pad-y: 12px; align-content: start; } .readout { padding-block: 12px; } .freq { height: 50px; padding-bottom: 9px; }   /* the three legends on one line, 12px down */   /* no height to spare sideways: the panel and its fader stay short */
       .hook__go { margin-top: 18px; }
     }
     /* An ultrawide window (the Work page's test for one). The type scale stops growing at 1600px, so here the sentence
        and the controls looked small on the plate: the sentence carries on growing with the width, and the panel and
        Recent Work go up a size, then another on the widest screens (zoom keeps the knob's pointer maths true). */
     @media (min-width: 2200px) and (min-aspect-ratio: 2 / 1) {
-      .hook__text { font-size: clamp(4.214rem, 3.1vw, 6rem); }
-      .hook__name { font-size: .5625em; }   /* in step with the sentence, as --step-3 is to --step-5 */
+      .hook__text { font-size: clamp(2.3704rem, 1.744vw, 3.375rem); }   /* the name is the same size, 1em */
       .dock, .hook__go { zoom: 1.25; }
     }
     @media (min-width: 3000px) and (min-aspect-ratio: 2 / 1) { .dock, .hook__go { zoom: 1.5; } }
@@ -396,7 +395,7 @@
     // what the plate is covered in (cover/materials.js): grains run the simulation below, fields are drawn by a shader alone
     const MATS = window.CoverMaterials;
     let mat = MATS.current;
-    const grainOf = (m) => m.grains || MATS.LIST[0].grains;       // a field keeps the sand's numbers ticking over underneath
+    const grainOf = (m) => m.grains || MATS.LIST[0].grains;       // a field keeps the default material's grains ticking over underneath
     let W, H, dpr, S, gw, gh, U, FX, FY, tabs, fig = null;
     let N = 0, pos, vel, off, ovel, shown, seedBuf, posBuf;   // pos: where a grain lies on the plate; off: how far the cursor or a pulse has knocked it
     let rect = [0, 0, 0, 0];
@@ -746,6 +745,10 @@
           float face = -sign(r.x) * r.z / gl * abs(k) * crest * 2.33;   // how far the ground here leans towards the light, -1 to 1
           vLight = (0.7 + 0.4 * crest) * (1.0 + 0.55 * face);
           vGlint = pow(abs(vDir.x), 6.0) * step(0.7, fract(aSeed * 13.7));   // lying across the light, three in ten flash
+          if (uShape > 3.5) {                                    // powder: most of it soft puffs that pile into a heap, three in ten a single fine speck
+            vGlint = 0.0;
+            gl_PointSize = step(fract(aSeed * 29.3), 0.3) > 0.5 ? max(1.0, uSize.x * 0.24) * uDpr : (uSize.x + uSize.y * fract(aSeed * 7.13)) * uDpr;
+          }
         }
         // the sand goes quiet behind the sentence
         float d = max(max(uRect.x - aPos.x, aPos.x - uRect.z), max(uRect.y - aPos.y, aPos.y - uRect.w));
@@ -761,6 +764,22 @@
         float body = smoothstep(0.25, 0.12, dot(c, c)), lift = 1.0;                                 // a round grain
         if (uShape > 1.5) body = smoothstep(0.5, 0.36, abs(dot(c, vDir))) * smoothstep(0.24, 0.1, abs(dot(c, vec2(-vDir.y, vDir.x))));   // a sliver
         else if (uShape > 0.5) { body = step(max(abs(c.x), abs(c.y)), 0.4); lift = 0.8 + 0.9 * step(0.94, fract(vSeed * 57.0 + uTime * 0.35)); }   // a crystal, and now and then one catches the light
+        if (uShape > 3.5) {
+          // powder. A puff is a faint, soft-edged smudge, so hundreds of them along a still line build a matt heap with
+          // no hard grains in it, thinning to a haze at its edges; every screen pixel takes a little more or less of
+          // it, which is the powder's tooth. A speck is one fine crisp grain, the scatter round the heap. The heap is
+          // lit as the filings' ridge is, each puff a little brighter at its top, with a faint shade under it
+          float r2 = dot(c, c) * 4.0, speck = step(fract(vSeed * 29.3), 0.3);
+          float tooth = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+          float puff = exp(-r2 * 3.5) * 0.2 * (0.4 + 1.2 * tooth), grain = smoothstep(1.0, 0.3, r2) * 0.8;
+          float a = mix(puff, grain, speck) * vA * (0.6 + 0.4 * vSeed);
+          float tone = vLight * (0.85 - 0.5 * c.y * (1.0 - speck)) * (0.85 + 0.3 * fract(vSeed * 3.7));
+          vec3 chalk = tone < 0.6 ? mix(uC1, uC2, clamp(tone / 0.6, 0.0, 1.0)) : mix(uC2, uC3, clamp((tone - 0.6) / 0.5, 0.0, 1.0));
+          vec2 s = c - vec2(0.0, 0.14);
+          float sa = exp(-dot(s, s) * 14.0) * 0.05 * (1.0 - speck) * vA * (1.0 - a);
+          gl_FragColor = vec4(min(chalk, 1.0) * a, a + sa);
+          return;
+        }
         if (uShape > 2.5) {
           // a rounded bar: bright along the side that faces up the page, a line of light there when it glints, and a
           // soft shade below it that falls on whatever lies underneath

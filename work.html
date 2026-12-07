@@ -110,8 +110,9 @@
        the top of the window, the page's ground (speckle and all) whole at the window's top edge and gone a little way
        below the board, so the records dim as they come up to the board and are lost above it. From the window's top
        (the strip starts --dock-top down, under the top bar where there is one); the window's full width below the rail,
-       the page column's beside it. Behind the board, in front of the records. */
-    .has-board #work::after { content: ""; position: absolute; left: -100vw; right: -100vw; top: calc(-1 * var(--dock-top, 0px)); height: calc(var(--dock-h, 140px) + 120px); pointer-events: none; z-index: -1;
+       the page column's beside it. Behind the board, in front of the records. It ends --board-clear below the board,
+       where the first record's tagline starts on load, so the tagline comes in clear on desktop and phones. */
+    .has-board #work::after { content: ""; position: absolute; left: -100vw; right: -100vw; top: calc(-1 * var(--dock-top, 0px)); height: calc(var(--dock-h, 140px) + var(--board-clear, 24px)); pointer-events: none; z-index: -1;
       background: var(--ground) var(--page-speckle);
       -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.9) 18%, rgb(0 0 0 / 0.68) 38%, rgb(0 0 0 / 0.4) 58%, rgb(0 0 0 / 0.16) 78%, rgb(0 0 0 / 0.04) 92%, transparent 100%);
       mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.9) 18%, rgb(0 0 0 / 0.68) 38%, rgb(0 0 0 / 0.4) 58%, rgb(0 0 0 / 0.16) 78%, rgb(0 0 0 / 0.04) 92%, transparent 100%); }

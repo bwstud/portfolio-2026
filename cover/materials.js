@@ -15,7 +15,7 @@
 //     its own. Brian: "change the slice colors to colors derived from Matte". Kept to flat-colour materials: Filaments
 //     and Rays keep their own light.
 //
-// To add one: add an entry to LIST. The first entry (iron filings) is the default. The choice is kept in the browser; ?material=<id> picks one for a screenshot.
+// To add one: add an entry to LIST. The first entry (Dust) is the default. The choice is kept in the browser; ?material=<id> picks one for a screenshot.
 (() => {
   // the figure, the same sum the cover's simulation uses: x is how far the plate moves, yz its slope per px
   const PLATE = `
@@ -111,8 +111,14 @@
   const LIST = [
     // ---- grains ---------------------------------------------------------------------------------
     // per: one grain for this many square px. size: [smallest, extra] in px. shape: 0 round, 1 square crystal, 2 sliver,
-    // 3 a sliver under the light (below).
+    // 3 a sliver under the light, 4 powder (both below).
     // wander: how much the plate tosses them. pull: how hard the slope moves them. tints: two body colours and a rare third.
+    // The default (2026-12-06): fine chalk powder. Not grains you can pick out: soft puffs that pile into a matt white heap
+    // along a still line and thin to a haze at its edges, with fine specks scattered round it. Depth and light are the
+    // Filings' (below): the heap is a ridge, its upper flank lit from the top of the page and its lower in shade.
+    // size: a puff's width. tints: the powder in shade, in the open, and white where the light falls on it.
+    { id: 'dust', name: 'Dust', grains: { per: 9, size: [5, 4], shape: 4, wander: 1, pull: 1,
+      tints: [[0.3, 0.31, 0.34], [0.74, 0.75, 0.77], [1.0, 1.0, 1.0]] } },
     { id: 'iron', name: 'Iron', grains: { per: 12, size: [2.4, 2.2], shape: 2, wander: 0.7, pull: 0.85,
       tints: [[0.27, 0.285, 0.31], [0.4, 0.42, 0.46], [0.68, 0.7, 0.75]] } },
     // A trial beside Iron (2026-12-06): the same filings, lit. Each sliver is a rounded bar with its upper side in the
@@ -197,7 +203,7 @@
   const KEY = 'cover-material';
   const byId = (id) => LIST.find((m) => m.id === id);
   let current = LIST[0];
-  try { current = byId(new URLSearchParams(location.search).get('material')) || byId(localStorage.getItem(KEY)) || LIST[0]; } catch (err) { /* the first: iron filings */ }
+  try { current = byId(new URLSearchParams(location.search).get('material')) || byId(localStorage.getItem(KEY)) || LIST[0]; } catch (err) { /* the first: Dust */ }
 
   // ---- the Materials menu, bottom left: a Matte key that opens a list of the materials ---------------
   // Built from Matte's menu: a head on the rows' text edge, a seam between rows, a lamp at the left of each, lit on

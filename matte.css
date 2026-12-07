@@ -510,14 +510,15 @@ select.m-input { appearance: none; -webkit-appearance: none; padding-right: 30px
    and the seam under it divides it from them. A row that is a choice (aria-checked) carries a lamp in its own lane at the left, lit when it
    is the one chosen, and every choice has one, so the lamps line up down the menu and the text after them does too; in
    a menu of choices the head moves over to that text's edge. A .m-seam among the rows marks a group, with a little air
-   around it. */
+   around it. A menu of places (links, as a page's sections) works the same way: each link has aria-current, "true" on
+   the place the reader is, and its lamp is the one lit. */
 .m-menu { flex-direction: column; gap: 2px; min-width: 190px; padding: 4px 0; --m-menu-x: 12px; --m-menu-row: calc(var(--m-text-legend) + 20px); }   /* --m-menu-row: a row's height, which the head matches; a menu whose rows use other type sets its own */
 .matte .m-menu__item { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 10px var(--m-menu-x); border-radius: 0; text-align: left; text-decoration: none;
   color: var(--m-print); font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; }
 .matte .m-menu__item:hover, .matte .m-menu__item:focus-visible { background: color-mix(in srgb, var(--m-print) 8%, transparent); color: var(--m-print-hi); }
 .m-menu__item > :last-child:not(:first-child) { margin-left: auto; color: var(--m-print-dim); }
 .m-menu__head { display: flex; align-items: center; box-sizing: border-box; min-height: var(--m-menu-row); padding: 0 var(--m-menu-x); }   /* as tall as a row, so it reads as one of the stack */
-.m-menu:has(.m-menu__item[aria-checked]) .m-menu__head { padding-left: calc(var(--m-menu-x) + 16px); }   /* past the lamp lane (6px lamp, 10px gap) */
+.m-menu:has(.m-menu__item:is([aria-checked], [aria-current])) .m-menu__head { padding-left: calc(var(--m-menu-x) + 16px); }   /* past the lamp lane (6px lamp, 10px gap) */
 /* the seam above every row but the first, in the gap between them, edge to edge */
 .m-menu > .m-menu__item:not(:first-child)::before, .m-menu > :not(:first-child) > .m-menu__item::before {
   content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px; pointer-events: none;
@@ -525,10 +526,10 @@ select.m-input { appearance: none; -webkit-appearance: none; padding-right: 30px
 .m-menu > .m-seam + .m-menu__item::before, .m-menu > .m-seam + * > .m-menu__item::before { content: none; }   /* a group's seam is already there */
 .m-menu > .m-seam { width: auto; height: 2px; margin: 4px 0; background: linear-gradient(180deg, var(--m-well) 50%, rgb(255 255 255 / calc(0.055 * var(--m-gloss))) 50%); }
 /* a choice's lamp, drawn as a .m-led, first in the row */
-.matte .m-menu__item[aria-checked]::after { content: ""; order: -1; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--m-cap-hi);
+.matte .m-menu__item:is([aria-checked], [aria-current])::after { content: ""; order: -1; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--m-cap-hi);
   box-shadow: 0 1px 1px rgb(0 0 0 / calc(0.8 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge); transition: background var(--m-light-off), box-shadow var(--m-light-off); }
-.matte .m-menu__item[aria-checked="true"] { color: var(--m-print-hi); }
-.matte .m-menu__item[aria-checked="true"]::after { background: var(--m-signal); box-shadow: 0 0 0 1px var(--m-edge), 0 0 5px color-mix(in srgb, var(--m-signal) 75%, transparent); transition-duration: var(--m-light-on); }
+.matte .m-menu__item:is([aria-checked="true"], [aria-current="true"]) { color: var(--m-print-hi); }
+.matte .m-menu__item:is([aria-checked="true"], [aria-current="true"])::after { background: var(--m-signal); box-shadow: 0 0 0 1px var(--m-edge), 0 0 5px color-mix(in srgb, var(--m-signal) 75%, transparent); transition-duration: var(--m-light-on); }
 
 /* Tooltip: a strip of label tape. Add data-tip="…" to any control; matte.js shows it after a short rest */
 .m-tip { position: fixed; z-index: var(--m-layer-tip); left: 0; top: 0; padding: 6px 8px; border-radius: 3px; pointer-events: none; white-space: nowrap;
@@ -589,6 +590,59 @@ dialog.m-notice:focus { outline: none; }
 .m-notice__body .m-prose { font-size: var(--m-text-body); line-height: 1.55; }
 .m-notice__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 18px 32px 21px; }   /* its keys, at the right: plain Matte keys, under a seam (21px + the key's 3px wall) */
 @media (max-width: 699px) { .m-notice__cap { padding: 20px 22px; } .m-notice__body { padding: 20px 22px; } .m-notice__foot { padding: 16px 22px 19px; } }
+
+/* Scrubber: where a film is, and a way to move through it. A thin slot cut in the surface, lit in the accent as far as
+   the film has played; a small cap rides the end of the light and stands up when the pointer or the keyboard is on the
+   slot. It is laid out as a tape deck's transport: a key that plays and pauses, the counter (number wheels behind a
+   window, rolling as the film runs, the tenths in the accent), a key that winds back to zero, then the slot between
+   two reels. The reels are true to a deck: the left pack gives up its tape as the right one takes it, and a reel
+   turns faster the smaller its pack. In a narrow place it is the two reels alone, with the time between them. matte.js builds the
+   parts and runs them: <div class="m-scrub" data-for="id of the video"></div>, or Matte.scrub(el, video).
+   Two forms. Plain, it sits on the page or in a body, beside or under the film. With .m-scrub--float it is a small
+   solid module laid over the foot of the picture, inside a .m-scrub-host that holds the film: it comes up when the
+   pointer is on the film, when the film is paused, and always on a touch screen. */
+.m-scrub { --m-scrub-at: 0; display: flex; align-items: center; gap: 12px; min-width: 0; container-type: inline-size; }
+.matte .m-scrub__play { width: 28px; min-width: 0; height: 28px; padding: 0; }
+.m-scrub__play svg { width: 14px; height: 14px; }   /* Lucide's play and pause, outlined like the other keys' icons */
+.m-scrub__play .m-scrub__pause, .m-scrub.is-playing .m-scrub__play .m-scrub__go { display: none; }
+.m-scrub.is-playing .m-scrub__play .m-scrub__pause { display: block; }
+.m-scrub__track { position: relative; flex: 1; min-width: 48px; height: 28px; margin-bottom: 3px; border-radius: 3px; cursor: pointer; touch-action: none; }   /* taller than the slot, for the pointer; level with the key's face */
+.m-scrub__slot { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; overflow: hidden; background: var(--m-well);
+  box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.9 * var(--m-shade))) inset, 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))); }
+.m-scrub__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--m-scrub-at) * 100%); background: var(--m-signal); }
+.m-scrub__cap { position: absolute; top: 50%; left: calc(var(--m-scrub-at) * 100%); width: 10px; height: 18px; margin: -9px 0 0 -5px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 4px, var(--m-mark) 4px 6px, transparent 6px), linear-gradient(180deg, var(--m-cap-hi), var(--m-cap));
+  box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.16 * var(--m-gloss))) inset, 0 0 0 1px var(--m-edge), 0 3px 5px rgb(0 0 0 / calc(0.7 * var(--m-shade)));
+  opacity: 0; transform: scaleY(0.5); transition: opacity var(--m-exit), transform var(--m-exit) var(--m-ease); }
+.m-scrub__track:hover .m-scrub__cap, .m-scrub__track:focus-visible .m-scrub__cap, .m-scrub.is-dragging .m-scrub__cap { opacity: 1; transform: none; transition-duration: var(--m-hover), var(--m-travel); }
+@media (hover: none) { .m-scrub__cap { opacity: 1; transform: none; } }
+.m-scrub__counter { flex: none; display: flex; align-items: center; gap: 2px; height: 28px; margin-bottom: 3px; padding: 0 5px; border-radius: 4px; background: #050505; box-shadow: var(--m-well-shadow); }   /* a window: dark in either finish */
+.m-scrub__wheel { position: relative; width: 12px; height: 22px; overflow: hidden; border-radius: 2px; background: linear-gradient(180deg, #0b0b0b, #1c1c1d 50%, #0b0b0b); }
+.m-scrub__wheel i { position: absolute; left: 0; top: 0; width: 100%; font: normal 400 13px/22px var(--m-font); text-align: center; color: #ebe8e1; will-change: transform; }
+.m-scrub__wheel--tenths i { color: var(--m-signal); }
+.m-scrub__sep { font: 400 13px/1 var(--m-font); color: #77777b; }
+.matte .m-scrub__zero { flex: none; width: 28px; min-width: 0; height: 28px; padding: 0; }
+.m-scrub__zero svg { width: 14px; height: 14px; }   /* Lucide's skip-back */
+.m-scrub__reel { flex: none; display: block; width: 36px; height: 36px; margin-bottom: 3px; pointer-events: none; overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / calc(0.75 * var(--m-shade)))) drop-shadow(0 5px 6px rgb(0 0 0 / calc(0.4 * var(--m-shade)))); }   /* it stands on the surface: a tight shadow under its edge, a soft one further down */
+.m-scrub__time { display: none; position: relative; padding: 0 6px; font: 400 var(--m-text-legend)/1 var(--m-font); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--m-print-dim); }
+.m-scrub__time b { font-weight: 400; color: var(--m-print); }
+/* In a narrow place it is two packs and nothing else: the counter, the zero key and the slot go, the reels stay, and the
+   time is read off the tape that runs between them. Dragging across it winds the film. */
+@container (max-width: 400px) {
+  .m-scrub__counter, .matte .m-scrub__zero, .m-scrub__slot, .m-scrub__cap { display: none; }
+  .m-scrub__track { display: grid; place-items: center; cursor: ew-resize; margin: 0 -12px 3px; }
+  .m-scrub__track::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 2px; background: #553c2d; box-shadow: 0 1px 0 rgb(0 0 0 / calc(0.5 * var(--m-shade))); }   /* the tape, off the top of one pack and onto the other */
+  .m-scrub__time { display: block; }
+}
+.m-scrub-host { position: relative; }
+.m-scrub--float { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; padding: 7px 12px 4px 8px; border-radius: calc(var(--m-radius-key) + 4px);
+  background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo));
+  box-shadow: 0 1px 0 var(--m-shine) inset, 0 -1px 0 rgb(0 0 0 / calc(0.6 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge), var(--m-drop);
+  opacity: 0; transform: translateY(4px); transition: opacity var(--m-exit), transform var(--m-exit) var(--m-ease); }
+.m-scrub-host:hover > .m-scrub--float, .m-scrub-host:focus-within > .m-scrub--float, .m-scrub--float:is(.is-dragging, .is-paused) { opacity: 1; transform: none; transition-duration: var(--m-enter); }
+@media (hover: none) { .m-scrub--float { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .m-scrub__cap, .m-scrub--float { transform: none; transition: none; } }
 
 /* Progress: a native <progress> as a bar of light behind glass */
 progress.m-progress { appearance: none; -webkit-appearance: none; display: block; width: 200px; height: 10px; border: 0; border-radius: 5px; overflow: hidden;

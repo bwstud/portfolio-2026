@@ -31,7 +31,7 @@
   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="matte.css?v=19">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
+  <link rel="stylesheet" href="matte.css?v=25">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
   <link rel="stylesheet" href="board.css?v=3">   <!-- the project board's finish, shared with the Split-Flap Lab -->
   <script src="card-versions.js"></script>   <!-- the Card Lab's versions: light-mode cards and flap windows -->
   <script src="card-tune.js"></script>   <!-- in the head, so a tuned version is there at first paint -->
@@ -395,6 +395,7 @@
     /* a clip with a before and an after: both films in the one place, and Matte's segmented switch under them shows one at a time */
     .sheet__clip video[hidden] { display: none; }
     .sheet .sheet__takes { margin-top: var(--space-3); }
+    .sheet .sheet__scrub { margin-top: var(--space-3); }   /* the film's scrubber (matte.css), on the sheet's ground under the picture */
     /* a picture among the words, with its caption: the space above it that it has below, and the caption in the legend's type */
     .sheet .sheet__prose p + .sheet__clip { margin-top: var(--space-5); }
     .sheet__clip figcaption { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -634,6 +635,8 @@
           <li><a href="experiments/bison-lab/">Bison Lab</a></li>
           <li><a href="experiments/reveal-lab/">Reveal Lab</a></li>
           <li><a href="experiments/tone-lab/">Tone Lab</a></li>
+          <li><a href="experiments/plate-lab/">Plate Lab</a></li>
+          <li><a href="experiments/scrubber-lab/">Scrubber Lab</a></li>
           <li><a href="experiments/design-system/">Matte</a></li>
           <li><a href="./">Chladni sand cover</a></li>
           <li><a href="cover/cymascope.html">Cymascope cover</a></li>
@@ -1171,7 +1174,7 @@
   <script src="spark.js" defer></script>
   <script src="filings-versions.js"></script>
   <script src="filings.js"></script>
-  <script src="matte.js"></script>   <!-- Matte's behaviour: the notice's key gets its iron filings from Matte.init() -->
+  <script src="matte.js?v=24"></script>   <!-- Matte's behaviour: the notice's key gets its iron filings from Matte.init() -->
   <script src="split-flap.js"></script>
   <script src="split-flap-versions.js"></script>
   <script src="sheet-versions.js"></script>   <!-- the project sheet's peek, as tuned in the Peek Lab -->
@@ -2071,8 +2074,7 @@
           video.setAttribute('aria-label', 'A short film of the ' + name + ' work: Mazlan drafting an incident record from a spoken description, then the dashboard, search, filters and reports in dark and light, then Mazlan turning a sentence into search filters and building a dashboard component on request');
           if (filmed.dataset.filmPoster) video.poster = filmed.dataset.filmPoster;
           video.src = filmed.dataset.film;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) video.controls = true;   // still until asked to play
-          else video.autoplay = true;
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.autoplay = true;   // with reduced motion it is still until its scrubber's key is pressed
           figure.append(video);
           if (written.length) body.firstElementChild.prepend(figure); else body.prepend(figure);   // at the head of the first section, over its title
         }
@@ -2084,17 +2086,32 @@
             if (!shown || !shown.hidden) return;
             takes.forEach(v => { v.hidden = v !== shown; if (v !== shown) v.pause(); });
             shown.currentTime = 0;
-            if (sheet.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) shown.play().catch(() => {});
+            const bar = fig.querySelector('.sheet__scrub');
+            if (bar) { shown.dataset.held = '1'; bar.scrub.bind(shown); }   // the scrubber follows the take showing, which waits at its start for the play key
+            else if (sheet.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) shown.play().catch(() => {});
           });
         });
+        // a film or a clip gets a scrubber under it (Matte's, the plain form): play and pause, and a way through it.
+        // Not the phone clips, which play side by side in pairs.
+        if (window.Matte) body.querySelectorAll('figure.sheet__film, figure.sheet__clip:not(.sheet__phones)').forEach(fig => {
+          const videos = [...fig.querySelectorAll('video')];
+          if (!videos.length || fig.querySelector('.sheet__scrub')) return;
+          const bar = make('div', 'sheet__scrub matte');
+          videos[videos.length - 1].after(bar);
+          Matte.scrub(bar, videos.find(v => !v.hidden) || videos[0]);
+        });
+        // Only the first film in the sheet plays by itself. Every other clip with a scrubber waits for its play key:
+        // held is the mark the scrubber clears on play and sets on pause, and the clips' observer below leaves a held clip alone.
+        const opener = body.querySelector('figure.sheet__film video, figure.sheet__clip video');
+        body.querySelectorAll('.sheet__clip video').forEach(v => { if (v !== opener && v.closest('figure').querySelector('.sheet__scrub')) { v.dataset.held = '1'; v.preload = 'metadata'; } });
         viewable();
         clips?.disconnect();
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         clips = new IntersectionObserver(entries => entries.forEach(e => {
           if (viewed && viewed.media.includes(e.target)) return;   // filling the window: out of the sheet, and still playing
-          if (e.isIntersecting && sheet.open && !reduce) e.target.play().catch(() => {}); else e.target.pause();
+          if (e.isIntersecting && sheet.open && !reduce) { if (!e.target.dataset.held) e.target.play().catch(() => {}); } else e.target.pause();   // held: paused at its scrubber, so it stays paused
         }), { root: scroller, threshold: 0.4 });
-        body.querySelectorAll('.sheet__clip video').forEach(v => { if (reduce) { v.controls = true; v.preload = 'metadata'; } clips.observe(v); });
+        body.querySelectorAll('.sheet__clip video').forEach(v => { if (reduce) { if (v.closest('.sheet__phones')) v.controls = true; v.preload = 'metadata'; } clips.observe(v); });   // with reduced motion a clip is still until asked: at its scrubber, or (the phones) the browser's own controls
         index.replaceChildren(...parts.map(([heading], i) => {
           const a = make('a');
           a.href = location.pathname + '#sheet-' + i;

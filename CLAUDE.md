@@ -50,6 +50,11 @@ legends and panels. This holds for new labs and when a lab is reworked. A full-p
 Lab does; an experiment with its own layout loads it in a cascade layer through `experiments/rig.css` (its header says
 how). The stage or canvas a lab tunes is its own; Matte is the instrument around it.
 
+Every new lab page goes into the Controls menu as part of building it, without being asked: a row named for the lab,
+after the last lab and before Matte. The menu is written out by hand in the nav of `work.html`, `bio.html`,
+`how-i-work.html`, `experiments/index.html` and `experiments/design-system/index.html`, so the row is added to all
+five (with each page's own path to `experiments/`).
+
 Every control in a tuning lab that sets a number (a slider, fader, knob, stepper or drag handle) must also
 take a typed value: a number field beside it, kept in step with it both ways. This holds for new labs and
 for controls added to existing ones.

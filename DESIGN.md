@@ -107,6 +107,9 @@ his approval. Change a rule in place when he reverses it, and note the date.
   - Only the control under the pointer responds, knobs don't pulse, and a press holds as long as the button is down.
   - It starts before the pointer arrives: "the circle of affected filings grows as the cursor gets closer." (2026-12-02)
   - Not on vermilion keys: "let's just rely on the edge glow and highlight. Remove the magnetic effect." (2026-12-02)
+  - Every new Matte control and component gets it by default, without being asked; leaving it off needs a stated
+    reason. "All Matte controls should get that effect unless stated otherwise, when we're building new components and
+    UI" (2026-12-07, on finding the scrubber's keys had been built without it)
 - **Dialogs.** The action is an ordinary Matte key at normal size, and nothing shows a focus ring on open. "The close
   button seems to automatically focus even though I'm not tabbing or moving the cursor over it." (2026-11-28) A notice
   that matters is bold and central with a real button, not a corner popover: "let's be bolder. Make it bigger, put it
@@ -188,8 +191,9 @@ his approval. Change a rule in place when he reverses it, and note the date.
 
 ## The cover
 
-- **One centrepiece and nothing else.** The plate, the sentence, the panel and Recent Work. No site utilities; iron
-  filings is the first and default material.
+- **One centrepiece and nothing else.** The plate, the sentence, the panel and Recent Work. No site utilities. Ash, a
+  dark powder with rare white flecks, is the first and default material: "Make Ash the default" [confirmed 2026-12-06;
+  it replaced iron filings, and the flat Iron material was removed the same day: "Remove the old Iron material"].
 - **The sentence is fully revealed "right as the sand settles to its first shape"**, and the controls and Recent Work
   arrive with its last word (2026-11-16).
 - **The plate drifts continuously, with rhythm.** "slow down as the shapes coalesce, then speed up as the sand shifts
@@ -227,6 +231,14 @@ his approval. Change a rule in place when he reverses it, and note the date.
   way into the work matter more than the supporting sentence]
 - **On a phone Recent Work spans the width of the control panel**, so the two share edges. "Try making the recent work
   button the same width as the controls" [confirmed 2026-12-06]
+- **A material named for a substance is built as that substance**, with its own particle form and the way it piles.
+  It is never another material recoloured. "Ok but I wanted the actual material dust, like fine chalk powder. Not
+  filings that are a lighter color" [confirmed 2026-12-06; the reason is Claude's reading: a recolour looks like the
+  material it was copied from, so the name becomes untrue]
+- **On the panel, a control's legend, the control and its lamp sit together as one group.** They are not spread across
+  the cell to line up with neighbouring controls. "Move the on/off switch up snug under the Vol label. Move the lamp up
+  under the switch. I want all three pieces near one another." [confirmed 2026-12-06, for the cover's panel only; the
+  reason is Claude's reading: parts that belong to one control read as one thing when they are close]
 - **A material that simulates a physical substance reads as three-dimensional**: light from the top, depth, shade
   between its parts and grain, not flat uniform tints. "My iron filings feel a little artificial and flat. What they've
   done with depth and grain feels three dimensional and life-like, somehow." [confirmed 2026-12-06, before Brian had

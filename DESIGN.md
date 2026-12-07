@@ -212,9 +212,25 @@ his approval. Change a rule in place when he reverses it, and note the date.
     (2026-11-13)
   - Volume governs the tone and the hiss: "The volume control should not quiet the click sound effects from the plate."
     (2026-12-04)
+  - Don't build a variation of an effect that a visitor is unlikely to notice. Propose it, and build the ones whose
+    difference can be seen. On a ragged pulse front for gritty sounds: "I'm not sure 3 would be perceptible."
+    [confirmed 2026-12-06; the reason is Claude's reading: an unnoticed variation adds complexity with no visible return]
   - These sound rules are for the cover only.
 - **Controls look deliberate.** The switch should "look better. More intentional" (2026-11-13). The cover's fader has
   no reset button (2026-12-04).
+- **On a phone the panel stays short, so the plate remains the main thing on screen.** Lay controls out in rows before
+  stacking them. "the current layout is covering too much of the screen" [confirmed 2026-12-06; the reason is Claude's
+  reading: the plate is the cover's subject and the panel is its instrument]
+- **On a phone the name and Recent Work lead, and the sentence sits below them in size.** "I want both I'm Brian and
+  the recent work button to be bigger. I want the text saying who I am to be slightly smaller." Then: "Let's go even
+  bigger with 'I'm Brian'". [confirmed 2026-12-06; the reason is Claude's reading: on a small screen, who he is and the
+  way into the work matter more than the supporting sentence]
+- **On a phone Recent Work spans the width of the control panel**, so the two share edges. "Try making the recent work
+  button the same width as the controls" [confirmed 2026-12-06]
+- **A material that simulates a physical substance reads as three-dimensional**: light from the top, depth, shade
+  between its parts and grain, not flat uniform tints. "My iron filings feel a little artificial and flat. What they've
+  done with depth and grain feels three dimensional and life-like, somehow." [confirmed 2026-12-06, before Brian had
+  judged the Filings, Ink and Copper trials against Iron]
 
 ## The Work page
 

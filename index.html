@@ -178,9 +178,10 @@
        and under them, across a seam, the volume fader lying on its side between its legend and its level. */
     @media (max-width: 600px) and (orientation: portrait) {
       .hook { padding-top: calc(60px + env(safe-area-inset-top)); }   /* clear of the Materials and Tone keys */
-      .hook__text { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
-      .hook__name { font-size: .8em; }
-      .dock { zoom: 1; margin-top: 20px; display: inline-grid; grid-template-columns: auto 2px auto 2px auto; grid-template-rows: auto 2px auto; }
+      /* the name leads, the sentence under it reads a size down, and Recent Work is the largest thing to press */
+      .hook__text { font-size: clamp(1.25rem, 5.6vw, 1.5rem); }
+      .hook__name { font-size: clamp(2rem, 9.8vw, 2.75rem); margin-bottom: .26em; }
+      .dock { zoom: 1; margin-top: 44px; display: inline-grid; grid-template-columns: auto 2px auto 2px auto; grid-template-rows: auto 2px auto; }
       .switch { display: contents; }
       .switch__part { grid-row: auto; grid-template-rows: none; }
       /* its legend on the line of Freq, the lamp on the line of the chevrons, the switch midway */
@@ -212,15 +213,17 @@
           linear-gradient(180deg, #313132, #212122); }
       .fader__cap::after { left: calc(13 * var(--u)); right: auto; top: 0; bottom: 0; width: var(--u); height: auto; }
       .cap--vol, .vol-num { justify-self: auto; }
-      .hook__go { margin-top: 18px; }
+      .hook__go { --dock-z: 1; margin-top: 32px; zoom: 1.25; width: calc(344px * var(--dock-z) / 1.25); }   /* 45px tall, 40px under the panel: the panel has room above and below it. As wide as the panel: 344px, by the panel's zoom, in the key's own enlarged px */
+      .hook__cta, .hook__cta > span { width: 100%; } .hook__cta > span { justify-content: center; }
     }
     /* narrower phones: the same panel, a size down, so its row of three fits between the page's margins */
-    @media (max-width: 389px) and (orientation: portrait) { .dock { zoom: .92; } }
-    @media (max-width: 339px) and (orientation: portrait) { .dock { zoom: .8; } }
+    @media (max-width: 389px) and (orientation: portrait) { .dock { zoom: .92; } .hook__go { --dock-z: .92; } }
+    @media (max-width: 339px) and (orientation: portrait) { .dock { zoom: .8; } .hook__go { --dock-z: .8; } }
     @media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {   /* a short phone: the sentence a size down */
-      .hook__text { font-size: clamp(1.25rem, 5.6vw, 1.5rem); }
-      .dock { margin-top: 16px; }
-      .hook__go { margin-top: 14px; }
+      .hook__text { font-size: clamp(1.125rem, 5vw, 1.375rem); }
+      .hook__name { font-size: clamp(1.75rem, 8.6vw, 2.375rem); }
+      .dock { margin-top: 30px; }
+      .hook__go { margin-top: 22px; }
     }
     @media (max-height: 520px) and (orientation: landscape) {
       .hook__inner { flex-flow: row wrap; justify-content: center; align-items: center; column-gap: 20px; }
@@ -725,7 +728,7 @@
       attribute vec2 aPos; attribute float aSeed;
       ${MATS.PLATE}
       uniform float uDpr, uDim, uFade; uniform mediump float uShape; uniform vec2 uSize; uniform vec4 uRect;
-      varying float vA, vSeed; varying vec2 vDir;
+      varying float vA, vSeed, vLight, vGlint; varying vec2 vDir;
       void main() {
         gl_Position = vec4(aPos.x / uRes.x * 2.0 - 1.0, 1.0 - aPos.y / uRes.y * 2.0, 0.0, 1.0);
         gl_PointSize = (uSize.x + uSize.y * fract(aSeed * 7.13)) * uDpr;
@@ -735,6 +738,15 @@
           float a = atan(g.y, g.x) + 1.5708 + (fract(aSeed * 91.7) - 0.5) * 1.5;
           vDir = vec2(cos(a), sin(a));
         }
+        vLight = 1.0; vGlint = 0.0;
+        if (uShape > 2.5) {                                      // under the light, which falls from the top of the page
+          gl_PointSize *= 1.5;                                   // room round the sliver for the shade it casts
+          // a pile along a still line is a ridge, 14px to either side: its crest stands highest, the flank that faces up the page is lit
+          vec3 r = plate(aPos); float gl = length(r.yz) + 0.0015, d = r.x / gl, k = d / 14.0, crest = exp(-k * k);
+          float face = -sign(r.x) * r.z / gl * abs(k) * crest * 2.33;   // how far the ground here leans towards the light, -1 to 1
+          vLight = (0.7 + 0.4 * crest) * (1.0 + 0.55 * face);
+          vGlint = pow(abs(vDir.x), 6.0) * step(0.7, fract(aSeed * 13.7));   // lying across the light, three in ten flash
+        }
         // the sand goes quiet behind the sentence
         float d = max(max(uRect.x - aPos.x, aPos.x - uRect.z), max(uRect.y - aPos.y, aPos.y - uRect.w));
         vA = mix(1.0 - 0.93 * uDim, 1.0, smoothstep(-10.0, 100.0, d)) * uFade;
@@ -742,13 +754,29 @@
       }`));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
       precision mediump float;
-      varying float vA, vSeed; varying vec2 vDir;
+      varying float vA, vSeed, vLight, vGlint; varying vec2 vDir;
       uniform mediump float uShape; uniform float uTime; uniform vec3 uC1, uC2, uC3;
       void main() {
         vec2 c = gl_PointCoord - 0.5;
         float body = smoothstep(0.25, 0.12, dot(c, c)), lift = 1.0;                                 // a round grain
         if (uShape > 1.5) body = smoothstep(0.5, 0.36, abs(dot(c, vDir))) * smoothstep(0.24, 0.1, abs(dot(c, vec2(-vDir.y, vDir.x))));   // a sliver
         else if (uShape > 0.5) { body = step(max(abs(c.x), abs(c.y)), 0.4); lift = 0.8 + 0.9 * step(0.94, fract(vSeed * 57.0 + uTime * 0.35)); }   // a crystal, and now and then one catches the light
+        if (uShape > 2.5) {
+          // a rounded bar: bright along the side that faces up the page, a line of light there when it glints, and a
+          // soft shade below it that falls on whatever lies underneath
+          c *= 1.5;
+          vec2 across = vec2(-vDir.y, vDir.x);
+          float u = dot(c, vDir), v = dot(c, across), up = -sign(across.y);
+          float bar = smoothstep(0.5, 0.36, abs(u)) * smoothstep(0.24, 0.1, abs(v)), n = clamp(v / 0.2, -1.0, 1.0);
+          float tone = vLight * (0.8 + 0.32 * n * up - 0.12 * n * n) * (0.8 + 0.4 * fract(vSeed * 3.7));
+          vec3 steel = tone < 0.6 ? mix(uC1, uC2, clamp(tone / 0.6, 0.0, 1.0)) : mix(uC2, uC3, clamp((tone - 0.6) / 0.7, 0.0, 1.0));
+          steel += vec3(0.9, 0.93, 1.0) * vGlint * smoothstep(0.08, 0.0, abs(v - 0.07 * up)) * smoothstep(0.42, 0.18, abs(u));
+          vec2 s = c - vec2(0.0, 0.17);
+          float shade = smoothstep(0.66, 0.2, abs(dot(s, vDir))) * smoothstep(0.44, 0.06, abs(dot(s, across)));
+          float ba = bar * vA * (0.8 + 0.2 * vSeed), sa = shade * 0.6 * vA * (1.0 - ba);
+          gl_FragColor = vec4(min(steel, 1.0) * ba, ba + sa);
+          return;
+        }
         float a = body * vA * (0.55 + 0.45 * vSeed);
         vec3 col = mix(uC1, uC2, fract(vSeed * 3.7));
         col = mix(col, uC3, step(0.9, fract(vSeed * 11.3)));

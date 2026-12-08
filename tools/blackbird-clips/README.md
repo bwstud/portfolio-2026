@@ -1,6 +1,6 @@
 # Blackbird clips
 
-Live clips of the Blackbird iOS app (~/Projects/Personal/Blackbird) for the Work page's reel (bb-reel.js). The app
+Live clips of the Blackbird iOS app (~/Projects/Personal/Blackbird) for the Work page's Blackbird field (bb-field.js). The app
 itself is never edited: a separate UI-test project here drives the installed app in the simulator.
 
 1. Build and install the app on the booted simulator, outside the app's folder:
@@ -17,5 +17,5 @@ itself is never edited: a separate UI-test project here drives the installed app
    mark:start after the menu has closed, so the app's demo menus never show; mark:flip switches light and dark
    mid-clip. Don't run anything heavy while recording: the capture drops frames under load.
 4. `./encode.sh <masters dir>` writes images/blackbird-screens/clips/ (H.264 and AV1 at 60fps, first-frame poster),
-   and work.html's data-clips lists the names in ring order (bb-reel.js puts the dark ones at even places and the light
-   ones, half the list later, at odd places).
+   and work.html's data-clips lists the names (bb-field.js lays them out in a checkerboard of dark and light
+   themes, each interaction once near the centre).

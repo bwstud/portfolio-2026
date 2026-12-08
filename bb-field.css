@@ -1,0 +1,92 @@
+/* Blackbird field: Blackbird's phones laid out flat in one plane, in columns offset by half a phone. The plane sits out
+   of focus. Now and then a phone rises off it towards the viewer, coming into focus as it nears, holds there a moment
+   playing its clip, and settles back into the blur. bb-field.js builds it inside a figure with data-reel, in the same
+   16:11 box as the ring it replaces; until then (or without the script) the figure shows its still.
+   Lengths are in --h, the field's height, which bb-field.js keeps up to date. */
+.field { position: relative; display: block; width: 100%; aspect-ratio: 16 / 11;
+  --rest-blur: calc(var(--h, 500px) * 0.014);   /* how far out of focus the plane is */
+  --rest-dim: 0.62;                              /* and how much darker */
+  --rise: calc(var(--h, 500px) * 0.42);          /* how far a phone rises towards the viewer */
+  --rise-ms: 1200ms; --fall-ms: 1500ms;
+  --rise-ease: cubic-bezier(0.22, 1, 0.36, 1);   /* lifts quickly, slows into its height */
+  --fall-ease: cubic-bezier(0.5, 0, 0.25, 1);    /* eases off, sinks, settles */
+  --open-ms: 560ms; --close-ms: 440ms;           /* a phone pressed: enlarging, and going back */
+  --snap: cubic-bezier(0.23, 1, 0.32, 1);
+  --focus-dim: 0.62;                             /* how far the rest of the field darkens behind an enlarged phone */
+}
+.field > img { display: none; }
+
+@property --field-fade { syntax: '<percentage>'; inherits: false; initial-value: 13%; }
+.field__stage {
+  position: absolute; inset: 0; overflow: hidden;
+  --field-fade: 13%; transition: --field-fade var(--close-ms) var(--snap);
+  perspective: calc(var(--h, 500px) * 3); perspective-origin: 50% 50%;
+  /* the edges fall away into the page on all four sides, as the ring's did */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 var(--field-fade), #000 calc(100% - var(--field-fade)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 var(--field-fade), #000 calc(100% - var(--field-fade)), transparent 100%);
+  mask-composite: intersect;
+}
+.field.is-focused .field__stage { --field-fade: 0%; transition-duration: var(--open-ms); }   /* an enlarged phone fills the field top to bottom: the fade lets go */
+.field__plane { position: absolute; inset: 0; transform-style: preserve-3d; }
+.field__slot { cursor: pointer; }
+/* Behind an enlarged phone the field darkens: a dark sheet just above the plane, under the phone */
+.field__dim { position: absolute; inset: -10%; background: #000; opacity: 0; pointer-events: none; transform: translateZ(1px);
+  transition: opacity var(--close-ms) var(--snap); }
+.field.is-focused .field__dim { opacity: var(--focus-dim); transition-duration: var(--open-ms); }
+
+/* A slot on the plane: the phone, and the shadow it casts on the plane as it rises (light from above, so the shadow
+   falls below it, widening and softening with height) */
+.field__slot { position: absolute; width: var(--pw); height: var(--ph); transform-style: preserve-3d; }
+.field__shadow {
+  position: absolute; inset: 4% 6%; border-radius: calc(var(--pw) * 0.17);
+  background: #000; filter: blur(calc(var(--h, 500px) * 0.03)); opacity: 0;
+  transition: opacity var(--fall-ms) var(--fall-ease), transform var(--fall-ms) var(--fall-ease);
+}
+.field__slot.is-up .field__shadow { opacity: 0.55; transform: translateY(calc(var(--h, 500px) * 0.05)) scale(1.04);
+  transition-duration: var(--rise-ms); transition-timing-function: var(--rise-ease); }
+
+/* The phone: a metal band lit from above, a black glass bezel, the screen and its island (the ring's device, in CSS).
+   Sizes are the device's own, in a 652-wide phone. */
+.field__phone {
+  --u: calc(var(--pw) / 652);
+  position: absolute; inset: 0; border-radius: calc(var(--u) * 111); padding: calc(var(--u) * 7);
+  background: linear-gradient(to bottom, #7a7d83 0%, #2c2e32 3.5%, #1b1c1f 50%, #101113 100%);
+  box-shadow: inset 0 0 0 calc(var(--u) * 2) rgb(255 255 255 / 0.2);
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(var(--rest-blur)) brightness(var(--rest-dim));
+  transition: transform var(--fall-ms) var(--fall-ease), filter var(--fall-ms) var(--fall-ease);
+}
+.field__slot.is-up .field__phone { transform: translate3d(0, 0, var(--rise)) scale(1); filter: blur(0) brightness(1);
+  transition-duration: var(--rise-ms); transition-timing-function: var(--rise-ease); }
+/* Pressed: it comes forward to the centre and fills the field (bb-field.js works out --fx, --fy and --fk) */
+.field__slot.is-focused { z-index: 2; }
+.field__slot.is-focused .field__phone { transform: translate3d(var(--fx), var(--fy), calc(var(--h, 500px) * 0.6)) scale(var(--fk)); filter: blur(0) brightness(1);
+  transition-duration: var(--open-ms); transition-timing-function: var(--snap); }
+.field__slot.is-closing .field__phone { transition-duration: var(--close-ms); transition-timing-function: var(--snap); }
+.field__slot.is-focused .field__shadow { opacity: 0; transition-duration: var(--open-ms); }
+.field__bezel { position: absolute; inset: calc(var(--u) * 7); border-radius: calc(var(--u) * 104); background: #030304; }
+.field__screen { position: absolute; inset: calc(var(--u) * 26); border-radius: calc(var(--u) * 85); overflow: hidden; background: #030304; }
+.field__screen > img, .field__screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.field__screen > video { opacity: 0; }
+.field__screen > video.is-playing { opacity: 1; }
+.field__island { position: absolute; left: 38%; top: calc(var(--u) * 19); width: 24%; height: calc(var(--u) * 58); border-radius: calc(var(--u) * 29); background: #000; }
+
+/* Reduced motion: the plane in focus, at rest, nothing rising */
+@media (prefers-reduced-motion: reduce) {
+  .field__phone { filter: none; transition: none; }
+  .field__shadow { transition: none; }
+}
+
+/* Pause and play, as on the ring */
+.field__pause {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 30px; height: 30px; padding: 0; display: grid; place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.18); border-radius: 50%; background: rgb(8 10 10 / 0.6); color: #fff; cursor: pointer;
+  opacity: 0.55; transition: opacity 160ms ease-out, background-color 160ms ease-out;
+}
+.field__pause:hover, .field__pause:focus-visible, .field.is-paused .field__pause { opacity: 1; }
+.field__pause:focus-visible { outline: 2px solid var(--signal, #fff); outline-offset: 2px; }
+.field__pause svg { width: 12px; height: 12px; fill: currentColor; }
+.field__pause .field__play, .field.is-paused .field__pause .field__stop { display: none; }
+.field.is-paused .field__pause .field__play { display: block; }
+@media (prefers-reduced-motion: reduce) { .field__pause { display: none; } }

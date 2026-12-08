@@ -4,6 +4,27 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## The Ink material on the cover
+
+- **Date:** 2026-12-08
+- **The idea:** an Ink material in the cover's Materials menu: Propagande's ink shader (MIT), rewritten in GLSL over the
+  plate's figure, read in their own gradient ("themeblue": paper, grey-green, teal, deep teal, near black).
+- **What was built:** the `ink` entry in `cover/materials.js`, a trial from 2026-12-06.
+- **Outcome:** removed from the menu on 2026-12-08. The shader stays, because Copper reads the same ink in Matte's
+  colours.
+- **Why:** no reason given ("Remove the "Ink" option from the materials on the cover page").
+
+## Blackbird's ring of phones
+
+- **Date:** 2026-12-08
+- **The idea:** Blackbird's hero on the Work page as a three.js ring of 18 phones turning slowly, head on, with
+  reflections on a dark floor; the phones facing the camera played their clips, and one could be picked up.
+- **What was built:** `bb-reel.js` / `bb-reel.css`, live from PR #56 (2026-11-26), chosen then over four other
+  arrangements ("Let's say Ring is the format we go with").
+- **Outcome:** replaced on 2026-12-08 by the field (`bb-field.js` / `.css`): phones flat in one offset grid, out of
+  focus, rising one by one into focus and settling back. The ring's files were deleted the same day.
+- **Why (Brian's):** "I don't like the 3d carousel we're using for the blackbird project on the work page."
+
 ## The cover stops and goes silent while Recent Work is hovered
 
 - **Date:** 2026-12-04

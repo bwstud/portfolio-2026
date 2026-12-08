@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/how-i-work(.html)?",
+      "destination": "/bio.html",
+      "permanent": true
+    },
+    {
       "source": "/tinkering",
       "destination": "/experiments/",
       "permanent": true

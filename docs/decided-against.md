@@ -4,6 +4,16 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## A How I Work page
+
+- **Date:** 2026-12-08
+- **The idea:** a reading page of its own, `how-i-work.html`, laid out like Bio, on how Brian works.
+- **What was built:** the page, from 2026-11-12, with the site's nav and a "Copy to come" placeholder. Its nav entry
+  was taken out on 2026-11-24; the page still shipped.
+- **Outcome:** deleted on 2026-12-08, with a redirect from its old address to Bio.
+- **Why:** no reason given ("Get rid of How I Work entirely"). It came up while checking what a recruiting agent would
+  see: a deployed placeholder reads as an unfinished site.
+
 ## The Ink material on the cover
 
 - **Date:** 2026-12-08

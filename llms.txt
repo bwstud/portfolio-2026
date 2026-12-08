@@ -79,7 +79,7 @@ The three projects on the Work page, all at Ideagen, on its environment, health,
 ### Blackbird: Putting AI in the Field
 
 - Role: Staff Product Designer (design lead), working with the VP of Product for EHSQ.
-- Team: 3 designers, 6 PMs, the Director of Mobile Engineering, and subject-matter experts.
+- Team: 2 designers, 6 PMs, the Director of Mobile Engineering, and subject-matter experts.
 - Time: July to October 2026. Status: piloted with customers, then paused when Ideagen reorganized.
 - Scope: unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP.
 - Problem: Ideagen had three mobile apps for EHS, built separately and never designed to fit together. None were a complete solution, and none were ready for AI.

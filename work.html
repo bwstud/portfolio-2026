@@ -417,6 +417,20 @@
     .sheet__clip video[hidden] { display: none; }
     .sheet .sheet__takes { margin-top: var(--space-3); }
     .sheet .sheet__scrub { margin-top: var(--space-3); }   /* the film's scrubber (matte.css), on the sheet's ground under the picture */
+    /* On a phone the scrubber is the Scrubber Lab's Two packs (option 06, chosen 2026-12-08): no slot, counter or zero key,
+       just the two reels in one small raised module with the time on the tape between them, and the play key beside it.
+       Drag across the module to wind. Desktop keeps the slot between the reels; the pack wrapper is invisible there. */
+    .sheet__pack { display: contents; }
+    @media (max-width: 600px) {
+      .sheet .sheet__scrub :is(.m-scrub__counter, .m-scrub__zero, .m-scrub__slot, .m-scrub__cap) { display: none; }
+      .sheet .sheet__pack { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: calc(var(--m-radius-key) + 4px);
+        background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo)); box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-edge), var(--m-drop); }
+      .sheet .sheet__pack .m-scrub__reel { width: 26px; height: 26px; margin: 0; }
+      .sheet .sheet__pack .m-scrub__track { flex: none; width: auto; min-width: 0; height: 26px; margin: 0 -10px; padding: 0 16px; display: grid; place-items: center; cursor: ew-resize; }   /* the tape runs under the reels' rims, into the gaps */
+      .sheet .sheet__pack .m-scrub__track::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 2px; background: #553c2d; box-shadow: 0 1px 0 rgb(0 0 0 / calc(0.5 * var(--m-shade))); }   /* the tape, off the top of one pack and onto the other */
+      .sheet .sheet__pack .m-scrub__time { display: block; padding: 0; }
+      .sheet .sheet__scrub .m-scrub__play { order: 1; width: 38px; height: 38px; }   /* the module's height, and a fair target for a thumb */
+    }
     /* a picture among the words, with its caption: the space above it that it has below, and the caption in the legend's type */
     .sheet .sheet__prose p + .sheet__clip { margin-top: var(--space-5); }
     .sheet__clip figcaption, .sheet__film figcaption { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -464,6 +478,9 @@
     .sheet__film { margin: 0; }
     .sheet__film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: var(--radius-sm); background: #0c0e12; }
     .sheet__screens img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: var(--surface); }
+    /* every picture in the sheet keeps a hairline edge, so a dark one doesn't melt into the dark panel (or a pale one
+       into the light): the page's own --line, drawn just inside the picture's edge and following its corners */
+    .sheet :is(.sheet__clip video, .sheet__clip img, .sheet__film video, .sheet__lead img, .sheet__screens img) { outline: 1px solid var(--line); outline-offset: -1px; }
     /* ---- A closer look. Pressing a picture or a clip in the sheet (or the key that shows in its corner) lifts it out of
        the sheet to fill the window, on the sheet's own ground, and it goes back the way it came: the Close key, Escape,
        or a press anywhere. A modal <dialog> of its own, over the sheet; the script moves the picture itself across, so
@@ -714,6 +731,7 @@
         </div>
         <figure class="bay__media" data-hold data-wall="images/groom-lake-wall/" data-count="24" data-clips="all" data-focus data-hd data-compare="images/groom-lake-compare/"
                 data-film="images/groom-lake-hero.mp4?v=3" data-film-poster="images/groom-lake-hero-poster.webp?v=3" data-film-caption="Examples of Praxis UI across the app."
+                data-film-label="A short film of the Groom Lake work: Mazlan drafting an incident record from a spoken description, then the dashboard, search, filters and reports in dark and light, then Mazlan turning a sentence into search filters and building a dashboard component on request"
                 data-label="A drifting wall of screens from the redesigned Ideagen EHSQ Enterprise: dashboards, incident records, audits, reports and forms">
           <img src="images/groom-lake-dashboard-1200.webp"
                srcset="images/groom-lake-dashboard-1200.webp 1200w, images/groom-lake-dashboard-2000.webp 2000w"
@@ -867,11 +885,13 @@
           </dl>
           <dl class="bay__specs">
             <div><dt class="mono">Role</dt><dd>Staff Product Designer (design lead)</dd></div>
-            <div><dt class="mono">Team</dt><dd>3 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
+            <div><dt class="mono">Team</dt><dd>2 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
             <div><dt class="mono">Time</dt><dd>July–October 2026</dd></div>
           </dl>
         </div>
-        <figure class="bay__media" data-reel="images/blackbird-screens/" data-light="17" data-dark="16" data-clips="mazlan-intake inspection evacuation search gate-pass mazlan-actions scan-machine home inbox tabs appearance site-admin"
+        <figure class="bay__media" data-film="images/blackbird-film.mp4" data-film-poster="images/blackbird-film-poster.webp"
+                data-film-label="A short film of the Blackbird app: a worker describes a chemical spill to Mazlan by voice, sends a photo when it asks, and gets immediate safety steps and a summary that marks where each fact came from and how sure it is, then a draft record; a machine tag read, an evacuation and a gate pass; then a site admin asks Mazlan to set up a home for a shutdown, and the three cards it proposes land on the home screen"
+                data-reel="images/blackbird-screens/" data-light="17" data-dark="16" data-clips="mazlan-intake inspection evacuation search gate-pass mazlan-actions scan-machine home inbox tabs appearance site-admin"
                 data-label="A field of phones running the Blackbird mobile app in light and dark: Mazlan working out an incident report, a machine inspection, an evacuation alert, search, a gate pass, a site admin's home and more">
           <img class="is-phone" src="images/blackbird-intake-480.webp"
                srcset="images/blackbird-intake-480.webp 480w, images/blackbird-intake-960.webp 960w"
@@ -887,7 +907,7 @@
              in the ground's own mode as the sections alternate (coloured first: dark, then light; the Intro has no phones) -->
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Staff Product Designer (design lead), working with the VP of Product for EHSQ</dd></div>
-          <div><dt>Team</dt><dd>3 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
+          <div><dt>Team</dt><dd>2 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
           <div><dt>When</dt><dd>July–October 2026</dd></div>
           <div><dt>Scope</dt><dd>Unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP</dd></div>
           <div><dt>What I made</dt><dd>A native iOS prototype built in Swift with Claude Code, and an iOS extension of the Praxis design system</dd></div>
@@ -895,7 +915,6 @@
           <div><dt>Outcome</dt><dd>In the pilot, workers recorded incidents in 2 minutes instead of 7, completed 52% more optional fields, and rated ease of use 8.5/10, up from 5.7.</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
-          <!-- the intro film (data-film on the record, as for Groom Lake) opens this section when it is cut -->
           <p class="sheet__ask">Why build one new app instead of fixing three that exist?</p>
           <p>Ideagen grew through acquisition, so its products were built separately, never meant to fit together. Three of them served frontline EHS workers on mobile, and each had its own team, customers, roadmap, and opinions about how the work should be done.</p>
           <p>None of their mobile apps was a complete solution. EHSQ Enterprise’s app supported only basic use cases from the web product (record creation, limited search), and Workforce Safety and ProcessMAP had gaps of their own. For Enterprise, mobile had always been an afterthought, a box to check instead of something worth investing in. But our customers’ workers carried phones all day, competitors were investing heavily in mobile, and users expected the same speed and polish they got from every other app on their phone.</p>
@@ -903,12 +922,6 @@
           <p>There was a business case too. Three apps meant three teams solving the same problems three different ways. In July 2026, as our redesign of the <a href="work.html#groom-lake">EHSQ Enterprise web app</a> got under way, I was asked to lead the project to bring them under one roof. I led Blackbird alongside Groom Lake for the next four months, through Groom Lake’s design and then its build.</p>
         </template>
         <template class="bay__section" data-title="The Map">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/scan-machine-dark.mp4" poster="images/blackbird-screens/clips/scan-machine-dark.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Scanning a machine’s tag to open its record"></video>
-            <video src="images/blackbird-screens/clips/evacuation-dark.mp4" poster="images/blackbird-screens/clips/evacuation-dark.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="An evacuation alert"></video>
-          </figure>
           <p class="sheet__ask">What can a phone do that a desk can’t?</p>
           <p>The VP of Product and I set the vision and plan together. To ground it, we mapped Jobs to be Done across the three products. We walked through each one with subject-matter experts, listed every use case and questioned every feature. We mapped 133 jobs, ranging from confirming that a worker has the training and certifications to enter a site to tracking their exposure to environmental hazards.</p>
           <p>Many of those jobs were shared, like creating records, completing workflows, and searching, so they became candidates for one standard pattern. The rest belonged to a single product, like body-part mapping for injury reports or staffing a work shift. Those had to be brought over and reshaped to fit the new app. I owned the shared patterns and overall structure, and the designers on my team each took on one product’s unique jobs, while I took the third, so someone who knew them well worked on the specialized features.</p>
@@ -921,14 +934,13 @@
             <li>Headcounts take seconds. Workers check in at the muster point, and the marshal sees who’s accounted for and roughly where everyone else is.</li>
           </ul>
           <p>Better tools for the front line mean better data across the whole system.</p>
+          <figure class="sheet__clip">
+            <img src="images/blackbird-focus-areas.svg" width="2058" height="2212" loading="lazy" decoding="async"
+                 alt="A map of the new mobile app’s focus areas: EHSQ-E Mobile at the centre, with 20 capabilities around it in six groups. AI and automation: Agentic Intake, Image Analysis. People and competency: Worksite Induction, Training and Certification, Shared Devices. Safety response: Emergency Response, Real-Time Alerts, Equipment and PPE. Sensing and context: Spatial Awareness, Geolocation, IIoT, Ambient Sensing. Platform: Praxis UI, Offline Modes, Complete Workflow. Content and reference: Full Search, Pocket Reference, Live Activities.">
+            <figcaption>Functional focus areas for what would become the new Ideagen EHS mobile app</figcaption>
+          </figure>
         </template>
         <template class="bay__section" data-title="Common Ground">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/site-admin-light.mp4" poster="images/blackbird-screens/clips/site-admin-light.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="A site admin's home, assembled from workspace components"></video>
-            <video src="images/blackbird-screens/clips/gate-pass-light.mp4" poster="images/blackbird-screens/clips/gate-pass-light.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="A worker's gate pass, with their credentials ready at the site scanner"></video>
-          </figure>
           <p class="sheet__ask">How do you merge three products when each team thinks they’re the star?</p>
           <p>Each team viewed our project through its own main use case, and none wanted to play second fiddle. All three products had paying customers, and all three believed they had important things to protect, and all three were right. Two vignettes show how that came up in our work. On the home screen, the right design could serve everyone. When it came to how workflow was handled, however, it couldn’t. Some users would have to learn something new. I mediated the discussion, made the call, and rallied support for the solution.</p>
           <h4>Home</h4>
@@ -2151,7 +2163,7 @@
         if (filmed) {
           const figure = make('figure', 'sheet__film'), video = document.createElement('video');
           video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
-          video.setAttribute('aria-label', 'A short film of the ' + name + ' work: Mazlan drafting an incident record from a spoken description, then the dashboard, search, filters and reports in dark and light, then Mazlan turning a sentence into search filters and building a dashboard component on request');
+          video.setAttribute('aria-label', filmed.dataset.filmLabel || 'A short film of the ' + name + ' work');   // each record says what its own film shows
           if (filmed.dataset.filmPoster) video.poster = filmed.dataset.filmPoster;
           video.src = filmed.dataset.film;
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.autoplay = true;   // with reduced motion it is still until its scrubber's key is pressed
@@ -2180,6 +2192,8 @@
           const bar = make('div', 'sheet__scrub matte');
           videos[videos.length - 1].after(bar);
           Matte.scrub(bar, videos.find(v => !v.hidden) || videos[0]);
+          const track = bar.querySelector('.m-scrub__track'), pack = make('span', 'sheet__pack');   // the reels and their tape in one module, for the phone's Two packs
+          track.previousElementSibling.before(pack); pack.append(track.previousElementSibling, track, track.nextElementSibling);
         });
         // Only the first film in the sheet plays by itself. Every other clip with a scrubber waits for its play key:
         // held is the mark the scrubber clears on play and sets on pause, and the clips' observer below leaves a held clip alone.

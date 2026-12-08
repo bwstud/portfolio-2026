@@ -8,22 +8,55 @@ Brian is a Staff Product Designer with 11 years of experience. He leads product 
 
 ## Work
 
-The work below was done at Ideagen, on its environment, health and safety (EHS) products and on Mazlan, Ideagen's AI.
+The work below was done at Ideagen, on its environment, health, safety and quality (EHSQ) products and on Mazlan, Ideagen's AI.
 
-- Groom Lake. Role: Staff Product Designer, design lead, July to October 2026 (design in July and August, engineering in September and October). A down-to-the-studs redesign of Ideagen EHSQ Enterprise, the flagship application, with an agent-first design system and overhauled core features. Led a design team of three: two designers and Brian. The wider team included three PMs, a researcher and five front-end engineers, and Brian pushed PRs himself during engineering. Results: after Sales began demoing the new UI in late August, deals lost with UX flagged as a reason fell from 41% of losses in the six months before to 17%; System Usability Scale up 18 points, from 52 to 70 (a usability study with about 50 participants); in the opt-in beta (26 customer organizations, from mid-October), 82% of users stayed on the new UI for at least a week, and among those who stayed, sessions per week rose 20%, 49% used an AI feature in a given week, and the time from starting a record to its first save or submit fell from 7 minutes to 3; the Praxis design system adopted immediately by four other products, and later the foundation of Nexus, Ideagen's official product design system; filters cut the time to reach a target result from 27 seconds to 14 and raised Customer Effort Score from 2 (difficult) to 4 (easy); an accessibility red team of two designers from outside the project flagged nine minor items. Focus: platform redesign, design systems, pervasive AI.
-- Blackbird. Role: Staff Product Designer, design lead, 0-1. A new, unified mobile app for Ideagen's EHS portfolio, for workers in far-flung, dirty and dangerous places. Mazlan is embedded throughout to help users react and respond to their environment. Focus: agentic triage, product strategy, offline patterns.
-- Mazlan Builder. Role: Staff Product Designer, design lead. An agentic configuration tool that lets customers learn their own configuration and request changes in plain language, with a person approving every spec. Result: benchmark configuration tasks fell from about 3 hours to about 20 minutes, without losing capability. Focus: AI UX, trust and safety, judgment gates.
+### Groom Lake: Refurbishing a Flagship
+
+- Role: Staff Product Designer (design lead).
+- Team: led 2 designers; partnered with 3 PMs, a researcher and 5 front-end engineers.
+- Time: July to October 2026. Status: live.
+- Scope: redesigned Ideagen EHSQ Enterprise, the flagship web app, and created its design system.
+- Problem: legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.
+- Theory: deals weren't being lost on capability but in the demo. If the product looked and felt as capable as it was, and put AI where it saved real work, it would win those deals back without making loyal users relearn it.
+- What he did: led a down-to-the-studs redesign, creating an agent-first design system (Praxis), modernizing core features and developing agentic experiences. Taught his team to work in code and shipped to production during implementation.
+- Outcomes: deals lost with UX flagged as a reason fell from 41% of losses to 17%; System Usability Scale up 18 points, from 52 to 70; time to get a record into the system fell from 7 minutes to 3; Praxis was adopted immediately by four other products and later became the foundation of Nexus, Ideagen's official product design system. In the opt-in beta, 82% of users stayed on the new UI for at least a week. Filters cut the time to reach a target result from 27 seconds to 14. An accessibility red team from outside the project flagged nine minor items.
+- Focus: platform redesign, agentic design systems, pervasive AI.
+
+### Blackbird: Putting AI in the Field
+
+- Role: Staff Product Designer (design lead), working with the VP of Product for EHSQ.
+- Team: 3 designers, 6 PMs, the Director of Mobile Engineering, and subject-matter experts.
+- Time: July to October 2026. Status: piloted with customers, then paused when Ideagen reorganized.
+- Scope: unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP.
+- Problem: Ideagen had three mobile apps for EHS, built separately and never designed to fit together. None were a complete solution, and none were ready for AI.
+- Theory: a phone can do what a desk can't: be there when something happens. One app built around capturing the moment, with an agent that shows its work, would get better data from frontline workers than three apps ever had.
+- What he did: partnered with Product on a strategy for combining three products into a new, best-in-class EHS offering; led the design; built a functional native iOS prototype in Swift (with Claude Code); extended the Praxis design system to iOS.
+- Outcomes: mapped 133 Jobs to be Done across three products; built 30+ user journeys to win sign-off from all three product teams; in a pilot, workers recorded incidents in 2 minutes instead of 7, completed 52% more optional fields, and rated ease of use 8.5/10, up from 5.7.
+- Focus: mobile agent experience, product strategy, offline patterns.
+
+### Mazlan Builder: Safely Speeding up Configuration
+
+- Role: Staff Product Designer (design lead), sole designer on the project.
+- Team: Brian and the Director of Product, with Application Engineering on the autonomy rules.
+- Time: February to June 2026. Status: beta in August, live with customers since October 2026.
+- Scope: agentic configuration for Ideagen EHSQ Enterprise, for customer administrators and Ideagen staff.
+- Problem: low-code software is supposed to be easy, but "low" was doing a lot of heavy lifting. By hours spent, configuration was the largest kind of work Ideagen did, and the hands-on service model was becoming untenable as the business grew.
+- Theory: configuration wasn't slow because changes were hard, but because only a handful of experts could read the system. An agent can read it for everyone. If customers could describe a change in their own words, and nothing changed without a spec a person approved, they could have self-service without the risk.
+- What he did: led the 0-1 design of an agentic configuration tool that lets customers learn their own configuration and request changes in plain language, with a person approving every spec. Embedded with professional services to learn how enterprise builds are set up, and worked with the Director of Product on a way of working that scales.
+- Outcomes: benchmark configuration tasks fell from about 3 hours to about 20 minutes without losing capability; 40+ customers live with the service; configuration-related support requests declining week over week since release.
+- Focus: agent experience patterns, autonomy levels, judgment gates.
 
 ## How he works
 
-Thinks in systems, keeps the plates spinning, and cares about the people who rely on his work. Prototypes in HTML, CSS and JavaScript, with canvas, WebGL and three.js.
+Thinks in systems, keeps the plates spinning, and cares about the people who rely on his work. Prototypes in HTML, CSS and JavaScript, with canvas, WebGL and three.js, and in Swift for native iOS.
 
 ## Links
 
 - [Front page](/): an interactive Chladni plate, sand drawn into figures by sound
-- [Work](/work.html): the work, as a split-flap board
-- [Lab](/experiments/): nineteen interactive experiments
+- [Work](/work.html): the three projects above, with a split-flap board
+- [Lab](/experiments/): 27 interactive experiments
 - [Design system](/experiments/design-system/): tokens and live components for this site
+- [Groom Lake prototype](https://groom-lake-opal.vercel.app/login.html)
 - [LinkedIn](https://www.linkedin.com/in/bwstudwell)
 
 ## Not stated here

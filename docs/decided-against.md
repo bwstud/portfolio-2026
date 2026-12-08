@@ -4,6 +4,17 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## Blackbird's ring of phones
+
+- **Date:** 2026-12-08
+- **The idea:** Blackbird's hero on the Work page as a three.js ring of 18 phones turning slowly, head on, with
+  reflections on a dark floor; the phones facing the camera played their clips, and one could be picked up.
+- **What was built:** `bb-reel.js` / `bb-reel.css`, live from PR #56 (2026-11-26), chosen then over four other
+  arrangements ("Let's say Ring is the format we go with").
+- **Outcome:** replaced on 2026-12-08 by the field (`bb-field.js` / `.css`): phones flat in one offset grid, out of
+  focus, rising one by one into focus and settling back. The ring's files are still in the repo, unused.
+- **Why (Brian's):** "I don't like the 3d carousel we're using for the blackbird project on the work page."
+
 ## The cover stops and goes silent while Recent Work is hovered
 
 - **Date:** 2026-12-04

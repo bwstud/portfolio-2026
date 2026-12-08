@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/Favicon_Dark.png?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/Favicon_32_Dark.png?v=2">
-  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/Favicon_180_Dark.png?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/Favicon_Dark.png?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/Favicon_32_Dark.png?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/Favicon_180_Dark.png?v=3">
   <!-- A project has its own address (/work/groom-lake), which serves this page, so paths are read from the site's root
        whatever the address. A link within the page names the page (work.html#…), since a bare #… would now mean /#…. -->
   <base href="/">
@@ -58,7 +58,7 @@
     @media (prefers-reduced-motion: no-preference) {
       @view-transition { navigation: auto; }
       .from-cover .nav, .from-cover body::before { animation: arrive-fade var(--dur-6) var(--ease-out) both; }
-      .from-cover main { animation: arrive 640ms var(--ease-out) 160ms both; }
+      .from-cover main > * { animation: arrive 640ms var(--ease-out) 160ms backwards; }   /* main's children, not main: a transform on main makes it the frame for the phone's pinned board, which then sat low and jumped up when the rise ended (and scrolled away while held) */
       .from-cover .endband, .from-cover .foot-col { animation: arrive-fade var(--dur-6) var(--ease-out) 360ms both; }
     }
     /* the record's field names are printed legends too */
@@ -115,6 +115,15 @@
        back up once the menu has folded away (180ms) */
     @media (max-width: 600px) {
       .has-board #work { margin-top: calc(-1 * var(--dock-pull, 0px)); width: min(100% - var(--chip-h) - 6px, 360px); transition: z-index 0s linear 180ms; }
+      /* Pinned to the window, not stuck: the top bar and the board were two sticky boxes, and on an iPhone Safari moved
+         them a frame apart as the page scrolled, so the board shook inside the bar. Fixed, it holds still. Out of the
+         flow, so the page's top margin gives back what the board took (--dock-flow: its height less the pull) */
+      .has-board.board-pinned #work { position: fixed; top: var(--dock-top, 0px); left: var(--space-4); margin-top: 0; width: min(100% - 2 * var(--space-4) - var(--chip-h) - 6px, 360px); }
+      .has-board.board-pinned main { margin-top: var(--dock-flow, 0px); }
+      /* the board sits under the top bar's empty middle (the page's .home is a layer below the bar), so the bar lets a
+         tap there through to the board; its own keys still take theirs */
+      .has-board.board-pinned .nav { pointer-events: none; }
+      .has-board.board-pinned .nav > * { pointer-events: auto; }
       .has-board:has(.nav.is-menu-open) #work { z-index: 5; transition-delay: 0s; }
     }
     /* The board floats over the page: no strip of the page's ground behind it. What the page passes under is a fade at
@@ -1836,8 +1845,12 @@
           rootStyle.setProperty('--dock-pull', barTop + (document.querySelector('header.top')?.offsetHeight || 0) - inset + 'px');
           rootStyle.setProperty('--dock-top', inset + 'px');
           rootStyle.setProperty('--dock-h', barTop + 'px');
+          rootStyle.setProperty('--dock-flow', barH - parseFloat(rootStyle.getPropertyValue('--dock-pull')) + 'px');
+          document.documentElement.classList.add('board-pinned');
         } else {
+          document.documentElement.classList.remove('board-pinned');
           rootStyle.removeProperty('--dock-pull');
+          rootStyle.removeProperty('--dock-flow');
           rootStyle.setProperty('--dock-top', barTop + 'px');
           rootStyle.setProperty('--dock-h', barTop + document.getElementById('work').offsetHeight + 'px');
         }

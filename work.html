@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/Favicon_Dark.png?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/Favicon_32_Dark.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/Favicon_180_Dark.png?v=2">
   <!-- A project has its own address (/work/groom-lake), which serves this page, so paths are read from the site's root
        whatever the address. A link within the page names the page (work.html#…), since a bare #… would now mean /#…. -->
   <base href="/">
@@ -106,6 +109,14 @@
        board unfolds down from the row, over the page, and its rows take you to their records. The strip it sits in is
        the page's own ground, so the records pass under it. */
     .has-board #work { position: sticky; top: var(--dock-top, 0px); z-index: 30; padding-bottom: 0; }
+    /* On phones the board sits in the top bar, beside the Menu key (the script pulls it up, --dock-pull), so it stops a
+       key's width and the bar's gap short of the right; at most 360px wide, so its flaps (which stretch to the width
+       here) keep it inside the bar. The open menu covers it: it drops under the bar while the menu is open, and comes
+       back up once the menu has folded away (180ms) */
+    @media (max-width: 600px) {
+      .has-board #work { margin-top: calc(-1 * var(--dock-pull, 0px)); width: min(100% - var(--chip-h) - 6px, 360px); transition: z-index 0s linear 180ms; }
+      .has-board:has(.nav.is-menu-open) #work { z-index: 5; transition-delay: 0s; }
+    }
     /* The board floats over the page: no strip of the page's ground behind it. What the page passes under is a fade at
        the top of the window, the page's ground (speckle and all) whole at the window's top edge and gone a little way
        below the board, so the records dim as they come up to the board and are lost above it. From the window's top
@@ -178,7 +189,7 @@
       .has-board:not(.is-arriving) .bay { --bay-ms: var(--record-ms, 700ms); --bay-ease: var(--record-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
       .has-board:not(.is-arriving) .bay:first-of-type > div:first-of-type > * { animation: bay-left var(--bay-ms) var(--bay-ease) both; }
       .has-board:not(.is-arriving) .bay:first-of-type .fields { animation: bay-fade calc(var(--bay-ms) * 0.11) linear calc(var(--bay-ms) * 0.1) both; }   /* the rule above the fields */
-      .has-board:not(.is-arriving) .bay:first-of-type .fields > div { animation: bay-resolve calc(var(--bay-ms) * 0.16) var(--ease-out) calc(var(--bay-ms) * 0.1) both paused; }   /* the cards together */
+      .has-board:not(.is-arriving) .bay:first-of-type .fields > div { animation: bay-rise 700ms cubic-bezier(0.33, 1, 0.68, 1) calc(var(--bay-ms) * 0.1) both paused; }   /* the cards together, rising into place */
       .has-board:not(.is-arriving) .bay:first-of-type .fields > div.is-go { animation-play-state: running; }   /* both cards, once the fields are in view (the script) */
       .has-board .bay:first-of-type .fields.is-shown > div { animation: none; }
       /* the first record's name doesn't slide: it comes up out of a blur on the title's focus curve, and is sharp as the
@@ -188,19 +199,22 @@
       @keyframes bay-left { from { opacity: 0; transform: translateX(calc(-1 * var(--record-drop, 24px))); } }
       @keyframes bay-drop { from { opacity: 0; transform: translateY(calc(-1 * var(--record-drop, 24px))); } }
       @keyframes bay-fade { from { opacity: 0; } }
-      @keyframes bay-resolve { from { opacity: 0; filter: blur(var(--record-blur, 0px)); } }
+      /* the cards rise into place: up from 40px below, on a gentler ease-out than the words' so the travel is seen while
+         they fade in (on the words' strong curve it was over in 250ms and read as a fade). translate, so it never fights
+         a transform of the card's own */
+      @keyframes bay-rise { from { opacity: 0; translate: 0 var(--card-rise, 40px); filter: blur(var(--record-blur, 0px)); } }
     }
     /* Further down the page, each record plays the same entrance as a short timed movement, in one sequence the script
        at the end of the page runs (it says when each part goes): the title inks in, the name slides in from the left
        once it is legible (.is-named), the tags follow (.is-up), then the rule over the cards is drawn left to right and the cards
-       resolve out of the blur together (.fields.is-in). The picture drops into place as it comes into the
+       rise into place together (.fields.is-in). The picture drops into place as it comes into the
        window (.is-in). The timing is the page's own, quicker than the first record's: 700ms for the words and the
-       picture, 320ms for the cards. Without the script (no .has-reveal), the records are simply there. */
+       picture and the cards' rise. Without the script (no .has-reveal), the records are simply there. */
     @media (prefers-reduced-motion: no-preference) {
       .has-reveal .bay:not(:first-of-type) > div:first-of-type > * { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--j, 0) * 50ms) both paused; }
       .bay > div:first-of-type > :nth-child(2) { --j: 1; } .bay > div:first-of-type > :nth-child(3) { --j: 2; } .bay > div:first-of-type > :nth-child(4) { --j: 3; } .bay > div:first-of-type > :nth-child(5) { --j: 4; }   /* the name, the title, the tags: in reading order */
       .has-reveal .bay:not(:first-of-type) .bay__media { animation: bay-drop 700ms cubic-bezier(0.23, 1, 0.32, 1) both paused; }
-      .has-reveal .bay:not(:first-of-type) .fields > div { animation: bay-resolve 320ms var(--ease-out) 80ms both paused; }   /* the cards together */
+      .has-reveal .bay:not(:first-of-type) .fields > div { animation: bay-rise 700ms cubic-bezier(0.33, 1, 0.68, 1) 80ms both paused; }   /* the cards together, rising into place */
       /* the rule over the fields, drawn like a dimension line */
       .has-reveal .bay:not(:first-of-type) .fields { position: relative; border-top-color: transparent; }
       .has-reveal .bay:not(:first-of-type) .fields::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line);
@@ -834,7 +848,7 @@
       </article>
 
       <article class="bay" id="blackbird" aria-labelledby="blackbird-h">
-        <h2 id="blackbird-h">Turning three apps into one: Reinventing EHS for mobile</h2>
+        <h2 id="blackbird-h">3 apps become 1</h2>
         <div>
           <p class="bay__name">Blackbird</p>
           <ul class="bay__meta mono"><li>Design for Adverse Conditions</li><li>Product Strategy</li><li>Offline Patterns</li></ul>
@@ -1811,10 +1825,22 @@
         barKeys.style.setProperty('--lamp-x', keys.style.getPropertyValue('--lamp-x'));
         if (barRow) barKeys.style.setProperty('--lamp-y', (barRow.getBoundingClientRect().top + barRow.getBoundingClientRect().bottom) / 2 - barKeys.getBoundingClientRect().top + 'px');
         dock.style.setProperty('--bar-h', document.querySelector('.board__bar').offsetHeight + 'px');
-        // under 1100px the top bar is sticky too: the strip docks just under it
+        // under 1100px the top bar is sticky too: the strip docks just under it. On phones the docked board sits in the
+        // bar itself, beside the Menu key and level with it: pulled up into the bar (--dock-pull, past the bar and the
+        // header under it) and held there as the page scrolls; the fade under it then ends with the bar. With the
+        // rail, it docks at the window's top.
         const nav = document.querySelector('.nav'), barTop = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
-        document.documentElement.style.setProperty('--dock-top', barTop + 'px');
-        document.documentElement.style.setProperty('--dock-h', barTop + document.getElementById('work').offsetHeight + 'px');
+        const rootStyle = document.documentElement.style;
+        if (barTop && matchMedia('(max-width: 600px)').matches) {
+          const barH = document.querySelector('.board__bar').offsetHeight, inset = (barTop - barH) / 2;
+          rootStyle.setProperty('--dock-pull', barTop + (document.querySelector('header.top')?.offsetHeight || 0) - inset + 'px');
+          rootStyle.setProperty('--dock-top', inset + 'px');
+          rootStyle.setProperty('--dock-h', barTop + 'px');
+        } else {
+          rootStyle.removeProperty('--dock-pull');
+          rootStyle.setProperty('--dock-top', barTop + 'px');
+          rootStyle.setProperty('--dock-h', barTop + document.getElementById('work').offsetHeight + 'px');
+        }
       }
       placeHeads();
       // on a change of width only
@@ -1839,25 +1865,27 @@
       });
       placeHeads();   // again, now the lamps exist
       // a window made wider or narrower: the board is rebuilt with the columns that fit now, showing what it showed
+      function refitBoard() {
+        if (!(nameCols > 0)) return;
+        const was = cols.statusCols;
+        fitStatus();
+        const fit = fitCols();
+        if (fit === cols.nameCols && cols.statusCols === was) return;
+        cols.nameCols = fit;
+        shrugging = false;
+        flapEl.classList.remove('is-aside');
+        flap.update(boardConfig());
+        flap.seek(still ? Infinity : now());
+        if (barAt >= 0) { bar.update(barConfig(barAt)); bar.seek(Infinity); }
+        const lit = current; current = -1; light(lit);   // the rebuilt rows take the light again
+        placeHeads();
+      }
       let refit = 0;
-      addEventListener('resize', () => {
-        clearTimeout(refit);
-        refit = setTimeout(() => {
-          if (!(nameCols > 0)) return;
-          const was = cols.statusCols;
-          fitStatus();
-          const fit = fitCols();
-          if (fit === cols.nameCols && cols.statusCols === was) return;
-          cols.nameCols = fit;
-          shrugging = false;
-          flapEl.classList.remove('is-aside');
-          flap.update(boardConfig());
-          flap.seek(still ? Infinity : now());
-          if (barAt >= 0) { bar.update(barConfig(barAt)); bar.seek(Infinity); }
-          const lit = current; current = -1; light(lit);   // the rebuilt rows take the light again
-          placeHeads();
-        }, 150);
-      });
+      addEventListener('resize', () => { clearTimeout(refit); refit = setTimeout(refitBoard, 150); });
+      // the rail folding or opening changes the page column's width at once: refit in the same frame, so the board
+      // gains or loses columns instead of stretching its flaps (which made it taller or shorter, and the records under
+      // it jumped up and down as the rail moved)
+      addEventListener('railchange', () => { clearTimeout(refit); refitBoard(); });
       document.documentElement.classList.add('has-board');
       // the record's entrance is tuned in the Split-Flap Lab ("Record entrance") and saved with the board
       const entrance = { ...SplitFlap.DEFAULTS, ...config };

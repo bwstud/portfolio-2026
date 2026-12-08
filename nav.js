@@ -63,6 +63,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dropdowns.fo
     root.classList.toggle('rail-collapsed', folded);
     try { localStorage.setItem('rail', folded ? 'collapsed' : 'open'); } catch (e) {}
     sync();
+    dispatchEvent(new CustomEvent('railchange', { detail: { folded } }));   // the page column has its new width now: a page can fit itself to it in this frame (the Work page's board)
     t = setTimeout(() => root.classList.remove('rail-moving', 'rail-opening'), 240);
   });
 })();

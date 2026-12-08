@@ -18,7 +18,7 @@
 .grid-overlay { position: fixed; top: 0; bottom: 0; z-index: 9999; pointer-events: none; display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); }
 .grid-overlay span { background: rgb(224 138 60 / 0.08); box-shadow: inset 1px 0 rgb(224 138 60 / 0.4), inset -1px 0 rgb(224 138 60 / 0.4); }
-/* A page of reading (Bio, How I Work): the heading across the grid, the text on the first columns, as many as keep its
+/* A page of reading (Bio): the heading across the grid, the text on the first columns, as many as keep its
    lines a comfortable length at the window's width */
 .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); align-content: start; }
 .page > * { grid-column: 1 / -1; }

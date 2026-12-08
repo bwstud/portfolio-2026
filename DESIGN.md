@@ -191,7 +191,8 @@ his approval. Change a rule in place when he reverses it, and note the date.
   "Rely on the nav menu for navigation." (2026-12-01) No GitHub link, no contact or How I work entries.
 - **Labels are left-justified with no decoration** (no caret, no download arrow) (2026-11-10, 2026-11-11).
 - **Names.** The section is "Experiments". Each project has its own address (`/work/groom-lake`).
-- **Bio and How I work are their own pages** (2026-11-12).
+- **Bio is its own page** (2026-11-12). The How I Work page was removed on 2026-12-08: "Get rid of How I Work
+  entirely."
 
 ## The cover
 

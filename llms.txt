@@ -2,13 +2,67 @@
 
 > Staff product designer. Designs human-in-the-loop agentic systems for high-stakes, regulated industries.
 
+## Contact and availability
+
+- Email: bwstudwell@gmail.com
+- LinkedIn: https://www.linkedin.com/in/bwstudwell
+- Location: Rochester, NY.
+- Open to work: Staff or Principal product design roles.
+- Work arrangement: remote or hybrid. For hybrid roles, he can travel to an office in a major Northeast city (New York, Toronto, Boston, Washington DC, or others) either once a month for a week, or twice a month for 2 to 3 days.
+- Availability: expected to start at the end of January 2027, and willing to discuss starting sooner.
+- Résumé (PDF): /brian-studwell-resume.pdf
+
 ## Who he is
 
 Brian is a Staff Product Designer with 11 years of experience. He leads product experience for Ideagen's environment, health, safety and quality software, managing two designers while staying hands-on. He has spent his career where mistakes are expensive (legal research, autonomous driving, workplace safety), and that's where he wants to stay: he is looking for Staff, Principal, or Head of Design roles in high-consequence industries. With AI changing what we build, he's having more fun than ever. He works hard, thinks deeply, and fidgets a lot.
 
-## Work
+## Experience
 
-The work below was done at Ideagen, on its environment, health, safety and quality (EHSQ) products and on Mazlan, Ideagen's AI.
+### Ideagen (acquired DevonWay, September 2023)
+
+Staff Product Designer, September 2023 to present.
+
+Design lead for enterprise products in Ideagen's EHSQ pillar, built on the DevonWay platform that Ideagen chose as the destination for consolidating its acquired EHSQ products. The platform rose from Specialist (2023) to Leader (2025 and 2026) in Verdantix's Green Quadrant for EHS Software. Partnered with the Platform Product Director and Front-End Architect; reported to the Head of Design and VP of Design. Managed 2 designers while staying hands-on as an individual contributor.
+
+- Led a 3-designer team in a ground-up redesign of EHSQ Enterprise, Ideagen's flagship EHS product (Groom Lake, below). Improvements included agentic record creation, role-tailored workspaces, AI-enabled search and reporting, and rebuilt filtering. Created Praxis, an agent-first design system that became the foundation for Ideagen's company-wide design system, Nexus. Shipped production code alongside the engineers implementing it.
+- Led 0-to-1 design of Mazlan Builder (below), an agentic AI product that turns enterprise configuration from an internal service into a customer capability. Defined the full experience with the Director of Product, from entry points and chat to how users inspect and edit AI-generated artifacts. Cut benchmark configuration tasks from about 3 hours to about 20 minutes and opened configuration to customer administrators. Verdantix's 2026 Green Quadrant highlighted it as one of only two natural-language configuration tools across 23 EHS vendors.
+- Led design of a unified mobile platform for Ideagen EHS products (Blackbird, below) in partnership with the VP of Product for EHSQ. Introduced agentic triage, personalized workspaces and environmental awareness. Integrated with EHSQ Enterprise so safety and quality work carries from the office to the field, including offline. Prototyped as a native Swift app built with Claude Code.
+- Moved the entire design team of 9 from a Figma-only workflow to Claude Code. Made the case for adoption, set up the team's skills framework and Git workflow, coached designers through the change, and helped architect a shared context layer that lets agents work the way the team does.
+
+### DevonWay
+
+Senior Product Designer, March 2020 to September 2023.
+
+- First design hire. Led the modernization of DevonWay's platform and the family of quality, safety and risk solutions built on it, from incident management to audits.
+- Rolled out the new experience, Miramar, to 100% of DevonWay's 100+ enterprise customers across nuclear energy, utilities, national laboratories, aviation and defense. ARR increased from $6M to $18M over the three years after the Miramar rollout, and customer engagement rose 35% in the same period.
+- Owned platform-wide features used across every solution: search, dashboards and configurable object workflows. Led usability improvements and new feature design for Monaco, the internal configuration tool used to customize subscriber implementations.
+
+### Toyota Research Institute
+
+Senior Product Designer, January 2019 to March 2020.
+
+- Designed internal tools for the roughly 250-person Automated Driving group to ingest, visualize and analyze data from TRI's autonomous research fleet, including image annotation, mapping and search. These tools became the group's de facto standard for fleet data.
+
+### LexisNexis (acquired Ravel Law, 2017)
+
+Senior UX Specialist, June 2017 to January 2019.
+
+- Designed Context, LexisNexis's judge and expert witness analytics product, which rebuilt Ravel's machine-learning analytics on the Lexis Advance platform. Launched November 2018 after a pilot with law firms.
+- Researched, prototyped and designed data visualizations, analytics and search features for Lexis Advance.
+- Designed early concepts for chat-based research assistance.
+- Mentored junior designers and coached teammates in design tools, version control, accessibility testing and user-centered design.
+
+### Ravel Law
+
+Product Designer, November 2015 to June 2017.
+
+- Sole designer at a Series A machine-learning legal analytics startup. Worked with data scientists, attorneys and engineers on legal research systems featuring data visualization, natural language processing and case-law-derived analytics.
+- Designed Judge Analytics, named 2016 Product of the Year by the American Association of Law Libraries.
+- Ran user research engagements with top US law firms to inform product strategy and measure usability.
+
+## Featured work
+
+The three projects on the Work page, all at Ideagen, on its environment, health, safety and quality (EHSQ) products and on Mazlan, Ideagen's AI.
 
 ### Groom Lake: Refurbishing a Flagship
 
@@ -46,6 +100,17 @@ The work below was done at Ideagen, on its environment, health, safety and quali
 - Outcomes: benchmark configuration tasks fell from about 3 hours to about 20 minutes without losing capability; 40+ customers live with the service; configuration-related support requests declining week over week since release.
 - Focus: agent experience patterns, autonomy levels, judgment gates.
 
+## Tools and practice
+
+- AI and building: Claude Code (skills, agents, MCP), Figma, Paper, Midjourney, Runway; HTML, CSS and JavaScript, three.js, WebGL and Canvas; Swift; Git and Vercel.
+- Practice: agentic and human-in-the-loop AI experiences, design systems, data visualization, enterprise platform design, user research, usability testing, and accessibility (WCAG).
+
+## Education
+
+- MHCI+D (Master of Human-Computer Interaction + Design), University of Washington, 2015
+- UX Engineering, Code Fellows, 2014
+- BA, English and Creative Writing, Wesleyan University, 2009
+
 ## How he works
 
 Thinks in systems, keeps the plates spinning, and cares about the people who rely on his work. Prototypes in HTML, CSS and JavaScript, with canvas, WebGL and three.js, and in Swift for native iOS.
@@ -57,8 +122,5 @@ Thinks in systems, keeps the plates spinning, and cares about the people who rel
 - [Lab](/experiments/): 27 interactive experiments
 - [Design system](/experiments/design-system/): tokens and live components for this site
 - [Groom Lake prototype](https://groom-lake-opal.vercel.app/login.html)
+- [Résumé (PDF)](/brian-studwell-resume.pdf)
 - [LinkedIn](https://www.linkedin.com/in/bwstudwell)
-
-## Not stated here
-
-Location and availability. Ask Brian through LinkedIn.

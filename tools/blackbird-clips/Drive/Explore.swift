@@ -49,6 +49,8 @@ enum Drive {
       a.press(forDuration: 0.05, thenDragTo: b, withVelocity: XCUIGestureVelocity(500), thenHoldForDuration: 0.2)
     case "type": app.typeText(arg)
     case "typeslow": for c in arg { app.typeText(String(c)); usleep(70_000) }
+    case "typechars":   // a character at a time, each one logged as it lands (MARK key), so even.py can put them on an even beat
+      for c in arg { app.typeText(String(c)); print("MARK key \(Date().timeIntervalSince1970)") }
     case "typewords":   // a word at a time, with its trailing space
       let words = arg.split(separator: " ", omittingEmptySubsequences: false)
       for (i, w) in words.enumerated() { app.typeText(String(w) + (i < words.count - 1 ? " " : "")) }

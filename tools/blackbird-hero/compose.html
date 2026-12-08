@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blackbird intro film</title>
+<!--
+  The Blackbird intro film, for the top of the Blackbird sheet on the Work page: a tour of the app that follows Mazlan.
+  Composed in the browser from live simulator recordings (src/, recorded with tools/blackbird-clips: ai-intake,
+  home-setup, scan-machine, evacuation, gate-pass, home). One phone, the Work page's own device, in front of the
+  Blackbird field (the same stills, out of focus); a camera that moves in on whatever there is to read. No cursor, no
+  captions. It opens with a phone rising out of the field, follows an incident from a spoken description to a draft
+  record, cuts through three things a phone does in the field, and ends on Mazlan setting up a home for a shutdown;
+  then the phone sinks back into the field for the loop.
+  Open it to watch it play (?t=12 holds a moment); render.mjs steps it frame by frame; assemble.sh makes the site's file.
+-->
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1600px; height: 1000px; overflow: hidden; background: #0c0e12; }
+  /* the field: the Work page's Blackbird phones, flat, out of focus and darkened, drifting slowly */
+  #field { position: absolute; left: -200px; top: -260px; width: 2000px; height: 1520px; filter: blur(9px) brightness(0.42); }
+  #field .p { position: absolute; width: 216px; height: 448px; border-radius: 36px; padding: 6px; background: #1b1c1f; }
+  #field .p img { width: 100%; height: 100%; object-fit: cover; border-radius: 31px; display: block; }
+  /* the edges fall away into the ground, as the field's do on the page */
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, #0c0e12 100%); }
+  /* the phone: bb-field.css's device, at 652 units wide */
+  #rig { position: absolute; left: 50%; top: 50%; width: 0; height: 0; will-change: transform; }
+  .phone { --u: 0.6635px; position: absolute; width: calc(var(--u) * 652); height: calc(var(--u) * 1356.5); left: calc(var(--u) * -326); top: calc(var(--u) * -678.25);
+    border-radius: calc(var(--u) * 111); background: linear-gradient(to bottom, #7a7d83 0%, #2c2e32 3.5%, #1b1c1f 50%, #101113 100%);
+    box-shadow: inset 0 0 0 calc(var(--u) * 2) rgb(255 255 255 / 0.2), 0 40px 90px rgb(0 0 0 / 0.6), 0 10px 30px rgb(0 0 0 / 0.4); }
+  .bezel { position: absolute; inset: calc(var(--u) * 7); border-radius: calc(var(--u) * 104); background: #030304; }
+  .screen { position: absolute; inset: calc(var(--u) * 26); border-radius: calc(var(--u) * 85); overflow: hidden; background: #030304; }
+  .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; visibility: hidden; }
+  .island { position: absolute; left: 38%; top: calc(var(--u) * 19); width: 24%; height: calc(var(--u) * 58); border-radius: calc(var(--u) * 29); background: #000; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="field"></div>
+  <div id="vignette"></div>
+  <div id="rig"><div class="phone" id="phone"><div class="bezel"></div><div class="screen" id="screen"></div><div class="island"></div></div></div>
+</div>
+<script>
+const D = 30;   // seconds; it starts and ends with the phone in the field, so it loops without a seam
+window.D = D;
+const U = 0.6635, SW = 600 * U, SH = 1304.5 * U;   // the screen's size on the stage at scale 1
+
+const E = {
+  out: p => 1 - Math.pow(1 - p, 4),
+  in: p => p * p * p,
+  inout: p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  lin: p => p,
+};
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const span = (t, a, b, ease = 'inout') => E[ease](clamp((t - a) / (b - a)));
+
+// A shot: a recording (src/<clip>.mp4) shown from `from` seconds in, between t0 and t1 of the film, with a camera that
+// moves from a to b over the shot: [x, y, k] puts the point (x, y) of the screen (0–1 across and down) at the centre of
+// the stage, at k times the phone's size. Shots are hard cuts; the camera keeps moving through each one.
+const S = [];
+const shot = (clip, from, t0, t1, a, b, ease = 'lin') => S.push({ clip, from, t0, t1, a, b, ease });
+
+// 1 · Home (0–2.4): a phone rises out of the field into focus, on a worker's home in light
+shot('home-light', 0.3, 0.0, 2.4, [0.5, 0.5, 1.0], [0.5, 0.48, 1.04], 'out');
+
+// 2 · An incident, spoken (2.4–9.0): the dictation filling the composer, the report sent and Mazlan working on it,
+// then Mazlan asking to see it
+shot('ai-intake-light', 0.4, 2.4, 6.6, [0.5, 0.21, 1.55], [0.5, 0.22, 1.66]);
+shot('ai-intake-light', 6.5, 6.6, 7.8, [0.5, 0.33, 1.38], [0.5, 0.34, 1.44]);
+shot('ai-intake-light', 12.9, 7.8, 9.0, [0.5, 0.58, 1.72], [0.5, 0.58, 1.8]);
+
+// 3 · A photo (9.0–12.4): the shutter, the photo in the chat, and the immediate actions, safety first
+shot('ai-intake-light', 19.3, 9.0, 10.1, [0.5, 0.5, 1.0], [0.5, 0.5, 1.03]);
+shot('ai-intake-light', 20.5, 10.1, 12.4, [0.5, 0.45, 1.06], [0.5, 0.42, 1.16]);
+
+// 4 · Mazlan's summary (12.4–17.4): each fact with where it came from and how sure Mazlan is, close enough to read;
+// then the draft record landing in the chat
+shot('ai-intake-light', 24.0, 12.4, 15.6, [0.46, 0.5, 1.75], [0.46, 0.47, 1.85]);
+shot('ai-intake-light', 32.9, 15.6, 17.4, [0.5, 0.7, 1.5], [0.5, 0.7, 1.58]);
+
+// 5 · In the field, in dark (17.4–21.0): a machine's tag read, an evacuation, a gate pass; about a second each
+shot('scan-machine-dark', 1.4, 17.4, 18.6, [0.5, 0.5, 1.0], [0.5, 0.52, 1.05]);
+shot('evacuation-dark', 6.4, 18.6, 19.8, [0.5, 0.45, 1.2], [0.5, 0.47, 1.25]);
+shot('gate-pass-dark', 4.8, 19.8, 21.0, [0.5, 0.3, 1.45], [0.5, 0.29, 1.5]);
+
+// 6 · A home, asked for (21.0–30): the request typed, Mazlan reading the shutdown plan, its proposal and Add to Home,
+// then the cards arriving on the home; the phone sinks back into the field for the loop
+shot('home-setup-dark', 5.3, 21.0, 23.6, [0.5, 0.2, 1.62], [0.5, 0.21, 1.72]);
+shot('home-setup-dark', 13.6, 23.6, 24.8, [0.5, 0.2, 1.5], [0.5, 0.21, 1.56]);
+shot('home-setup-dark', 15.4, 24.8, 27.0, [0.5, 0.55, 1.14], [0.5, 0.6, 1.2]);
+shot('home-setup-dark', 18.9, 27.0, 30.0, [0.5, 0.5, 1.0], [0.5, 0.36, 1.12], 'inout');
+
+// the phone's rise out of the field and its fall back into it: 0 is in the field (small, blurred, dim), 1 is up
+const up = t => t < 15 ? span(t, 0.0, 0.9, 'out') : 1 - span(t, 29.1, 30.0, 'inout');
+
+// the field
+const field = document.getElementById('field');
+const stills = [...Array(16)].map((_, i) => 'd' + String(i + 1).padStart(2, '0')).flatMap((d, i) => [d, 'l' + String(i + 1).padStart(2, '0')]);
+let n = 0;
+for (let c = 0; c < 8; c++) for (let r = 0; r < 4; r++) {
+  const p = document.createElement('div'); p.className = 'p';
+  p.style.left = (c * 252) + 'px'; p.style.top = (r * 490 + (c % 2 ? 245 : 0) - 120) + 'px';
+  const img = new Image(); img.src = '../../images/blackbird-screens/' + stills[n++ % stills.length] + '.webp'; p.append(img); field.append(p);
+}
+
+// one video element per recording
+const screen = document.getElementById('screen'), vids = {};
+for (const s of S) if (!vids[s.clip]) {
+  const v = document.createElement('video'); v.src = 'src/' + s.clip + '.mp4'; v.muted = true; v.preload = 'auto'; v.playsInline = true;
+  screen.append(v); vids[s.clip] = v;
+}
+window.ready = Promise.all([
+  ...Object.values(vids).map(v => new Promise(r => (v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true })))),
+  ...[...field.querySelectorAll('img')].map(i => i.decode().catch(() => {})),
+]);
+const seek = (v, s) => new Promise(r => {
+  s = Math.min(Math.max(0, s), (v.duration || 0) - 0.02);
+  if (Math.abs(v.currentTime - s) < 0.0005) return r();
+  v.addEventListener('seeked', () => {
+    let done = false; const fin = () => { if (!done) { done = true; r(); } };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(fin);
+    setTimeout(fin, 120);
+  }, { once: true });
+  v.currentTime = s;
+});
+
+const rig = document.getElementById('rig'), phone = document.getElementById('phone');
+window.render = t => {
+  t = ((t % D) + D) % D;
+  const s = S.find(x => t >= x.t0 && t < x.t1) || S[S.length - 1];
+  for (const c in vids) vids[c].style.visibility = c === s.clip ? 'visible' : 'hidden';
+  const p = E[s.ease](clamp((t - s.t0) / (s.t1 - s.t0)));
+  let [x, y, k] = s.a.map((a, i) => a + (s.b[i] - a) * p);
+  // up: the camera's framing; in the field: centred and small
+  const u = up(t);
+  x = 0.5 + (x - 0.5) * u; y = 0.5 + (y - 0.5) * u; k = 0.8 + (k - 0.8) * u;
+  rig.style.transform = `translate(${(0.5 - x) * SW * k}px, ${(0.5 - y) * SH * k}px) scale(${k})`;
+  phone.style.filter = u < 0.999 ? `blur(${(1 - u) * 9}px) brightness(${0.42 + 0.58 * u})` : 'none';
+  // the field drifts, a few pixels a second, so the ground is never dead still
+  field.style.transform = `translate(${-t * 4}px, ${Math.sin(t * 0.2) * 8}px)`;
+  return seek(vids[s.clip], s.from + (t - s.t0));
+};
+
+const q = new URLSearchParams(location.search);
+window.ready.then(() => {
+  if (q.has('render')) return;
+  if (q.has('t')) return render(parseFloat(q.get('t')));
+  const t0 = performance.now(); let busy = false;
+  const tick = now => { if (!busy) { busy = true; render((now - t0) / 1000).then(() => (busy = false)); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

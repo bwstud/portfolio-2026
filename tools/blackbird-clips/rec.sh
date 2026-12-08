@@ -30,5 +30,8 @@ s=$(print -r -- "$out" | awk '/MARK start/ {print $3}'); e=$(print -r -- "$out" 
 [[ -z "$s" || -z "$e" ]] && { print -r -- "$out"; echo "no marks"; exit 1; }
 from=$(python3 -c "print(max(0, $s - $t0 - ${PRE:-0.3}))"); len=$(python3 -c "print($e - $s + ${PRE:-0.3})")
 ffmpeg -y -loglevel error -ss $from -t $len -i $D/raw/$name.mp4 -vf "fps=60" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -an $D/masters/$name.mp4
+# the moment each typed character landed (typechars), in seconds from the master's start, for even.py
+print -r -- "$out" | awk -v s=$s -v pre=${PRE:-0.3} '/MARK key/ {printf "%.4f\n", $3 - s + pre}' > $D/masters/$name.keys
+[[ -s $D/masters/$name.keys ]] || rm -f $D/masters/$name.keys
 print -r -- "$out" | grep -E "MISSING|error" || true
 printf '%s  %.1fs\n' $name $len

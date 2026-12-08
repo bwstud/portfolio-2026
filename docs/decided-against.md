@@ -12,7 +12,7 @@ dropped, where a reason was given.
 - **What was built:** `bb-reel.js` / `bb-reel.css`, live from PR #56 (2026-11-26), chosen then over four other
   arrangements ("Let's say Ring is the format we go with").
 - **Outcome:** replaced on 2026-12-08 by the field (`bb-field.js` / `.css`): phones flat in one offset grid, out of
-  focus, rising one by one into focus and settling back. The ring's files are still in the repo, unused.
+  focus, rising one by one into focus and settling back. The ring's files were deleted the same day.
 - **Why (Brian's):** "I don't like the 3d carousel we're using for the blackbird project on the work page."
 
 ## The cover stops and goes silent while Recent Work is hovered

@@ -68,6 +68,8 @@ his approval. Change a rule in place when he reverses it, and note the date.
   the bio page to match the text styles of the work page" (2026-12-01)
 - **Sentence case.** No all-caps headings, labels or card meta (standing rule; applied 2026-11-12, 2026-11-22,
   2026-12-04). Matte's small mono legends are the exception still in use; see Open questions.
+- **Taglines are Title Case**, the exception to sentence case: a record's big tagline ("Putting AI in the Field").
+  Brian: "Title case for taglines." [confirmed 2026-12-08]
 
 ## Matte
 
@@ -260,7 +262,12 @@ his approval. Change a rule in place when he reverses it, and note the date.
 - **Problem, What I did and Outcome are three matching cards**: same height, same text size, the same label style
   (2026-11-18). Every project lists the role "Lead Designer", and team counts include him.
 - **Each project's hero is a sibling, not a copy.** Same craft and calm pace, a different format. "I don't want to use
-  the same exact format." Blackbird's is the ring: "Let's say Ring is the format we go with" (2026-11-26)
+  the same exact format." Blackbird's is the field
+  [confirmed 2026-12-08], which replaced the ring (2026-11-26): "I don't like the 3d carousel we're using for the
+  blackbird project on the work page." The phones lie flat in one offset grid, out of focus; at random intervals one
+  rises towards the viewer into focus, holds a second or two, and settles back, so they rise and fall at different
+  times. Hovering a phone lifts it or keeps it lifted; clicking enlarges it to fill the picture and dims the rest
+  (`bb-field.js`).
 - **Hero screens are alive.** Every screen moves, showing a real interaction recorded from the prototype, with no
   cursor, in loops of about 12 seconds, mixing light and dark. "it looks odd to have a bunch of the screens in the wall
   not moving" (2026-11-25) Clips are smooth (60fps where 24 looked "pretty choppy"), sharp when enlarged, and phones

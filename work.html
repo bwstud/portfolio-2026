@@ -325,6 +325,17 @@
     html:has(.sheet[open]) { overflow: hidden; }   /* the page behind holds still */
     @media (min-width: 760px) { .sheet { --sheet-left: var(--sheet-rest, 40px); --sheet-peek: 8px; border-radius: var(--sheet-radius, 16px) 0 0 0; } }
     @media (min-width: 1100px) { .sheet { --sheet-peek: calc(var(--space-5) + var(--rail-to) + var(--space-4) + 1px + var(--sheet-past, 0px) - var(--sheet-left)); } }   /* over to the rail's divider, or a little past it */
+    /* On a phone it is a sheet that comes up from the foot of the screen (2026-12-08): a sliver of the page stays above
+       it, its top corners are rounded, and a drag down on its top bar (the grabber, below) puts it away. */
+    @media (max-width: 759px) {
+      .sheet { --sheet-gap: 8px; inset: var(--sheet-gap) 0 0 0; width: 100vw; height: calc(100dvh - var(--sheet-gap)); border-radius: 16px 16px 0 0;
+        box-shadow: 0 -1px 0 var(--line-strong), 0 -20px 60px rgb(0 0 0 / 0.55); }
+      .sheet.is-reveal[data-ground="colour"] { box-shadow: 0 -1px 0 rgb(0 0 0 / 0.45), 0 -20px 60px rgb(0 0 0 / 0.55); }
+    }
+    @media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+      .sheet { translate: 0 100%; }
+      @starting-style { .sheet[open] { translate: 0 100%; } }
+    }
     /* The cue: a small round key with a return arrow that rides on the pointer while it is over the page beside the
        sheet, saying what a press there does. A popover of its own, so it sits above the sheet's dimming. */
     .sheet-cue { position: fixed; inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; width: var(--cue-size, 40px); height: var(--cue-size, 40px); border-radius: 50%; overflow: visible; pointer-events: none;
@@ -356,6 +367,13 @@
     }
 
     .sheet__close { position: absolute; top: var(--space-5); right: var(--space-5); z-index: 1; }
+    .sheet__grab { display: none; }
+    @media (max-width: 759px) {
+      .sheet__scroll.sheet__scroll { height: calc(100dvh - var(--sheet-gap)); }
+      /* the top bar, over the band behind the Close key: a drag down on it pulls the sheet down. A grabber marks it. */
+      .sheet__grab { display: block; position: absolute; inset: 0 0 auto 0; height: var(--sheet-top); z-index: 1; touch-action: none; cursor: grab; }
+      .sheet__grab::after { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--line-strong); }
+    }
     /* the content starts below the close button: its top, its height (a 28px key), and a gap the same as its top */
     .sheet { --sheet-top: calc(var(--space-5) + 28px + var(--space-5)); }
     .sheet__scroll::-webkit-scrollbar { display: none; }   /* no scrollbar on the sheet's details either (scrollbar-width below, for the rest) */
@@ -417,19 +435,20 @@
     .sheet__clip video[hidden] { display: none; }
     .sheet .sheet__takes { margin-top: var(--space-3); }
     .sheet .sheet__scrub { margin-top: var(--space-3); }   /* the film's scrubber (matte.css), on the sheet's ground under the picture */
-    /* On a phone the scrubber is the Scrubber Lab's Two packs (option 06, chosen 2026-12-08): no slot, counter or zero key,
-       just the two reels in one small raised module with the time on the tape between them, and the play key beside it.
-       Drag across the module to wind. Desktop keeps the slot between the reels; the pack wrapper is invisible there. */
+    /* On a phone the scrubber is the Scrubber Lab's Two packs (option 06, chosen 2026-12-08): no slot or counter, just the
+       two reels in one raised module across the width, with the time on the tape between them; the play key to its left
+       and the start-over key to its right (2026-12-08). Drag across the module to wind. Desktop keeps the slot between the reels; the pack wrapper is invisible there. */
     .sheet__pack { display: contents; }
     @media (max-width: 600px) {
-      .sheet .sheet__scrub :is(.m-scrub__counter, .m-scrub__zero, .m-scrub__slot, .m-scrub__cap) { display: none; }
-      .sheet .sheet__pack { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: calc(var(--m-radius-key) + 4px);
+      :is(.sheet, .viewer) .sheet__scrub :is(.m-scrub__counter, .m-scrub__slot, .m-scrub__cap) { display: none; }
+      :is(.sheet, .viewer) .sheet__pack { order: 1; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: calc(var(--m-radius-key) + 4px);
         background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo)); box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-edge), var(--m-drop); }
-      .sheet .sheet__pack .m-scrub__reel { width: 26px; height: 26px; margin: 0; }
-      .sheet .sheet__pack .m-scrub__track { flex: none; width: auto; min-width: 0; height: 26px; margin: 0 -10px; padding: 0 16px; display: grid; place-items: center; cursor: ew-resize; }   /* the tape runs under the reels' rims, into the gaps */
-      .sheet .sheet__pack .m-scrub__track::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 2px; background: #553c2d; box-shadow: 0 1px 0 rgb(0 0 0 / calc(0.5 * var(--m-shade))); }   /* the tape, off the top of one pack and onto the other */
-      .sheet .sheet__pack .m-scrub__time { display: block; padding: 0; }
-      .sheet .sheet__scrub .m-scrub__play { order: 1; width: 38px; height: 38px; }   /* the module's height, and a fair target for a thumb */
+      :is(.sheet, .viewer) .sheet__pack .m-scrub__reel { width: 26px; height: 26px; margin: 0; }
+      :is(.sheet, .viewer) .sheet__pack .m-scrub__track { flex: 1; min-width: 0; height: 26px; margin: 0 -10px; padding: 0 16px; display: grid; place-items: center; cursor: ew-resize; }   /* the tape runs under the reels' rims, into the gaps */
+      :is(.sheet, .viewer) .sheet__pack .m-scrub__track::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 2px; background: #553c2d; box-shadow: 0 1px 0 rgb(0 0 0 / calc(0.5 * var(--m-shade))); }   /* the tape, off the top of one pack and onto the other */
+      :is(.sheet, .viewer) .sheet__pack .m-scrub__time { display: block; padding: 0; }
+      :is(.sheet, .viewer) .sheet__scrub :is(.m-scrub__play, .m-scrub__zero) { flex: none; width: 38px; height: 38px; }   /* the module's height, and a fair target for a thumb */
+      :is(.sheet, .viewer) .sheet__scrub .m-scrub__zero { order: 2; display: inline-flex; }   /* back, though Matte drops it from a scrubber under 400px */
     }
     /* a picture among the words, with its caption: the space above it that it has below, and the caption in the legend's type */
     .sheet .sheet__prose p + .sheet__clip { margin-top: var(--space-5); }
@@ -484,7 +503,8 @@
     /* ---- A closer look. Pressing a picture or a clip in the sheet (or the key that shows in its corner) lifts it out of
        the sheet to fill the window, on the sheet's own ground, and it goes back the way it came: the Close key, Escape,
        or a press anywhere. A modal <dialog> of its own, over the sheet; the script moves the picture itself across, so
-       a clip keeps playing. Only where the window has room to show it larger (760px and up). */
+       a clip keeps playing. On a phone too (2026-12-08): there it runs edge to edge, a film brings its scrubber along,
+       a picture can be pinched, double-tapped and dragged about, and a drag down (or Back) puts it away. */
     .sheet .is-viewable { position: relative; }
     .sheet .is-viewable :is(img, video):not([controls]) { cursor: zoom-in; }
     .sheet .sheet__expand { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; margin: 0; opacity: 0; transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1); }
@@ -492,7 +512,6 @@
     @media (hover: none) { .sheet .sheet__expand { opacity: 1; } }
     /* beside phones, the key sits on the last phone's corner, not at the far end of the row */
     .sheet .sheet__phones .sheet__expand { position: static; align-self: flex-start; margin: var(--space-4) 0 0 calc(-1 * (var(--grid-gutter) + 34px + var(--space-4))); }
-    @media (max-width: 759px) { .sheet .sheet__expand { display: none; } .sheet .is-viewable :is(img, video):not([controls]) { cursor: auto; } }
     .viewer { --viewer-pad: calc(var(--space-4) + 31px + var(--space-4)); position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
       overflow: hidden; background: transparent; color: var(--fg); cursor: zoom-out; }
     .viewer:not([open]) { display: none; }
@@ -505,6 +524,12 @@
     .viewer__stage { position: absolute; inset: 0; box-sizing: border-box; padding: var(--viewer-pad) var(--space-5); display: flex; align-items: center; justify-content: center; gap: var(--grid-gutter); }
     .viewer__stage > :is(img, video) { display: block; flex: none; max-width: none; transform-origin: 0 0; background: #0c0e12; }
     .viewer__stage > video[controls] { cursor: auto; }
+    .viewer__scrub { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); z-index: 1; cursor: auto; }
+    @media (max-width: 759px) {
+      .viewer { cursor: auto; }
+      .viewer__stage { padding-left: 0; padding-right: 0; }
+      .viewer__stage > :is(img, video) { touch-action: none; }   /* the pinch and the drags are the viewer's, not the browser's */
+    }
     /* room for two columns: the project's name and an index of the sheet stay put on the left, the details scroll on the right */
     @media (min-width: 1100px) {
       /* the sheet on the twelve columns too, as the record is: its side (the name, title and facts) on the first four,
@@ -1176,6 +1201,7 @@
   </div>
   <!-- The project sheet: filled from the project whose wall was pressed (the script at the foot of the page) -->
   <dialog class="sheet matte" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet__grab" aria-hidden="true"></div>   <!-- a phone's top bar: drag it down to put the sheet away -->
     <button class="sheet__close m-key" type="button">Close</button>
     <div class="sheet__scroll" tabindex="-1" autofocus>   <!-- the sheet's focus as it opens: its details, so the keys scroll them, and not the Close key, which would show its ring -->
       <div class="sheet__side" data-lenis-prevent>
@@ -2044,16 +2070,18 @@
         });
       }
       const toStage = v => v.media.forEach(m => stage.append(m));
-      const toSheet = v => v.media.forEach((m, i) => { m.style.width = m.style.height = m.style.borderRadius = ''; v.marks[i].after(m); });
+      const toSheet = v => v.media.forEach((m, i) => { m.style.width = m.style.height = m.style.borderRadius = m.style.transform = ''; delete m.zoom; v.marks[i].after(m); });
+      let viewPushed = false;   // on a phone, the view is a step in the history, so Back puts it away
       function layView() {   // side by side at one height, as large as the window allows
         const v = viewed, cs = getComputedStyle(stage), gap = (parseFloat(cs.columnGap) || 0) * (v.media.length - 1);
         const W = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - gap, H = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
         const h = Math.max(1, Math.min(H, W / v.shape.reduce((sum, s) => sum + s[0], 0)));
-        v.media.forEach((m, i) => { m.style.width = h * v.shape[i][0] + 'px'; m.style.height = h + 'px'; m.style.borderRadius = h * v.shape[i][1] + 'px'; });
+        const flat = !roomy.matches && v.media.length === 1;   // edge to edge on a phone: square corners at the screen's edges
+        v.media.forEach((m, i) => { m.style.width = h * v.shape[i][0] + 'px'; m.style.height = h + 'px'; m.style.borderRadius = flat ? '0' : h * v.shape[i][1] + 'px'; });
       }
       const shift = (from, to) => `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
       function view(fig) {
-        if (viewed || !roomy.matches) return;
+        if (viewed) return;
         const media = [...fig.querySelectorAll(':is(img, video):not([hidden])')];   // of a before and an after, the one showing
         if (!media.length) return;
         const from = media.map(m => m.getBoundingClientRect());
@@ -2061,13 +2089,16 @@
         const v = viewed = { fig, media, marks: media.map(m => { const mark = document.createComment('viewed'); m.before(mark); return mark; }),
           shape: media.map((m, i) => [from[i].width / from[i].height, (parseFloat(getComputedStyle(m).borderTopLeftRadius) || 0) / from[i].height]) };
         fig.style.minHeight = fig.getBoundingClientRect().height + 'px';   // its place in the sheet stays open
+        const bar = !roomy.matches && media.some(m => m.tagName === 'VIDEO') ? fig.querySelector('.sheet__scrub') : null;
+        if (bar) { v.bar = bar; v.barMark = document.createComment('scrub'); bar.before(v.barMark); bar.classList.add('viewer__scrub'); viewer.append(bar); }   // a film's scrubber comes along on a phone
         toStage(v);
         viewer.showModal();
         layView();
+        if (!roomy.matches) { history.pushState({ ...history.state, view: true }, '', location.href); viewPushed = true; }
         if (!still.matches) media.forEach(m => { if (m.tagName === 'VIDEO') m.play().catch(() => {}); });
         if (still.matches) { viewer.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' }); return; }
         media.forEach((m, i) => m.animate({ transform: [shift(from[i], m.getBoundingClientRect()), 'none'] }, { duration: GROW_MS, easing: SWIFT }));
-        [viewGround, viewClose].forEach(n => n.animate({ opacity: [0, 1] }, { duration: GROW_MS, easing: SWIFT }));
+        [viewGround, viewClose, v.bar].forEach(n => n?.animate({ opacity: [0, 1] }, { duration: GROW_MS, easing: SWIFT }));
       }
       function viewDone() {   // back in the sheet, at once
         const v = viewed;
@@ -2078,6 +2109,9 @@
         toSheet(v); v.marks.forEach(mark => mark.remove());
         requestAnimationFrame(() => requestAnimationFrame(() => v.media.forEach(m => { m.style.transition = ''; })));
         v.fig.style.minHeight = '';
+        if (v.bar) { v.bar.classList.remove('viewer__scrub'); v.barMark.after(v.bar); v.barMark.remove(); }
+        viewGround.style.opacity = '';
+        if (viewPushed) { viewPushed = false; history.back(); }
         if (viewer.open) viewer.close();
       }
       function unview() {
@@ -2086,12 +2120,15 @@
         v.leaving = true;
         if (still.matches) { viewer.animate({ opacity: [1, 0] }, { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(viewDone, viewDone); return; }
         viewer.getAnimations({ subtree: true }).forEach(a => a.cancel());
+        const starts = v.media.map(m => m.style.transform || 'none'), ground = getComputedStyle(viewGround).opacity;   // zoomed in or dragged down: it leaves from there
+        v.media.forEach(m => { m.style.transition = 'none'; m.style.transform = ''; });
         const from = v.media.map(m => m.getBoundingClientRect());
         toSheet(v);   // where it goes back to: measured in the sheet, then across again before anything is painted
         const to = v.media.map(m => m.getBoundingClientRect());
         toStage(v); layView();
-        const moves = v.media.map((m, i) => m.animate({ transform: ['none', shift(to[i], from[i])] }, { duration: SHRINK_MS, easing: SWIFT, fill: 'forwards' }));
-        [viewGround, viewClose].forEach(n => n.animate({ opacity: [1, 0] }, { duration: SHRINK_MS, easing: SWIFT, fill: 'forwards' }));
+        const moves = v.media.map((m, i) => m.animate({ transform: [starts[i], shift(to[i], from[i])] }, { duration: SHRINK_MS, easing: SWIFT, fill: 'forwards' }));
+        viewGround.animate({ opacity: [ground, 0] }, { duration: SHRINK_MS, easing: SWIFT, fill: 'forwards' });
+        [viewClose, v.bar].forEach(n => n?.animate({ opacity: [1, 0] }, { duration: SHRINK_MS, easing: SWIFT, fill: 'forwards' }));
         Promise.all(moves.map(a => a.finished)).then(viewDone, viewDone);
       }
       body.addEventListener('click', e => {
@@ -2100,7 +2137,71 @@
         if (!fig || (picture && picture.controls)) return;   // a clip with its own controls keeps its presses; its key still opens it
         view(fig);
       });
-      viewer.addEventListener('click', e => { if (!e.target.closest('video[controls]')) unview(); });
+      viewer.addEventListener('click', e => {
+        if (e.target.closest('video[controls]')) return;
+        if (mediaPress) { mediaPress = false; return; }   // on a phone a press on the picture is for zooming and dragging; the ground or Close puts it away
+        unview();
+      });
+      addEventListener('popstate', () => { if (viewPushed) { viewPushed = false; unview(); } });   // Back, on a phone
+      // On a phone: pinch a picture or double-tap it to look closer, drag to move about it; drag a picture or film down
+      // to put it away. The zoom is a scale from the picture's top left corner, kept so the picture still covers its place.
+      const pts = new Map(); let g = null, lastTap = 0, mediaPress = false;   // mediaPress: the click that follows is the picture's (captured, it lands on the stage)
+      const zoomOf = m => m.zoom || { s: 1, x: 0, y: 0 };
+      const fit = (m, z) => { const s = Math.min(5, Math.max(1, z.s)), w = m.offsetWidth, h = m.offsetHeight;
+        return { s, x: Math.min(0, Math.max(w * (1 - s), z.x)), y: Math.min(0, Math.max(h * (1 - s), z.y)) }; };
+      const setZoom = (m, z, ease) => { m.zoom = z; m.style.transition = ease ? `transform 240ms ${SWIFT}` : 'none';
+        m.style.transform = z.s === 1 ? '' : `translate(${z.x}px, ${z.y}px) scale(${z.s})`; };
+      const origin = m => { const r = m.getBoundingClientRect(), z = zoomOf(m); return { x: r.left - z.x, y: r.top - z.y }; };   // where its corner sits, unzoomed
+      const midOf = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+      stage.addEventListener('pointerdown', e => {
+        if (!viewed || viewed.leaving || roomy.matches) return;
+        const m = e.target.closest('img, video');
+        mediaPress = !!m;
+        if (!m || !viewed.media.includes(m) || m.controls) return;
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 1) g = { kind: 'one', m, x0: e.clientX, y0: e.clientY, z0: zoomOf(m), moved: false };
+        else if (pts.size === 2 && m.tagName === 'IMG' && g && g.m === m && !g.swipe) { const c = midOf(); g = { kind: 'pinch', m, c0: c, z0: zoomOf(m), o: origin(m), moved: true }; }
+      });
+      stage.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId) || !g) return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const m = g.m;
+        if (g.kind === 'pinch' && pts.size === 2) {
+          const c = midOf(), s = Math.min(5, Math.max(1, g.z0.s * c.d / g.c0.d));
+          const qx = (g.c0.x - g.o.x - g.z0.x) / g.z0.s, qy = (g.c0.y - g.o.y - g.z0.y) / g.z0.s;   // the point under the fingers stays under them
+          setZoom(m, fit(m, { s, x: c.x - g.o.x - s * qx, y: c.y - g.o.y - s * qy }));
+          return;
+        }
+        const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+        if (Math.hypot(dx, dy) > 6) g.moved = true;
+        if (!g.moved) return;
+        if (g.z0.s > 1) { setZoom(m, fit(m, { s: g.z0.s, x: g.z0.x + dx, y: g.z0.y + dy })); return; }
+        g.swipe = true; g.dy = dy;
+        const y = dy > 0 ? dy : dy / 4;   // up resists; down follows the finger
+        viewed.media.forEach(mm => { mm.style.transition = 'none'; mm.style.transform = `translate(0, ${y}px)`; });
+        viewGround.style.opacity = String(1 - Math.min(0.7, Math.max(0, dy) / 400));
+      });
+      const lift = e => {
+        if (!pts.delete(e.pointerId) || !g) return;
+        if (g.kind === 'pinch') { if (pts.size === 1) { const [p] = pts.values(); g = { kind: 'one', m: g.m, x0: p.x, y0: p.y, z0: zoomOf(g.m), moved: true }; } else g = null; return; }
+        if (pts.size) return;
+        const { m, moved, swipe, dy } = g; g = null;
+        if (swipe) {
+          if (dy > 90 && e.type === 'pointerup') { unview(); return; }
+          viewed.media.forEach(mm => { mm.style.transition = `transform 240ms ${SWIFT}`; mm.style.transform = ''; });
+          viewGround.animate({ opacity: [viewGround.style.opacity, 1] }, { duration: 240, easing: SWIFT }); viewGround.style.opacity = '';
+          return;
+        }
+        if (moved || m.tagName !== 'IMG' || e.type !== 'pointerup') return;
+        const now = performance.now();
+        if (now - lastTap > 300) { lastTap = now; return; }
+        lastTap = 0;   // a double tap: in, about the point tapped, or back out
+        if (zoomOf(m).s > 1) { setZoom(m, { s: 1, x: 0, y: 0 }, true); return; }
+        const o = origin(m), s = 2.5;
+        setZoom(m, fit(m, { s, x: (e.clientX - o.x) * (1 - s), y: (e.clientY - o.y) * (1 - s) }), true);
+      };
+      stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
       viewer.addEventListener('cancel', e => { e.preventDefault(); unview(); });   // Escape
       viewer.addEventListener('close', viewDone);     // closed some other way
       sheet.addEventListener('close', viewDone);      // the sheet put away under it (Back)
@@ -2480,6 +2581,30 @@
       document.addEventListener('pointermove', e => { if (sheet.open && !viewed && e.pointerType !== 'touch') peek(beside(e), e); });
       document.documentElement.addEventListener('pointerleave', () => { if (sheet.open) peek(false); });
       sheet.querySelector('.sheet__close').addEventListener('click', hide);
+      // On a phone, a drag down on the sheet's top bar pulls it down with the finger; let go far enough down, or with a
+      // flick, and it carries on out (the leaving slide picks up from where the finger left it); otherwise it goes back up.
+      const grab = sheet.querySelector('.sheet__grab'), phone = matchMedia('(max-width: 759px)');
+      let pull = null;
+      grab.addEventListener('pointerdown', e => {
+        if (e.button || !phone.matches || !sheet.open) return;
+        try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+        pull = { y0: e.clientY, dy: 0, y: e.clientY, t: performance.now(), v: 0 };
+        sheet.style.transition = 'none';
+      });
+      grab.addEventListener('pointermove', e => {
+        if (!pull) return;
+        const now = performance.now(), dt = Math.max(1, now - pull.t);
+        pull.v = (e.clientY - pull.y) / dt; pull.y = e.clientY; pull.t = now;   // px a millisecond, over the last move
+        pull.dy = Math.max(0, e.clientY - pull.y0);
+        sheet.style.translate = `0 ${pull.dy}px`;
+      });
+      const letGo = e => {
+        if (!pull) return;
+        const { dy, v } = pull; pull = null;
+        sheet.style.transition = ''; sheet.style.translate = '';
+        if (e.type === 'pointerup' && (dy > 140 || (v > 0.5 && dy > 24))) hide();
+      };
+      grab.addEventListener('pointerup', letGo); grab.addEventListener('pointercancel', letGo);
       sheet.addEventListener('click', e => {      // a press on the page beside the sheet
         if (e.target !== sheet || !beside(e)) return;
         const chip = chipAt(e.clientX, e.clientY);

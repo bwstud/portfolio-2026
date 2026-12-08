@@ -4,6 +4,16 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## The Ink material on the cover
+
+- **Date:** 2026-12-08
+- **The idea:** an Ink material in the cover's Materials menu: Propagande's ink shader (MIT), rewritten in GLSL over the
+  plate's figure, read in their own gradient ("themeblue": paper, grey-green, teal, deep teal, near black).
+- **What was built:** the `ink` entry in `cover/materials.js`, a trial from 2026-12-06.
+- **Outcome:** removed from the menu on 2026-12-08. The shader stays, because Copper reads the same ink in Matte's
+  colours.
+- **Why:** no reason given ("Remove the "Ink" option from the materials on the cover page").
+
 ## Blackbird's ring of phones
 
 - **Date:** 2026-12-08

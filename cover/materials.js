@@ -78,7 +78,7 @@
       gl_FragColor = vec4(col, max(col.r, max(col.g, col.b)));   // light over the page's ground (premultiplied): clear where the field is dark
     }`;
 
-  // the ink's stages (see the Ink material below), up to the value v that is looked up in a gradient
+  // the ink's stages (see Copper below), up to the value v that is looked up in a gradient
   const INK = `
       #define E5(x) ((x) < 0.5 ? 16.0 * pow((x), 5.0) : 1.0 - 0.5 * pow(2.0 - 2.0 * (x), 5.0))
       vec2 st = px / uRes, dp = floor(px * uDpr);
@@ -164,9 +164,8 @@
     //   - a grain per screen pixel that multiplies the level before the colour is looked up, so it shows where the
     //     gradient changes fastest and vanishes in the solid ink;
     //   - two hatchings 8px apart, one slanted and one curved, multiplied, their threshold crumbled by white noise;
-    //   - the result read in their gradient ("themeblue"): paper, grey-green, teal, deep teal, near black.
-    { id: 'ink', name: 'Ink', field: { dpr: 2, quiet: 0.9, body: INK + ramp([[1.0, 1.0, 1.0], [0.471, 0.537, 0.502], [0.243, 0.408, 0.435], [0.051, 0.188, 0.224], [0.02, 0.035, 0.004]]) } },
-    // the same ink read in a ramp of Matte's own: the cream of a display's figures, the print of a legend, copper where
+    // Theirs is read in their gradient ("themeblue"); the Ink material that used it left the menu (2026-12-08). Copper
+    // reads the same ink in a ramp of Matte's own: the cream of a display's figures, the print of a legend, copper where
     // the ink thins, copper sunk into the body's paint, the body
     { id: 'copper', name: 'Copper', field: { dpr: 2, quiet: 0.9, body: INK + ramp([[0.92, 0.91, 0.88], [0.706, 0.706, 0.714], [0.878, 0.541, 0.235], [0.3, 0.19, 0.1], [0.067, 0.067, 0.071]]) } },
     { id: 'filaments', name: 'Filaments', field: { dpr: 2, quiet: 0.85, body: `

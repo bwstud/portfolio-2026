@@ -1110,6 +1110,21 @@
       const tonesNav = VOICES.menu(voiceId, (id) => { voiceId = id; if (audio) sound(); if (!on) setOn(true); });
       if (!reduced && window.Filings) Filings.attach(tonesNav.querySelector('.mats__toggle'), Filings.activeConfig());
     }
+    // The Materials and Tone keys are kept from visitors: Shift+M shows or hides them, remembered in this browser
+    // (as Shift+C does the Controls menu, nav.js); ?controls shows them for screenshots. Ignored while typing in a field.
+    {
+      const root = document.documentElement, css = document.createElement('style');
+      css.textContent = 'html:not(.show-plate-menus) .mats { display: none; }';
+      document.head.append(css);
+      try { if (localStorage.getItem('plateMenus') === 'on') root.classList.add('show-plate-menus'); } catch (err) {}
+      if (new URLSearchParams(location.search).has('controls')) root.classList.add('show-plate-menus');
+      addEventListener('keydown', (e) => {
+        if (e.key !== 'M' || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+        const shown = root.classList.toggle('show-plate-menus');
+        if (!shown) document.querySelectorAll('.mats.is-open').forEach((n) => { n.classList.remove('is-open'); n.querySelector('.mats__toggle')?.setAttribute('aria-expanded', 'false'); });
+        try { localStorage.setItem('plateMenus', shown ? 'on' : 'off'); } catch (err) {}
+      });
+    }
 
     // ---- the knob: its dot, the end of the copper ring and the lit scale dot all sit at one angle.
     //      The scale is evenly spaced: one dot per figure, plus one at each end of the range --

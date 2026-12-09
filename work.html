@@ -376,8 +376,11 @@
     }
     /* the content starts below the close button: its top, its height (a 28px key), and a gap the same as its top */
     .sheet { --sheet-top: calc(var(--space-5) + 28px + var(--space-5)); }
+    /* it scrolls up and down only: the iron filings round the keys (matte.js's canvases) reach past its edges, and on a
+       phone they made it slide sideways (2026-12-08) */
+    .sheet__scroll > * { overflow-x: clip; overflow-clip-margin: var(--space-5); }   /* nothing left to scroll to sideways */
     .sheet__scroll::-webkit-scrollbar { display: none; }   /* no scrollbar on the sheet's details either (scrollbar-width below, for the rest) */
-    .sheet__scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; height: 100dvh; padding: var(--sheet-top) var(--space-5) var(--space-8); }
+    .sheet__scroll { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; height: 100dvh; padding: var(--sheet-top) var(--space-5) var(--space-8); }
     /* Phones and narrow windows: the column runs the full width, under the Close key. A band of the sheet's own ground
        sits behind the key and fades at its foot, so the words slide under it instead of crossing it. It is a still layer
        over the scroller (no mask on the scrolling text), and it lets presses through. */
@@ -448,7 +451,8 @@
       :is(.sheet, .viewer) .sheet__pack .m-scrub__track::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 2px; background: #553c2d; box-shadow: 0 1px 0 rgb(0 0 0 / calc(0.5 * var(--m-shade))); }   /* the tape, off the top of one pack and onto the other */
       :is(.sheet, .viewer) .sheet__pack .m-scrub__time { display: block; padding: 0; }
       :is(.sheet, .viewer) .sheet__scrub :is(.m-scrub__play, .m-scrub__zero) { flex: none; width: 38px; height: 38px; }   /* the module's height, and a fair target for a thumb */
-      :is(.sheet, .viewer) .sheet__scrub .m-scrub__zero { order: 2; display: inline-flex; }   /* back, though Matte drops it from a scrubber under 400px */
+      :is(.sheet, .viewer) .sheet__scrub .m-scrub__zero { display: inline-flex; }
+      .sheet .sheet__scrub .sheet__expand { position: static; order: 2; flex: none; width: 38px; min-width: 0; height: 38px; padding: 0; opacity: 1; }   /* the full-screen key, at the row's end */   /* back, though Matte drops it from a scrubber under 400px */
     }
     /* a picture among the words, with its caption: the space above it that it has below, and the caption in the legend's type */
     .sheet .sheet__prose p + .sheet__clip { margin-top: var(--space-5); }
@@ -524,7 +528,10 @@
     .viewer__stage { position: absolute; inset: 0; box-sizing: border-box; padding: var(--viewer-pad) var(--space-5); display: flex; align-items: center; justify-content: center; gap: var(--grid-gutter); }
     .viewer__stage > :is(img, video) { display: block; flex: none; max-width: none; transform-origin: 0 0; background: #0c0e12; }
     .viewer__stage > video[controls] { cursor: auto; }
-    .viewer__scrub { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); z-index: 1; cursor: auto; }
+    .viewer__scrub.m-scrub--float { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); z-index: 1; cursor: auto; opacity: 1; transform: none; }   /* Matte's floating module, always showing */
+    .viewer__scrub .sheet__expand { display: none; }
+    /* a phone on its side: the film fills the height, the Close key and the scrubber laid over it */
+    @media (max-height: 500px) and (pointer: coarse) { .viewer__stage { padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); } .viewer__scrub.m-scrub--float { left: 25%; right: 25%; } .viewer__stage > :is(img, video) { touch-action: none; } .viewer { cursor: auto; } }
     @media (max-width: 759px) {
       .viewer { cursor: auto; }
       .viewer__stage { padding-left: 0; padding-right: 0; }
@@ -2057,7 +2064,7 @@
          place in the sheet. It grows from where it sat and shrinks back to it; with reduced motion it only fades. */
       const viewer = document.getElementById('viewer'), stage = viewer.querySelector('.viewer__stage'), viewGround = viewer.querySelector('.viewer__ground'), viewClose = viewer.querySelector('.viewer__close');
       const VIEWABLE = 'figure.sheet__clip, figure.sheet__film, figure.sheet__lead, .sheet__screens li';
-      const roomy = matchMedia('(min-width: 760px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+      const roomy = matchMedia('(min-width: 760px) and (min-height: 501px), (min-width: 760px) and (pointer: fine)'), still = matchMedia('(prefers-reduced-motion: reduce)');
       const SWIFT = 'cubic-bezier(0.23, 1, 0.32, 1)', GROW_MS = 320, SHRINK_MS = 240;
       let viewed = null;   // { fig, media, marks, shape: [[width / height, corner radius / height]] }
       function viewable() {   // each picture and clip gets its key (the before-and-after is dragged, so it stays where it is)
@@ -2066,7 +2073,10 @@
           const key = make('button', 'sheet__expand m-key m-key--pad');
           key.type = 'button'; key.setAttribute('aria-label', 'View full screen');
           key.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>';
-          fig.classList.add('is-viewable'); fig.append(key);
+          fig.classList.add('is-viewable');
+          const bar = fig.querySelector(':scope > .sheet__scrub');
+          if (bar) { bar.append(key); key.addEventListener('click', () => view(fig)); }   // in the control row (on a phone it sits there; wider, it is still laid over the picture's corner). The row keeps its presses to itself, so the key listens for its own.
+          else fig.append(key);
         });
       }
       const toStage = v => v.media.forEach(m => stage.append(m));
@@ -2090,7 +2100,7 @@
           shape: media.map((m, i) => [from[i].width / from[i].height, (parseFloat(getComputedStyle(m).borderTopLeftRadius) || 0) / from[i].height]) };
         fig.style.minHeight = fig.getBoundingClientRect().height + 'px';   // its place in the sheet stays open
         const bar = !roomy.matches && media.some(m => m.tagName === 'VIDEO') ? fig.querySelector('.sheet__scrub') : null;
-        if (bar) { v.bar = bar; v.barMark = document.createComment('scrub'); bar.before(v.barMark); bar.classList.add('viewer__scrub'); viewer.append(bar); }   // a film's scrubber comes along on a phone
+        if (bar) { v.bar = bar; v.barMark = document.createComment('scrub'); bar.before(v.barMark); bar.classList.add('viewer__scrub', 'm-scrub--float'); viewer.append(bar); }   // a film's scrubber comes along on a phone
         toStage(v);
         viewer.showModal();
         layView();
@@ -2109,7 +2119,7 @@
         toSheet(v); v.marks.forEach(mark => mark.remove());
         requestAnimationFrame(() => requestAnimationFrame(() => v.media.forEach(m => { m.style.transition = ''; })));
         v.fig.style.minHeight = '';
-        if (v.bar) { v.bar.classList.remove('viewer__scrub'); v.barMark.after(v.bar); v.barMark.remove(); }
+        if (v.bar) { v.bar.classList.remove('viewer__scrub', 'm-scrub--float'); v.barMark.after(v.bar); v.barMark.remove(); }
         viewGround.style.opacity = '';
         if (viewPushed) { viewPushed = false; history.back(); }
         if (viewer.open) viewer.close();
@@ -2293,6 +2303,7 @@
           const bar = make('div', 'sheet__scrub matte');
           videos[videos.length - 1].after(bar);
           Matte.scrub(bar, videos.find(v => !v.hidden) || videos[0]);
+          bar.querySelector('.m-scrub__play').after(bar.querySelector('.m-scrub__zero'));   // start over beside play (2026-12-08)
           const track = bar.querySelector('.m-scrub__track'), pack = make('span', 'sheet__pack');   // the reels and their tape in one module, for the phone's Two packs
           track.previousElementSibling.before(pack); pack.append(track.previousElementSibling, track, track.nextElementSibling);
         });

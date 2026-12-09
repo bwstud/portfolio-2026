@@ -402,7 +402,7 @@
     .sheet h3:has(+ .sheet__ask) { margin-bottom: var(--space-3); }   /* over the section's question, the two read as one heading */
     .sheet section { scroll-margin-top: var(--space-7); }
     .sheet section p { margin: 0; max-width: 38em; font-size: var(--step-1); line-height: 1.45; text-wrap: pretty; }
-    .sheet section li { font-size: var(--step-1); }   /* list items at the size of the paragraphs */
+    .sheet section :is(ul, ol) { font-size: var(--step-1); }   /* lists at the size of the paragraphs: set on the list, not its items, so its 38em measure is the paragraphs' too */
     .sheet section p + p { margin-top: var(--space-2); }   /* a second result, as on the record */
     .sheet .sheet__prose p + p { margin-top: var(--space-4); }   /* written paragraphs, a step further apart */
     .sheet__prose > .sheet__film { margin-bottom: var(--space-7); }
@@ -415,7 +415,7 @@
     .sheet .sheet__prose .sheet__ask { margin-bottom: var(--space-5); font: 600 var(--step-2)/1.2 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; color: var(--fg); }
     .sheet .sheet__prose .sheet__ask + p { margin-top: 0; }
     /* a list in the words: a run of points, in step with the paragraphs around it */
-    .sheet .sheet__prose :is(ul, ol) { max-width: 38em; margin: var(--space-3) 0 0; padding-left: 1.2em; }
+    .sheet .sheet__prose :is(ul, ol) { box-sizing: border-box; max-width: 38em; margin: var(--space-3) 0 0; padding-left: 1.2em; }   /* the bullets' indent inside the measure, so a list ends where the paragraphs do */
     .sheet .sheet__prose li { line-height: 1.45; text-wrap: pretty; }
     .sheet .sheet__prose li + li { margin-top: var(--space-2); }
     .sheet .sheet__prose :is(ul, ol, .sheet__table) + p { margin-top: var(--space-4); }
@@ -452,14 +452,28 @@
       :is(.sheet, .viewer) .sheet__pack .m-scrub__time { display: block; padding: 0; }
       :is(.sheet, .viewer) .sheet__scrub :is(.m-scrub__play, .m-scrub__zero) { flex: none; width: 38px; height: 38px; }   /* the module's height, and a fair target for a thumb */
       :is(.sheet, .viewer) .sheet__scrub .m-scrub__zero { display: inline-flex; }
-      .sheet .sheet__scrub .sheet__expand { position: static; order: 2; flex: none; width: 38px; min-width: 0; height: 38px; padding: 0; opacity: 1; }   /* the full-screen key, at the row's end */   /* back, though Matte drops it from a scrubber under 400px */
+      .sheet .sheet__scrub .sheet__expand { width: 38px; min-width: 0; height: 38px; padding: 0; }   /* a thumb's size, as play is (Matte drops it from a scrubber under 400px, so display is set back below) */
     }
     /* a picture among the words, with its caption: the space above it that it has below, and the caption in the legend's type */
-    .sheet .sheet__prose p + .sheet__clip { margin-top: var(--space-5); }
+    .sheet .sheet__prose :is(p, ul, ol) + .sheet__clip { margin-top: var(--space-5); }
     .sheet__clip figcaption, .sheet__film figcaption { margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     /* a phone's screen (Blackbird): at a phone's size, not the column's, its corners a phone's; two side by side when paired */
     .sheet .sheet__phones { display: flex; gap: var(--grid-gutter); }
     .sheet .sheet__phones video { width: min(240px, 46%); aspect-ratio: 360 / 782; border-radius: 28px; background: transparent; }
+    /* three screenshots in a row (the old apps' home screens), each with its name beneath: a third of the row each, at
+       most a phone's width, all the same size */
+    .sheet .sheet__phones > figure { margin: 0; width: min(240px, calc((100% - 2 * var(--grid-gutter)) / 3)); }
+    .sheet .sheet__phones img { aspect-ratio: 1206 / 2622; border-radius: 28px; }
+    /* a phone clip in its device (the phone field's, bb-field.css): a metal band lit from above, a black glass bezel,
+       the screen inside it. Sizes are the device's own, in a 652-wide phone. Its scrubber runs under it, as wide as it is. */
+    .sheet .sheet__device { width: min(280px, 100%); container-type: inline-size; }
+    /* A phone clip on the film's stage: the frame runs the column's full width at the film's 16:10, the phone stands in it, and the scrubber runs the full width beneath */
+    .sheet .sheet__frame { aspect-ratio: 16 / 10; container-type: size; display: grid; place-items: center; border-radius: var(--radius-sm); background: #0c0e12; outline: 1px solid var(--line); outline-offset: -1px; }
+    .sheet .sheet__frame .sheet__device { width: auto; height: 88cqh; aspect-ratio: 652 / 1355.3; }
+    .sheet__phone { --u: calc(100cqw / 652); position: relative; aspect-ratio: 652 / 1355.3; border-radius: calc(var(--u) * 111);
+      background: linear-gradient(to bottom, #7a7d83 0%, #2c2e32 3.5%, #1b1c1f 50%, #101113 100%); box-shadow: inset 0 0 0 calc(var(--u) * 2) rgb(255 255 255 / 0.2); }
+    .sheet__phone::before { content: ""; position: absolute; inset: calc(var(--u) * 7); border-radius: calc(var(--u) * 104); background: #030304; }
+    .sheet .sheet__phone video { position: absolute; inset: calc(var(--u) * 26); width: calc(100% - var(--u) * 52); height: auto; aspect-ratio: 360 / 782; border-radius: calc(var(--u) * 85); background: #030304; outline: 0; }
     .sheet .is-result h3 { color: var(--signal); }
     /* The sections change ground one to the next (section-reveal.js, tuned in the Reveal Lab): each is at least a window
        tall, its words in the middle of it, on a ground painted behind the sheet, light and coloured in turn. The ink
@@ -514,6 +528,11 @@
     .sheet .sheet__expand { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; margin: 0; opacity: 0; transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1); }
     .sheet .is-viewable:hover .sheet__expand, .sheet .sheet__expand:focus-visible { opacity: 1; }
     @media (hover: none) { .sheet .sheet__expand { opacity: 1; } }
+    /* A clip with a scrubber keeps its full-screen key out of the picture: at the end of the control row under it, with
+       play and the tape, always shown (2026-12-09, DESIGN.md › The project sheet) */
+    .sheet .sheet__scrub .sheet__expand { position: static; order: 2; flex: none; display: inline-flex; margin: 0 0 3px; opacity: 1; width: 28px; height: 28px; }   /* play's size and footing (its 3px wall), beside it */
+    .sheet .sheet__scrub .sheet__expand svg { width: 14px; height: 14px; }
+    @media (max-width: 600px) { .sheet .sheet__scrub .sheet__expand { width: 38px; height: 38px; } }   /* and on a phone, play's thumb size */
     /* beside phones, the key sits on the last phone's corner, not at the far end of the row */
     .sheet .sheet__phones .sheet__expand { position: static; align-self: flex-start; margin: var(--space-4) 0 0 calc(-1 * (var(--grid-gutter) + 34px + var(--space-4))); }
     .viewer { --viewer-pad: calc(var(--space-4) + 31px + var(--space-4)); position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
@@ -530,6 +549,8 @@
     .viewer__stage > video[controls] { cursor: auto; }
     .viewer__scrub.m-scrub--float { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); z-index: 1; cursor: auto; opacity: 1; transform: none; }   /* Matte's floating module, always showing */
     .viewer__scrub .sheet__expand { display: none; }
+    @media (min-width: 760px) { .viewer__scrub.m-scrub--float { left: 50%; right: auto; width: min(720px, calc(100% - 2 * var(--space-4))); transform: translateX(-50%); } }   /* on a big screen, a module's width, centred under the picture */
+    .viewer:has(.viewer__scrub) .viewer__stage { padding-bottom: calc(var(--space-4) * 2 + 54px + env(safe-area-inset-bottom, 0px)); }   /* the picture stands clear of it */
     /* a phone on its side: the film fills the height, the Close key and the scrubber laid over it */
     @media (max-height: 500px) and (pointer: coarse) { .viewer__stage { padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); } .viewer__scrub.m-scrub--float { left: 25%; right: 25%; } .viewer__stage > :is(img, video) { touch-action: none; } .viewer { cursor: auto; } }
     @media (max-width: 759px) {
@@ -921,7 +942,7 @@
             <div><dt class="mono">Time</dt><dd>July–October 2026</dd></div>
           </dl>
         </div>
-        <figure class="bay__media" data-film="images/blackbird-film.mp4" data-film-poster="images/blackbird-film-poster.webp"
+        <figure class="bay__media" data-film="images/blackbird-film.mp4" data-film-poster="images/blackbird-film-poster.webp" data-film-caption="Highlights from the NextGen EHS Mobile app."
                 data-film-label="A short film of the Blackbird app: a worker describes a chemical spill to Mazlan by voice, sends a photo when it asks, and gets immediate safety steps and a summary that marks where each fact came from and how sure it is, then a draft record; a machine tag read, an evacuation and a gate pass; then a site admin asks Mazlan to set up a home for a shutdown, and the three cards it proposes land on the home screen"
                 data-reel="images/blackbird-screens/" data-light="17" data-dark="16" data-clips="mazlan-intake inspection evacuation search gate-pass mazlan-actions scan-machine home inbox tabs appearance site-admin"
                 data-label="A field of phones running the Blackbird mobile app in light and dark: Mazlan working out an incident report, a machine inspection, an evacuation alert, search, a gate pass, a site admin's home and more">
@@ -947,7 +968,7 @@
           <div><dt>Outcome</dt><dd>In the pilot, workers recorded incidents in 2 minutes instead of 7, completed 52% more optional fields, and rated ease of use 8.5/10, up from 5.7.</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
-          <p class="sheet__ask">Why build one new app instead of fixing three that exist?</p>
+          <p class="sheet__ask">The sum is greater than the whole of its parts.</p>
           <p>Ideagen grew through acquisition, so its products were built separately, never meant to fit together. Three of them served frontline EHS workers on mobile, and each had its own team, customers, roadmap, and opinions about how the work should be done.</p>
           <p>None of their mobile apps was a complete solution. EHSQ Enterprise’s app supported only basic use cases from the web product (record creation, limited search), and Workforce Safety and ProcessMAP had gaps of their own. For Enterprise, mobile had always been an afterthought, a box to check instead of something worth investing in. But our customers’ workers carried phones all day, competitors were investing heavily in mobile, and users expected the same speed and polish they got from every other app on their phone.</p>
           <blockquote class="sheet__pull"><p>In UX, your competition isn’t only your competitors. It’s every piece of software your users touch in a day.</p></blockquote>
@@ -955,7 +976,14 @@
         </template>
         <template class="bay__section" data-title="The Map">
           <p class="sheet__ask">What can a phone do that a desk can’t?</p>
-          <p>The VP of Product and I set the vision and plan together. To ground it, we mapped Jobs to be Done across the three products. We walked through each one with subject-matter experts, listed every use case and questioned every feature. We mapped 133 jobs, ranging from confirming that a worker has the training and certifications to enter a site to tracking their exposure to environmental hazards.</p>
+          <p>The VP of Product and I set the vision and plan together. To ground it, we worked with the PMs from each product to map a complete set of Jobs to be Done. We walked through the apps with subject-matter experts, listed every use case and questioned every feature. We mapped 133 jobs, ranging from confirming that a worker has the training and certifications to enter a site to tracking their exposure to environmental hazards.</p>
+          <figure class="sheet__clip">
+            <img src="images/blackbird-jtbd-1200.webp"
+                 srcset="images/blackbird-jtbd-1200.webp 1200w, images/blackbird-jtbd-1818.webp 1818w"
+                 sizes="(max-width: 760px) 100vw, 60vw" width="1200" height="985" loading="lazy" decoding="async"
+                 alt="One of the Jobs to be Done, EPP-M-08, Confirm evacuation status in an emergency: “As a frontline worker, I want my evacuation status confirmed during an emergency muster, so that the emergency controller has an accurate headcount.” A table below gives its situation, job, desired outcome, current app (Workforce Safety EPP mobile), current solution and industry context (construction, mining, facilities and utilities)">
+            <figcaption>An example job, as mapped from Workforce Safety.</figcaption>
+          </figure>
           <p>Many of those jobs were shared, like creating records, completing workflows, and searching, so they became candidates for one standard pattern. The rest belonged to a single product, like body-part mapping for injury reports or staffing a work shift. Those had to be brought over and reshaped to fit the new app. I owned the shared patterns and overall structure, and the designers on my team each took on one product’s unique jobs, while I took the third, so someone who knew them well worked on the specialized features.</p>
           <p>Matching the old apps feature for feature wasn’t the goal, though. We wanted to be the best EHS app on the market, so I started from what a phone can do that a desk can’t. The most important difference is simple: the phone goes where the work happens. Workers can capture what’s in front of them instead of describing it later from memory, and information can reach them where and when they need it. That matters because bad data is a perennial problem in enterprise software. Safeguards, clear instructions and well-organized forms don’t help much when the person filling them in is rushed, distracted or working from memory. They still put bad data in the box.</p>
           <p>So Blackbird captures information as close to the event as possible, in both time and place:</p>
@@ -969,7 +997,7 @@
           <figure class="sheet__clip">
             <img src="images/blackbird-focus-areas.svg" width="2058" height="2212" loading="lazy" decoding="async"
                  alt="A map of the new mobile app’s focus areas: EHSQ-E Mobile at the centre, with 20 capabilities around it in six groups. AI and automation: Agentic Intake, Image Analysis. People and competency: Worksite Induction, Training and Certification, Shared Devices. Safety response: Emergency Response, Real-Time Alerts, Equipment and PPE. Sensing and context: Spatial Awareness, Geolocation, IIoT, Ambient Sensing. Platform: Praxis UI, Offline Modes, Complete Workflow. Content and reference: Full Search, Pocket Reference, Live Activities.">
-            <figcaption>Functional focus areas for what would become the new Ideagen EHS mobile app</figcaption>
+            <figcaption>Functional focus areas for what would become the new Ideagen EHS mobile app.</figcaption>
           </figure>
         </template>
         <template class="bay__section" data-title="Common Ground">
@@ -982,12 +1010,33 @@
             <li>ProcessMAP opened on work management, scheduling and reporting.</li>
             <li>Workforce Safety opened on worker induction (site access and qualification checks), with learning and training resources close at hand.</li>
           </ul>
+          <figure class="sheet__clip sheet__phones">
+            <figure>
+              <img src="images/blackbird-before-enterprise.webp" width="1206" height="2622" loading="lazy" decoding="async"
+                   alt="The EHSQ Enterprise app's home screen: Recent Items and Frequently Used Forms above a search field and a list of form categories to create, such as JSA, Finding, Audit, Quality Event and Customer Complaint, each with a count">
+              <figcaption>EHSQ Enterprise</figcaption>
+            </figure>
+            <figure>
+              <img src="images/blackbird-before-processmap.webp" width="1206" height="2622" loading="lazy" decoding="async"
+                   alt="The ProcessMAP app's home screen: a search field above a grid of module tiles, among them Audit Management, BBS, Calendar, Incident Management, Learning Management, Risk Assessment, Insight and Permit to Work, with Scan, Home, Calendar and location tabs below">
+              <figcaption>ProcessMAP</figcaption>
+            </figure>
+            <figure>
+              <img src="images/blackbird-before-workforce.webp" width="1206" height="2622" loading="lazy" decoding="async"
+                   alt="The Workforce Safety app's home screen: a worker's name and photo above a QR code for site access with their Workforce Safety ID, a Check-in button, items to complete due now and due soon, and online lessons">
+              <figcaption>Workforce Safety</figcaption>
+            </figure>
+          </figure>
           <p>Cramming all three onto one screen would have satisfied exactly no one. Instead, I took each product’s main use case from the Jobs to be Done map and asked one question: does this need to be front and center the moment they log in, or is it better served by a separate, dedicated space?</p>
           <ul>
             <li>Creating records, Enterprise’s main job, became a primary navigation item, with Mazlan helping workers pick the right module.</li>
             <li>Tasks, scheduling and coordination, ProcessMAP’s focus, became workspace components: modules on landing pages that customers can assemble with Mazlan’s help.</li>
             <li>Training, certifications, on-shift personnel and site safety, Workforce Safety’s focus, also became workspace components, along with a new, expanded profile page that handled site induction.</li>
           </ul>
+          <figure class="sheet__clip sheet__stage">
+            <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/home-walkthrough.mp4" poster="images/blackbird-screens/clips/home-walkthrough.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="A worker signs in to Blackbird and lands on Home, opens Training & Certification, looks at their profile and closes it, then taps New and browses every form they can create"></video></div></div></div>
+          </figure>
           <p>When workers log in, they see the work most relevant to them, ordered by priority, along with the schedules, reports, and references they need. Creating a record is one tap away.</p>
           <p>The profile lives behind the main menu, but it appears on its own when a worker walks up to a jobsite scanner, with their credentials ready before they reach for them. Every team’s interests were preserved. What changed was how they were expressed in the UI.</p>
           <p>Telling the teams it would work wasn’t enough, though. I built more than 30 representative user journeys from the Jobs to be Done map, so each team could watch its users’ most important jobs work in the new structure. After two rounds of feedback and revision, all three teams signed off.</p>
@@ -995,14 +1044,12 @@
           <p>All three apps had workflows, meaning how a record moves through its lifecycle. Workflows were central to EHSQ Enterprise, important in ProcessMAP and minor in Workforce Safety. Each app used slightly different patterns its users were used to. No design could avoid making someone relearn, so I steered the discussion away from interface details and toward risk and the business case. Enterprise had the most revenue, and its customers were notoriously resistant to change. ProcessMAP had the most customers, but they were used to frequent updates. Workforce Safety used workflows lightly, so it had the least at stake.</p>
           <p>I decided that Enterprise’s workflow model would be the standard, both how workflows are managed and how they appear in the interface. That put the cost of change on the users best able to absorb it. It also protected the most revenue and the customers most likely to push back. ProcessMAP’s strengths came along as additions, and Workforce Safety kept full support for training, scheduling, and its record types.</p>
           <p>We reached this agreement mostly through analysis and negotiation, not design. I built several demonstration flows to make the trade-offs concrete, but the real work was getting three teams to accept a decision that cost them something. When I positioned the redesign as a functional gain for ProcessMAP users rather than a demotion, their product team started to see the project as a genuine improvement, not a business decision they had to endure. Their incident modeling and full-workflow view would now reach every Enterprise customer, and their visual workflow builder was on the Enterprise roadmap.</p>
+          <figure class="sheet__clip sheet__stage">
+            <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/workflow-walkthrough.mp4" poster="images/blackbird-screens/clips/workflow-walkthrough.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="From Home, a worker searches for Bay 4 and opens incident INC-2026-0609, views its workflow and scrolls to the current step, Incident review, then fills in the five outstanding required fields and submits the record, which moves on to Investigation results with Dan Hawthorne"></video></div></div></div>
+          </figure>
         </template>
         <template class="bay__section" data-title="Field Agents">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/mazlan-intake-dark.mp4" poster="images/blackbird-screens/clips/mazlan-intake-dark.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Describing an incident to Mazlan, which drafts the report"></video>
-            <video src="images/blackbird-screens/clips/mazlan-actions-dark.mp4" poster="images/blackbird-screens/clips/mazlan-actions-dark.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Mazlan recommending next actions"></video>
-          </figure>
           <p class="sheet__ask">How do you win over the skeptics?</p>
           <p>Even our late-adopting customers had started asking what AI could do for them, and AI had a lot to offer field work: managing tasks and schedules, wayfinding, lining up training and certifications for the job, location and equipment, and helping triage and report incidents. The hard part was trust. Managers in offices liked the idea. Frontline workers were skeptical, and with reason: they didn’t choose the system, and they could be held responsible if they used it wrong.</p>
           <p>Most of what customers do in our product is create records: incidents, observations, checklists, transactions, reports. Routine records are well understood, so AI can only make them a little faster. The bigger opportunity was in the unusual moments, when the stakes are highest and people are least prepared.</p>
@@ -1015,6 +1062,10 @@
             <li>A way out: the original manual workflow picker, one tap away</li>
             <li>The worker decides: Mazlan fills in the record, but nothing is submitted until the worker reviews it. The audit trail marks AI-filled fields.</li>
           </ul>
+          <figure class="sheet__clip sheet__stage">
+            <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/agentic-intake.mp4" poster="images/blackbird-screens/clips/agentic-intake.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="A worker dictates what happened at the Bay 4 dosing pump. Mazlan opens its reasoning, asks for a photo, and once it has one lists immediate actions. After the worker scans the injured man's badge, Mazlan recommends reporting an incident with high confidence, and its reasoning shows the observation and near-miss forms it considered and set aside. The worker drafts the incident and opens it: the First report is filled in, each field marked with where Mazlan got it"></video></div></div></div>
+          </figure>
           <p>Pilot participants came in doubtful. Before testing, they rated AI’s reliability and competence 2/5. After using assisted intake, that moved up to 3.9/5. Most (5 of 7) said they were confident in Mazlan’s recommendations and the records it filled in, and 4 of 7 said they would work this way in the future.</p>
           <blockquote class="sheet__pull"><p>“There’s no going back. I would use this every day.”</p><footer>Facility manager from a North American energy provider</footer></blockquote>
           <p>One critical aspect of this design was how it recovers from a misstep. Mazlan isn’t perfect. In testing, it sometimes misread images, and, in the worst cases, invented details of an event or misread a procedure. Showing its work is the first defense: every pre-filled field points back to what the worker said or showed, so an invented detail stands out. When an error gets through, Mazlan follows four rules:</p>
@@ -1024,14 +1075,12 @@
             <li>Present options. It offers a correction and an escalation path to a person if the worker wants one.</li>
             <li>Learn from it. The exchange is documented, with sensitive data kept private to the customer, and sent to the Mazlan team.</li>
           </ol>
+          <figure class="sheet__clip sheet__stage">
+            <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/mazlan-recovery.mp4" poster="images/blackbird-screens/clips/mazlan-recovery.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="A worker reports a clear, slimy leak by Clarifier 2. Mazlan names it ferric chloride from the site drawings and says to neutralise it with soda ash. The worker corrects it: it's the polymer line. Mazlan withdraws the soda ash advice first, says it got it wrong because it trusted out-of-date drawings over her description, and apologises. It offers to correct the record or connect her with the shift supervisor or Ideagen support. She corrects it; the old values stay struck through. Mazlan then sends a report of the mistake to the Mazlan team, showing her what it says and that her name, the site and the location were left out"></video></div></div></div>
+          </figure>
         </template>
         <template class="bay__section" data-title="Building to Test">
-          <figure class="sheet__clip sheet__phones">
-            <video src="images/blackbird-screens/clips/appearance-dark.mp4" poster="images/blackbird-screens/clips/appearance-dark.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Blackbird's appearance settings in dark mode"></video>
-            <video src="images/blackbird-screens/clips/appearance-light.mp4" poster="images/blackbird-screens/clips/appearance-light.webp" width="360" height="782" muted loop playsinline preload="none"
-                   aria-label="Blackbird's appearance settings in light mode"></video>
-          </figure>
           <p class="sheet__ask">How do you test a new product, not an update?</p>
           <p>Blackbird wasn’t a refresh of three apps. It was something new and different, and I realized from the start that it had to be tested with real users on real phones. A Figma prototype couldn’t open the camera, take dictation, or read an NFC tag, and those were the kinds of features I needed to validate.</p>
           <p>So I built a native prototype. Using Claude Code, I wrote a working iOS front end in Swift in 7 weeks, building every flow end to end with realistic mock data on real phones. For the pilot, our engineering team connected it to Mazlan, so testers were working with the live agent, not a script. To make the build possible, I extended the Praxis design system to iOS, designing new components and interactions that match the redesigned web experience. Praxis was built to be easy for AI agents to read, which let Claude Code build accurately from it.</p>
@@ -2075,7 +2124,7 @@
           key.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>';
           fig.classList.add('is-viewable');
           const bar = fig.querySelector(':scope > .sheet__scrub');
-          if (bar) { bar.append(key); key.addEventListener('click', () => view(fig)); }   // in the control row (on a phone it sits there; wider, it is still laid over the picture's corner). The row keeps its presses to itself, so the key listens for its own.
+          if (bar) { bar.append(key); key.addEventListener('click', () => view(fig)); }   // in the control row under the clip, at every width, never over the picture. The row keeps its presses to itself, so the key listens for its own.
           else fig.append(key);
         });
       }
@@ -2099,8 +2148,8 @@
         const v = viewed = { fig, media, marks: media.map(m => { const mark = document.createComment('viewed'); m.before(mark); return mark; }),
           shape: media.map((m, i) => [from[i].width / from[i].height, (parseFloat(getComputedStyle(m).borderTopLeftRadius) || 0) / from[i].height]) };
         fig.style.minHeight = fig.getBoundingClientRect().height + 'px';   // its place in the sheet stays open
-        const bar = !roomy.matches && media.some(m => m.tagName === 'VIDEO') ? fig.querySelector('.sheet__scrub') : null;
-        if (bar) { v.bar = bar; v.barMark = document.createComment('scrub'); bar.before(v.barMark); bar.classList.add('viewer__scrub', 'm-scrub--float'); viewer.append(bar); }   // a film's scrubber comes along on a phone
+        const bar = media.some(m => m.tagName === 'VIDEO') ? fig.querySelector('.sheet__scrub') : null;
+        if (bar) { v.bar = bar; v.barMark = document.createComment('scrub'); bar.before(v.barMark); bar.classList.add('viewer__scrub', 'm-scrub--float'); viewer.append(bar); }   // a clip's scrubber comes along, at every width, so it can still be scrubbed full screen
         toStage(v);
         viewer.showModal();
         layView();
@@ -2301,7 +2350,8 @@
           const videos = [...fig.querySelectorAll('video')];
           if (!videos.length || fig.querySelector('.sheet__scrub')) return;
           const bar = make('div', 'sheet__scrub matte');
-          videos[videos.length - 1].after(bar);
+          const last = videos[videos.length - 1];
+          (last.closest('.sheet__frame') || last.closest('.sheet__phone') || last).after(bar);   // under the stage's frame, full width, like the film's
           Matte.scrub(bar, videos.find(v => !v.hidden) || videos[0]);
           bar.querySelector('.m-scrub__play').after(bar.querySelector('.m-scrub__zero'));   // start over beside play (2026-12-08)
           const track = bar.querySelector('.m-scrub__track'), pack = make('span', 'sheet__pack');   // the reels and their tape in one module, for the phone's Two packs

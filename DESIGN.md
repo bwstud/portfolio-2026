@@ -296,6 +296,9 @@ his approval. Change a rule in place when he reverses it, and note the date.
 - **No image dumps or placeholder prose.** "don't just dump 33 images in there. I need to write the case study."
   (2026-11-28)
 - **Visuals open in a full screen view** (2026-12-04).
+- **A clip's full-screen key sits outside the picture,** in the toolbar below it with the scrubber and playback
+  controls, never laid over the video. "the full screen buttons should appear outside of the vidoe, in a toolbar below
+  the container with the scrubber and playback controls" [confirmed 2026-12-09]
 - **A picture stays sharp at full screen.** Diagrams and anything with small text ship as SVG; photos and screenshots
   ship with enough pixels to fill the full screen view on a high-resolution screen. "image gets blury when expanded.
   Can you recapture it at a higher resolution or something?" [confirmed 2026-12-09] *Inferred why:* full screen is for

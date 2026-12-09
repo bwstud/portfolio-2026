@@ -30,14 +30,14 @@
   .bezel { position: absolute; inset: calc(var(--u) * 7); border-radius: calc(var(--u) * 104); background: #030304; }
   .screen { position: absolute; inset: calc(var(--u) * 26); border-radius: calc(var(--u) * 85); overflow: hidden; background: #030304; }
   .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; visibility: hidden; }
-  .island { position: absolute; left: 38%; top: calc(var(--u) * 19); width: 24%; height: calc(var(--u) * 58); border-radius: calc(var(--u) * 29); background: #000; }
+  /* no island drawn here: the simulator recordings carry their own, so a second one would sit just off it */
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="field"></div>
   <div id="vignette"></div>
-  <div id="rig"><div class="phone" id="phone"><div class="bezel"></div><div class="screen" id="screen"></div><div class="island"></div></div></div>
+  <div id="rig"><div class="phone" id="phone"><div class="bezel"></div><div class="screen" id="screen"></div></div></div>
 </div>
 <script>
 const D = 30;   // seconds; it starts and ends with the phone in the field, so it loops without a seam

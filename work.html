@@ -1036,6 +1036,7 @@
           <figure class="sheet__clip sheet__stage">
             <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/home-walkthrough.mp4" poster="images/blackbird-screens/clips/home-walkthrough.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="A worker signs in to Blackbird and lands on Home, opens Training & Certification, looks at their profile and closes it, then taps New and browses every form they can create"></video></div></div></div>
+            <figcaption>Blackbird’s Home, Profile, and New Screens blend elements of its three predecessors.</figcaption>
           </figure>
           <p>When workers log in, they see the work most relevant to them, ordered by priority, along with the schedules, reports, and references they need. Creating a record is one tap away.</p>
           <p>The profile lives behind the main menu, but it appears on its own when a worker walks up to a jobsite scanner, with their credentials ready before they reach for them. Every team’s interests were preserved. What changed was how they were expressed in the UI.</p>
@@ -1047,6 +1048,7 @@
           <figure class="sheet__clip sheet__stage">
             <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/workflow-walkthrough.mp4" poster="images/blackbird-screens/clips/workflow-walkthrough.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="From Home, a worker searches for Bay 4 and opens incident INC-2026-0609, views its workflow and scrolls to the current step, Incident review, then fills in the five outstanding required fields and submits the record, which moves on to Investigation results with Dan Hawthorne"></video></div></div></div>
+            <figcaption>Completing an incident review.</figcaption>
           </figure>
         </template>
         <template class="bay__section" data-title="Field Agents">
@@ -1065,6 +1067,7 @@
           <figure class="sheet__clip sheet__stage">
             <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/agentic-intake.mp4" poster="images/blackbird-screens/clips/agentic-intake.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="A worker dictates what happened at the Bay 4 dosing pump. Mazlan opens its reasoning, asks for a photo, and once it has one lists immediate actions. After the worker scans the injured man's badge, Mazlan recommends reporting an incident with high confidence, and its reasoning shows the observation and near-miss forms it considered and set aside. The worker drafts the incident and opens it: the First report is filled in, each field marked with where Mazlan got it"></video></div></div></div>
+            <figcaption>Agent-assisted record creation in the field.</figcaption>
           </figure>
           <p>Pilot participants came in doubtful. Before testing, they rated AI’s reliability and competence 2/5. After using assisted intake, that moved up to 3.9/5. Most (5 of 7) said they were confident in Mazlan’s recommendations and the records it filled in, and 4 of 7 said they would work this way in the future.</p>
           <blockquote class="sheet__pull"><p>“There’s no going back. I would use this every day.”</p><footer>Facility manager from a North American energy provider</footer></blockquote>
@@ -1078,6 +1081,7 @@
           <figure class="sheet__clip sheet__stage">
             <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/mazlan-recovery.mp4" poster="images/blackbird-screens/clips/mazlan-recovery.webp" width="360" height="782" muted loop playsinline preload="none"
                    aria-label="A worker reports a clear, slimy leak by Clarifier 2. Mazlan names it ferric chloride from the site drawings and says to neutralise it with soda ash. The worker corrects it: it's the polymer line. Mazlan withdraws the soda ash advice first, says it got it wrong because it trusted out-of-date drawings over her description, and apologises. It offers to correct the record or connect her with the shift supervisor or Ideagen support. She corrects it; the old values stay struck through. Mazlan then sends a report of the mistake to the Mazlan team, showing her what it says and that her name, the site and the location were left out"></video></div></div></div>
+            <figcaption>AI should own its mistakes.</figcaption>
           </figure>
         </template>
         <template class="bay__section" data-title="Building to Test">
@@ -1102,6 +1106,11 @@
             <li>Keep Mazlan helpful but honest about what it can’t do without a connection</li>
           </ul>
           <p>That last point is the same trust principle from Field Agents. An agent that says plainly what it can’t do earns more trust than one that fails and hides it. We experimented with small, off-grid vision models, but their performance wasn’t as good as with a network connection. So I decided that offline, Mazlan wouldn’t interpret images at all. It works only from what the worker says or types, checked against the policies and procedures saved to the device, and it tells the worker plainly that its suggestions are limited until they reconnect. Being clear, consistent and honest in moments like these turned what could have felt like a broken app into a service that behaves well in challenging conditions.</p>
+          <figure class="sheet__clip sheet__stage">
+            <div class="sheet__frame"><div class="sheet__device"><div class="sheet__phone"><video src="images/blackbird-screens/clips/offline-intake.mp4" poster="images/blackbird-screens/clips/offline-intake.webp" width="360" height="782" muted loop playsinline preload="none"
+                   aria-label="With no signal in the chemical building, a worker reports a dripping seal. Mazlan says it's working from what's on the phone and what it can't do offline. When she adds a photo, it says it can't read photos without a connection and keeps it for later. The draft is saved on the phone with a promise that it's safe and will send on its own. Back in range, a status capsule shows the two waiting items sending, then synced; the record gets its reference, and Mazlan reads the photo"></video></div></div></div>
+            <figcaption>Working without a connection.</figcaption>
+          </figure>
         </template>
         <template class="bay__section" data-title="Outcomes">
           <p>We had just finished the pilot when Ideagen announced a major reorganization. The company was shifting to an agentic operating model and cutting headcount. Blackbird is still on the roadmap, but it stalled after several key people on the project were let go or chose to leave.</p>

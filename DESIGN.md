@@ -296,6 +296,10 @@ his approval. Change a rule in place when he reverses it, and note the date.
 - **No image dumps or placeholder prose.** "don't just dump 33 images in there. I need to write the case study."
   (2026-11-28)
 - **Visuals open in a full screen view** (2026-12-04).
+- **A picture stays sharp at full screen.** Diagrams and anything with small text ship as SVG; photos and screenshots
+  ship with enough pixels to fill the full screen view on a high-resolution screen. "image gets blury when expanded.
+  Can you recapture it at a higher resolution or something?" [confirmed 2026-12-09] *Inferred why:* full screen is for
+  reading the detail, and blur there defeats it. (The Blackbird focus-areas diagram is an SVG for this reason.)
 - **A product film** shows what the product does, the AI above all: "It needs to showcase Groom Lake's AI features, in
   addition to giving a sense of the scope and quality of product work I did." It has rhythm (bursts of hard cuts and
   longer holds, no wipes), shows the product only, large in the frame, on flat backgrounds. "Right now our video feels

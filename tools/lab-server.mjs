@@ -383,6 +383,13 @@ globalThis.__XMAS_LOCAL_STORE = {
     e.v = Number(e.v) + 1; xmasData[key] = e; await xmasSave(); return e.v;
   },
 };
+const workApi = await import(path.join(ROOT, 'api', 'work.mjs'));
+async function workRoute(res, pathname) {   // /work/<id>: the page with that project's link-preview card (api/work.mjs)
+  const id = pathname.replace(/^\/work\/|\/$/g, '');
+  const response = await workApi.GET(new Request(`http://local/api/work?project=${encodeURIComponent(id)}`));
+  res.writeHead(response.status, { 'Content-Type': response.headers.get('content-type'), 'Cache-Control': 'no-store' });
+  res.end(await response.text());
+}
 const xmasApi = await import(path.join(ROOT, 'api', 'xmas.mjs'));
 async function xmasRoute(req, res) {
   const handler = xmasApi[req.method];
@@ -411,7 +418,7 @@ const server = createServer(async (req, res) => {
     else if (pathname === DOMINO || pathname.startsWith(`${DOMINO}/`)) await dominoApi(req, res, pathname);
     else if (pathname.startsWith(`${KALEIDO}/`)) await kaleidoApi(req, res, pathname);
     else if (pathname === '/api/xmas') await xmasRoute(req, res);
-    else if (/^\/work\/[^/.]+\/?$/.test(pathname)) await serveFile(req, res, '/work.html');   // a project's own address, as vercel.json rewrites it
+    else if (/^\/work\/[^/.]+\/?$/.test(pathname)) await workRoute(res, pathname);   // a project's own address, through its card's function, as vercel.json rewrites it
     else await serveFile(req, res, pathname);
   } catch (e) {
     console.error(e);

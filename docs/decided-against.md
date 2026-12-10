@@ -4,6 +4,15 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## The work-in-progress notice
+
+- **Date:** 2026-12-10
+- **The idea:** a Matte notice, "Work in progress", in the middle of the Work page as the first record arrived,
+  saying some case studies were unfinished, with a "Go boldly" key. Once a visit. It had been on the site since
+  2026-11-17.
+- **Outcome:** taken off the Work page (markup and script). The Card Lab's specimen of the notice stays.
+- **Why (Brian's):** asked for plainly: "Remove the work in progress disclaimer that pops up." No reason given.
+
 ## A distortion wave on Open project
 
 - **Date:** 2026-12-10

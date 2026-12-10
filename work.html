@@ -441,8 +441,10 @@
     .sheet__pack { display: contents; }
     @media (max-width: 600px) {
       :is(.sheet, .viewer) .sheet__scrub :is(.m-scrub__counter, .m-scrub__slot, .m-scrub__cap) { display: none; }
-      :is(.sheet, .viewer) .sheet__pack { order: 1; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: calc(var(--m-radius-key) + 4px);
-        background: linear-gradient(180deg, var(--m-body-hi), var(--m-body-lo)); box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-edge), var(--m-drop); }
+      :is(.sheet, .viewer) .sheet__scrub { gap: 6px; }   /* the keys and the pack close together (2026-12-10) */
+      /* the pack is cut like the keys beside it: their height, corners, cap and wall, so the row reads as one bank (2026-12-10) */
+      :is(.sheet, .viewer) .sheet__pack { order: 1; flex: 1; min-width: 0; box-sizing: border-box; height: 38px; margin-bottom: 3px; display: flex; align-items: center; gap: 10px; padding: 0 6px; border-radius: var(--m-radius-key);
+        background: linear-gradient(180deg, var(--m-key-hi), var(--m-key-lo)); box-shadow: 0 1px 0 var(--m-shine) inset, 0 0 0 1px var(--m-key-edge), 0 var(--m-key-depth) 0 var(--m-key-wall), var(--m-key-drop); }
       :is(.sheet, .viewer) .sheet__pack .m-scrub__reel { width: 26px; height: 26px; margin: 0; }
       :is(.sheet, .viewer) .sheet__pack .m-scrub__track { flex: 1; min-width: 0; height: 26px; margin: 0 -10px; padding: 0 16px; display: grid; place-items: center; cursor: ew-resize; }   /* the tape runs under the reels' rims, into the gaps */
       :is(.sheet, .viewer) .sheet__pack .m-scrub__track::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 2px; background: #553c2d; box-shadow: 0 1px 0 rgb(0 0 0 / calc(0.5 * var(--m-shade))); }   /* the tape, off the top of one pack and onto the other */
@@ -937,7 +939,7 @@
           <dl class="bay__specs">
             <div><dt class="mono">Role</dt><dd>Staff Product Designer (design lead)</dd></div>
             <div><dt class="mono">Team</dt><dd>2 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
-            <div><dt class="mono">Time</dt><dd>July–October 2026</dd></div>
+            <div><dt class="mono">Time</dt><dd>August–November 2026</dd></div>
           </dl>
         </div>
         <figure class="bay__media" data-film="images/blackbird-film.mp4" data-film-poster="images/blackbird-film-poster.webp" data-film-caption="Highlights from the NextGen EHS Mobile app."
@@ -959,7 +961,7 @@
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Staff Product Designer (design lead), working with the VP of Product for EHSQ</dd></div>
           <div><dt>Team</dt><dd>2 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
-          <div><dt>When</dt><dd>July–October 2026</dd></div>
+          <div><dt>When</dt><dd>August–November 2026</dd></div>
           <div><dt>Scope</dt><dd>Unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP</dd></div>
           <div><dt>What I made</dt><dd>A native iOS prototype built in Swift with Claude Code, and an iOS extension of the Praxis design system</dd></div>
           <div><dt>Status</dt><dd>Piloted with customers, then paused when Ideagen reorganized</dd></div>
@@ -970,7 +972,7 @@
           <p>Ideagen grew through acquisition, so its products were built separately, never meant to fit together. Three of them served frontline EHS workers on mobile, and each had its own team, customers, roadmap, and opinions about how the work should be done.</p>
           <p>None of their mobile apps was a complete solution. EHSQ Enterprise’s app supported only basic use cases from the web product (record creation, limited search), and Workforce Safety and ProcessMAP had gaps of their own. For Enterprise, mobile had always been an afterthought, a box to check instead of something worth investing in. But our customers’ workers carried phones all day, competitors were investing heavily in mobile, and users expected the same speed and polish they got from every other app on their phone.</p>
           <blockquote class="sheet__pull"><p>In UX, your competition isn’t only your competitors. It’s every piece of software your users touch in a day.</p></blockquote>
-          <p>There was a business case too. Three apps meant three teams solving the same problems three different ways. In July 2026, as our redesign of the <a href="work.html#groom-lake">EHSQ Enterprise web app</a> got under way, I was asked to lead the project to bring them under one roof. I led Blackbird alongside Groom Lake for the next four months, through Groom Lake’s design and then its build.</p>
+          <p>There was a business case too. Three apps meant three teams solving the same problems three different ways. In August 2026, as our redesign of the <a href="work.html#groom-lake">EHSQ Enterprise web app</a> got under way, I was asked to lead the project to bring them under one roof. I led Blackbird alongside Groom Lake for the next four months, through Groom Lake’s design and then its build.</p>
         </template>
         <template class="bay__section" data-title="The Map">
           <p class="sheet__ask">What can a phone do that a desk can’t?</p>
@@ -1141,8 +1143,8 @@
           </dl>
           <dl class="bay__specs">
             <div><dt class="mono">Role</dt><dd>Staff Product Designer (design lead)</dd></div>
-            <div><dt class="mono">Team</dt><dd>Me and the Director of Product</dd></div>
-            <div><dt class="mono">Time</dt><dd>February–June 2026 · live in October</dd></div>
+            <div><dt class="mono">Team</dt><dd>Director of Product, Director of Solutions Engineering, Application Engineers, SMEs</dd></div>
+            <div><dt class="mono">Time</dt><dd>February–June 2026</dd></div>
           </dl>
         </div>
         <figure class="bay__media" data-wall="images/mazlan-wall/" data-count="21" data-clips="all" data-tilt="56" data-turn="40" data-focus data-hd
@@ -1154,12 +1156,12 @@
         </figure>
         <dl class="fields">
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led the 0-1 design of an agentic configuration tool that lets customers learn their own configuration and request changes in plain language, with a person approving every spec. I embedded with our professional services organization to learn the intricacies of setting up an enterprise build, and worked with the Director of Product to envision a new way of working that would scale as our business grew.</dd></div>
-          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Benchmark configuration tasks fell from ~3 hours to ~20 minutes, without losing an ounce of capability</li><li>40+ customers live with the service</li><li>Support requests related to configuration declining week over week since release</li></ul></dd></div>
+          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Change requests reach UAT in 4 days on average, down from 26</li><li>Benchmark configuration tasks fell from ~3 hours to ~20 minutes</li><li>Named by Verdantix’s 2026 Green Quadrant as one of only two natural-language configuration tools across 23 EHS vendors</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section, as for Groom Lake: pressing the picture opens it -->
         <template class="bay__facts">
           <div><dt>Role</dt><dd>Staff Product Designer (design lead), sole designer on the project</dd></div>
-          <div><dt>Team</dt><dd>Me and the Director of Product, with Application Engineering on the autonomy rules</dd></div>
+          <div><dt>Team</dt><dd>Director of Product, Director of Solutions Engineering, Application Engineers, SMEs</dd></div>
           <div><dt>When</dt><dd>February–June 2026</dd></div>
           <div><dt>Scope</dt><dd>Agentic configuration for Ideagen EHSQ Enterprise, for customer administrators and Ideagen staff</dd></div>
           <div><dt>What I made</dt><dd>The product experience for Mazlan Builder</dd></div>
@@ -1310,13 +1312,6 @@
     <div class="viewer__stage" tabindex="-1" autofocus></div>   <!-- the viewer's focus as it opens, so the Close key doesn't show its ring -->
   </dialog>
   <div class="sheet-cue matte" id="sheet-cue" popover="manual" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3.5 2.5 7 6 10.5"/><path d="M2.5 7h7a4 4 0 0 1 0 8H8" transform="translate(0 -1.5)"/></svg></div>
-  <!-- The site is still being built: a Matte notice (matte.css) comes up in the middle of the screen as the first record arrives -->
-  <dialog class="m-dialog m-notice m-panel m-panel--col matte" id="wip" tabindex="-1" aria-labelledby="wip-title" aria-describedby="wip-words">
-    <div class="m-notice__cap"><h2 class="m-title" id="wip-title">Work in progress</h2><svg class="m-notice__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg></div>
-    <div class="m-notice__body"><p class="m-prose" id="wip-words">This portfolio is still being built. Some case studies are unfinished, and a few sections hold placeholders for now.</p></div>
-    <span class="m-seam"></span>
-    <div class="m-notice__foot"><button class="m-key m-key--lg" type="button" id="wip-close">Go boldly</button></div>
-  </dialog>
   <!-- The page ends on a bison galloping in type (bison.js, the Bison Lab's drawing) -->
   <div class="home page page--foot">
     <figure class="bison-run m-panel m-panel--col matte">
@@ -2686,27 +2681,6 @@
         if (bay && bay.querySelector('.bay__open')) { fill(bay); show(true); }
         else history.replaceState(null, '', '/work.html' + location.search);
       }
-    })();
-
-    /* ---- The work-in-progress notice: it comes up as the first record arrives (with the project section, once the board
-       has settled) and holds the page until it is put away: its key, Escape, or a click beside it. Once a visit. ---- */
-    (function () {
-      const note = document.getElementById('wip');
-      if (!note || !note.showModal) return;
-      try { if (sessionStorage.getItem('wip-closed') === '1') return; } catch (e) { /* show it every time */ }
-      let wired = false;
-      const sheet = document.getElementById('sheet');
-      const show = () => {
-        if (note.open) return;
-        if (sheet && sheet.open) { sheet.addEventListener('close', show, { once: true }); return; }   // arrived at a project's address: it waits until the sheet is put away
-        note.showModal(); note.focus();
-        if (!wired && window.Matte) { wired = true; Matte.init(note); }   // once it has a size: its key's iron filings, as on any Matte key
-      };   // focus on the dialog, not its key: no ring until the reader tabs
-      if (document.documentElement.classList.contains('is-arrived')) show();
-      else document.addEventListener('recordarrive', show, { once: true });
-      document.getElementById('wip-close').addEventListener('click', () => note.close());
-      note.addEventListener('click', e => { if (e.target === note) note.close(); });   // the backdrop
-      note.addEventListener('close', () => { try { sessionStorage.setItem('wip-closed', '1'); } catch (e) { /* it comes back next time */ } });
     })();
   </script>
 </body>

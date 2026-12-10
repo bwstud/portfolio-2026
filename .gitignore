@@ -27,7 +27,11 @@ experiments/lighting-lab/scenes/.live-tmp.glb
 
 # Local agent tooling (skills installed per machine, Impeccable triage)
 .agents/
-.claude/
+# .claude/ stays local, except the committee-review skill, which both Macs share
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/committee-review/
 .impeccable/
 skills-lock.json
 

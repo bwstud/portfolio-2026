@@ -4,6 +4,26 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## A distortion wave on Open project
+
+- **Date:** 2026-12-10
+- **The idea:** after Distortion waves (libraries.dev/waves, MIT), a wave of light in white, gold and pale yellow,
+  running right to left as Open project is pressed, ahead of the project sheet sliding in, with no delay. Tried in two
+  sizes:
+  - **On the key alone:** the key cut into 3px upright strips that swelled and shifted like a lens as a band of light
+    crossed it (`key-wave.js`, with a tuner in the Button Lab). At 160 × 36 px it looked nothing like the demo, whose
+    wave is wider than the whole key: no blur, no colour split, and a hard column of light that burned to white on
+    vermilion.
+  - **Across the page:** a curved front, centred on the key's height, ran ahead of the sheet. Under it the live page
+    was bent as if through thick glass (magnified, softened, colours split); a wake of blur trailed back to the sheet;
+    a soft light with fine sparks rode on the front; and the sheet's leading edge kept a gold glow, fading over about
+    2.6 s (`page-wave.js`, backdrop filters over the live page, the bend Chromium only, with an Opening wave bench in
+    the Button Lab running the real Work page in a frame).
+- **Outcome:** neither went on the site. Both were taken out of the Work page and the Button Lab, and moved to
+  `experiments/alternatives/key-wave/` and `experiments/alternatives/opening-wave/` (kept, not deployed).
+- **Why (Brian's):** the key version: "Our version doesn't look nearly as good as the demo." The page version: "I don't
+  like it." Then: "Take the key wave out too."
+
 ## A How I Work page
 
 - **Date:** 2026-12-08

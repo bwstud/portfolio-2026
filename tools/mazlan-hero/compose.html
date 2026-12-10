@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mazlan Builder intro film</title>
+<!--
+  The Mazlan Builder intro film, for the top of its project sheet on the Work page: the case study's moments, recorded
+  from the coded prototype (record-ai.mjs, cut into src/ by cut-ai.sh). Emily, an administrator, asks how a module is set
+  up today and Mazlan reads it to her; she asks for a change in plain words and answers its questions as the
+  requirements fill in; a burst through the spec it writes, which is read down; then Priya, an application engineer,
+  picks the request up: Mazlan traces what it reaches, she makes the change in Build, Mazlan's own tests catch a real
+  problem and it fixes it, and the change goes to Test, where it waits on Emily's sign-off. No cursor, no captions.
+  Built as the Groom Lake film is (tools/groom-hero/compose.html): every shot is a recording placed on the 1920 × 1200
+  stage with keyframes (time, centre x/y, scale, opacity, and how its move eases); hard cuts, a burst of half-second
+  shots, and one long breath. Light and dark mix, on flat stages.
+  Open it to watch it play (?t=12 holds a moment); render.mjs steps it frame by frame; assemble.sh makes the site's file.
+-->
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1200px; overflow: hidden; background: #0c0e12; }
+  /* flat stages: a gradient this dark has only a handful of 8-bit shades in it, and in video each one shows as a ring */
+  #bg-light { position: absolute; inset: 0; background: #e8ebef; }
+  #bg-dark { position: absolute; inset: 0; background: #0e1116; }
+  .layer { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform, opacity; border-radius: var(--r, 14px); overflow: hidden; }
+  .layer video { display: block; width: 100%; height: auto; }
+  .layer.dark { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 30px 80px rgb(0 0 0 / 0.55), 0 8px 24px rgb(0 0 0 / 0.35); }
+  .layer.light { box-shadow: 0 0 0 1px rgb(20 30 50 / 0.06), 0 28px 70px rgb(20 30 50 / 0.16), 0 6px 18px rgb(20 30 50 / 0.08); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg-dark"></div>
+  <div id="bg-light"></div>
+  <div id="layers"></div>
+</div>
+<script>
+const D = 30;   // seconds; it starts and ends on the empty stage, so it loops without a seam
+window.D = D;   // render.mjs reads the length from here
+
+// the curves: entries settle long and soft, exits leave gently, camera moves are even on both ends
+const E = {
+  out: p => 1 - Math.pow(1 - p, 4),
+  in: p => p * p * p,
+  inout: p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  lin: p => p,
+};
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+// a layer: a recording (src/<id>.mp4), its width on the stage, a look (dark | light), and keyframes
+// [t, x, y, scale, opacity, ease-into-this-key]. Before the first key and after the last it is hidden. It plays from
+// its start at its first key.
+const L = [];
+function layer(id, w, look, keys, opts = {}) { L.push({ id, w, look, keys, ...opts }); }
+// a hard cut: on at full opacity from its first key to its last, drifting the while, so even a short shot moves
+const cut = (id, w, look, t0, t1, a, b, opts = {}) =>
+  layer(id, w, look, [[t0, a[0], a[1], a[2], 1], [t1, b[0], b[1], b[2], 1, 'lin']], opts);
+const burst = (t0, len, look, shots) => shots.forEach(([id, w, a, b], i) => cut(id, w, look, t0 + i * len, t0 + (i + 1) * len, a, b, { z: 5 }));
+
+// 1 · Asking (0.2–6.2, light): Emily asks how a module is set up today; Mazlan says what it is reading, the snapshot
+// fills the panel, and it offers where to go next
+layer('ask-type', 1500, 'light', [[0.2, 960, 620, 0.98, 0], [0.9, 960, 604, 1, 1, 'out'], [2.4, 960, 596, 1.03, 1, 'lin']]);
+cut('ask-read', 1700, 'light', 2.4, 4.8, [960, 600, 1], [840, 610, 1.08]);
+cut('ask-snap', 1000, 'light', 4.8, 6.2, [960, 610, 1], [960, 594, 1.03]);
+
+// 2 · A change in plain words (6.2–12.2, dark): the request, Mazlan's reading of what it drags with it and its
+// question, a suggested answer chosen, then the requirements filling in beside the chat
+cut('change-ask', 1080, 'dark', 6.2, 8.0, [960, 610, 1], [960, 590, 1.03]);
+cut('change-pick', 1080, 'dark', 8.0, 9.4, [960, 600, 1], [960, 596, 1.03]);
+cut('change-reqs', 1700, 'dark', 9.4, 12.2, [960, 600, 1], [800, 640, 1.1]);
+
+// 3 · Burst (12.2–14.0, light): the form as it will look, the new question answered, the gates a change passes
+// through, and the spec's summary
+burst(12.2, 0.45, 'light', [
+  ['spec-form', 900, [960, 640, 1], [960, 560, 1]],
+  ['spec-pick', 1500, [960, 600, 1], [930, 600, 1.03]],
+  ['spec-gate', 900, [960, 620, 1], [960, 580, 1.02]],
+  ['spec-sum', 1300, [960, 600, 1], [990, 600, 1.03]],
+]);
+
+// 4 · The spec, read down (14.0–16.6, light): the one long breath
+cut('spec-read', 760, 'light', 14.0, 16.6, [960, 620, 1], [960, 580, 1.04]);
+
+// 5 · The engineer (16.6–30, dark): Priya picks the request up and Mazlan traces what it reaches; the dependency map,
+// with its two flagged dependents; the change made in Build; the change set applied; Mazlan's own test catching a
+// vacant role; the suite passing; and the change in Test, waiting on Emily. Then the stage empties for the loop.
+cut('eng-trace', 1700, 'dark', 16.6, 18.4, [960, 600, 1], [960, 600, 1.04]);
+cut('eng-map', 1200, 'dark', 18.4, 20.6, [960, 600, 1], [860, 610, 1.1]);
+cut('eng-make', 1000, 'dark', 20.6, 22.0, [960, 620, 1], [960, 590, 1.03]);
+cut('eng-apply', 1200, 'dark', 22.0, 23.4, [960, 600, 1], [960, 600, 1.04]);
+cut('eng-fail', 1300, 'dark', 23.4, 25.4, [960, 600, 1], [990, 596, 1.06]);
+cut('eng-fix', 1500, 'dark', 25.4, 26.8, [960, 600, 1], [930, 600, 1.04]);
+// the end: the path to production, Build and Test done, UAT waiting on Emily; leaning in on it, then leaving
+layer('eng-end', 1700, 'dark', [[26.8, 960, 600, 1, 1], [29.0, 1150, 595, 1.22, 1, 'inout'], [29.8, 1165, 594, 1.24, 0, 'in']]);
+
+// the stage is light, by hard cuts, for the light passages; the film ends on the dark stage, so the first one fades
+// up from it as the first shot comes in, and the loop has no flash
+const lightAt = t => (t < 6.2 ? E.out(clamp((t - 0.2) / 0.7)) : t >= 12.2 && t < 16.6 ? 1 : 0);
+
+// build the layers
+const box = document.getElementById('layers');
+for (const l of L) {
+  const el = document.createElement('div'); el.className = 'layer ' + l.look;
+  const v = document.createElement('video'); v.src = 'src/' + l.id + '.mp4'; v.muted = true; v.preload = 'auto'; v.playsInline = true;
+  el.append(v); l.v = v;
+  el.style.width = l.w + 'px'; el.style.zIndex = l.z || 0;
+  box.append(el); l.el = el;
+}
+window.ready = Promise.all(L.map(l => new Promise(r => (l.v.readyState >= 2 ? r() : l.v.addEventListener('loadeddata', r, { once: true })))
+  .then(() => { l.h = l.w * l.v.videoHeight / l.v.videoWidth; })));
+// a recording on show is moved to the film's time; render() resolves once every one of them shows that frame
+const seek = (v, s) => new Promise(r => {
+  s = Math.min(Math.max(0, s), (v.duration || 0) - 0.001);
+  if (Math.abs(v.currentTime - s) < 0.0005) return r();
+  v.addEventListener('seeked', () => {
+    let done = false; const fin = () => { if (!done) { done = true; r(); } };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(fin);
+    setTimeout(fin, 120);
+  }, { once: true });
+  v.currentTime = s;
+});
+
+function at(l, t) {
+  const k = l.keys;
+  if (t < k[0][0] || t >= k[k.length - 1][0]) return null;   // the last key is exclusive, so a hard cut never shows both shots
+  for (let i = 1; i < k.length; i++) {
+    if (t <= k[i][0]) {
+      const a = k[i - 1], b = k[i], p = E[b[5] || 'inout'](clamp((t - a[0]) / (b[0] - a[0])));
+      return [1, 2, 3, 4].map(j => a[j] + (b[j] - a[j]) * p);
+    }
+  }
+  return k[k.length - 1].slice(1, 5);
+}
+
+window.render = t => {
+  t = ((t % D) + D) % D;
+  const seeks = [];
+  document.getElementById('bg-light').style.opacity = lightAt(t);
+  // a slow, constant drift of the whole camera, a few pixels, so nothing ever sits dead still
+  document.getElementById('layers').style.transform = `translate(${Math.sin(t * 0.21) * 10}px, ${Math.cos(t * 0.17) * 8}px)`;
+  for (const l of L) {
+    const s = at(l, t);
+    if (!s || s[3] <= 0.001) { l.el.style.visibility = 'hidden'; continue; }
+    const [x, y, sc, o] = s;
+    l.el.style.visibility = 'visible';
+    l.el.style.opacity = o;
+    l.el.style.transform = `translate(${x - l.w / 2}px, ${y - l.h / 2}px) scale(${sc})`;
+    seeks.push(seek(l.v, t - l.keys[0][0]));
+  }
+  return Promise.all(seeks);
+};
+
+// open it in a browser to watch: it plays on the page's clock (?t=12 holds a moment)
+const q = new URLSearchParams(location.search);
+window.ready.then(() => {
+  if (q.has('render')) return;
+  if (q.has('t')) return render(parseFloat(q.get('t')));
+  const t0 = performance.now(); let busy = false;
+  const tick = now => { if (!busy) { busy = true; render((now - t0) / 1000).then(() => (busy = false)); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

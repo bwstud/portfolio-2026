@@ -14,7 +14,7 @@
 
 ## Who he is
 
-Brian is a Staff Product Designer with 11 years of experience. He leads product experience for Ideagen's environment, health, safety and quality software, managing two designers while staying hands-on. He has spent his career where mistakes are expensive (legal research, autonomous driving, workplace safety), and that's where he wants to stay: he is looking for Staff, Principal, or Head of Design roles in high-consequence industries. With AI changing what we build, he's having more fun than ever. He works hard, thinks deeply, and fidgets a lot.
+Brian is a Staff Product Designer with 11 years of experience. He leads product experience for Ideagen's environment, health, safety and quality software, managing two designers while staying hands-on. He has spent his career where mistakes are expensive (legal research, autonomous driving, workplace safety), and that's where he wants to stay: he is looking for Staff or Principal roles in high-consequence industries. With AI changing what we build, he's having more fun than ever. He works hard, thinks deeply, and fidgets a lot.
 
 ## Experience
 
@@ -73,14 +73,14 @@ The three projects on the Work page, all at Ideagen, on its environment, health,
 - Problem: legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.
 - Theory: deals weren't being lost on capability but in the demo. If the product looked and felt as capable as it was, and put AI where it saved real work, it would win those deals back without making loyal users relearn it.
 - What he did: led a down-to-the-studs redesign, creating an agent-first design system (Praxis), modernizing core features and developing agentic experiences. Taught his team to work in code and shipped to production during implementation.
-- Outcomes: deals lost with UX flagged as a reason fell from 41% of losses to 17%; System Usability Scale up 18 points, from 52 to 70; time to get a record into the system fell from 7 minutes to 3; Praxis was adopted immediately by four other products and later became the foundation of Nexus, Ideagen's official product design system. In the opt-in beta, 82% of users stayed on the new UI for at least a week. Filters cut the time to reach a target result from 27 seconds to 14. An accessibility red team from outside the project flagged nine minor items.
+- Outcomes: deals lost with UX flagged as a reason fell from 41% of losses to 17%; System Usability Scale up 18 points, from 52 to 70; time to get a record into the system fell from 7 minutes to 3; Praxis was adopted immediately by four other products and later became the foundation of Nexus, Ideagen's official product design system. Twenty-six customer organizations joined the opt-in beta, and in its first six weeks 82% of users stayed on the new UI for at least a week. Filters cut the time to reach a target result from 27 seconds to 14. An accessibility red team from outside the project flagged nine minor items.
 - Focus: platform redesign, agentic design systems, pervasive AI.
 
 ### Blackbird: Putting AI in the Field
 
 - Role: Staff Product Designer (design lead), working with the VP of Product for EHSQ.
 - Team: 2 designers, 6 PMs, the Director of Mobile Engineering, and subject-matter experts.
-- Time: July to October 2026. Status: piloted with customers, then paused when Ideagen reorganized.
+- Time: August to November 2026. Status: piloted with customers, then paused when Ideagen reorganized.
 - Scope: unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP.
 - Problem: Ideagen had three mobile apps for EHS, built separately and never designed to fit together. None were a complete solution, and none were ready for AI.
 - Theory: a phone can do what a desk can't: be there when something happens. One app built around capturing the moment, with an agent that shows its work, would get better data from frontline workers than three apps ever had.
@@ -91,13 +91,13 @@ The three projects on the Work page, all at Ideagen, on its environment, health,
 ### Mazlan Builder: Safely Speeding up Configuration
 
 - Role: Staff Product Designer (design lead), sole designer on the project.
-- Team: Brian and the Director of Product, with Application Engineering on the autonomy rules.
+- Team: the Director of Product, the Director of Solutions Engineering, Application Engineers, and subject-matter experts.
 - Time: February to June 2026. Status: beta in August, live with customers since October 2026.
 - Scope: agentic configuration for Ideagen EHSQ Enterprise, for customer administrators and Ideagen staff.
 - Problem: low-code software is supposed to be easy, but "low" was doing a lot of heavy lifting. By hours spent, configuration was the largest kind of work Ideagen did, and the hands-on service model was becoming untenable as the business grew.
 - Theory: configuration wasn't slow because changes were hard, but because only a handful of experts could read the system. An agent can read it for everyone. If customers could describe a change in their own words, and nothing changed without a spec a person approved, they could have self-service without the risk.
 - What he did: led the 0-1 design of an agentic configuration tool that lets customers learn their own configuration and request changes in plain language, with a person approving every spec. Embedded with professional services to learn how enterprise builds are set up, and worked with the Director of Product on a way of working that scales.
-- Outcomes: benchmark configuration tasks fell from about 3 hours to about 20 minutes without losing capability; 40+ customers live with the service; configuration-related support requests declining week over week since release.
+- Outcomes: change requests reach UAT in 4 days on average, down from 26; benchmark configuration tasks fell from about 3 hours to about 20 minutes; named by Verdantix's 2026 Green Quadrant as one of only two natural-language configuration tools across 23 EHS vendors.
 - Focus: agent experience patterns, autonomy levels, judgment gates.
 
 ## Tools and practice

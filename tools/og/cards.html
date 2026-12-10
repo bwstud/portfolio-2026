@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- The link-preview cards (images/og/*.png), drawn at 1200 × 630 in the site's own paint and type and screenshotted by
+     tools/og/render.py. ?card=site | groom-lake | blackbird | mazlan-builder. Local only (tools/ isn't deployed). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="matte-page.css">
+  <link rel="stylesheet" href="matte.css">
+  <style>
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body::before { display: none; }   /* the rail's hairline, from the page's own chrome */
+    body { background: var(--ground) var(--page-speckle); color: var(--fg); }
+    /* the record's grid: 12 columns, 4 for the words and 8 for the picture, a 24px gutter, 56px margins */
+    .card { box-sizing: border-box; width: 1200px; height: 630px; padding: 56px; display: grid;
+      grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
+    .words { grid-column: 1 / span 4; display: flex; flex-direction: column; min-width: 0; }
+    .name { margin: 0; font: 600 54px/1.02 var(--font-display); letter-spacing: -0.01em; }
+    .title { margin: 18px 0 0; font: 400 26px/1.25 var(--font-sans); color: var(--muted); }
+    .by { margin-top: auto; display: flex; align-items: center; gap: 12px; font: 400 15px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .by .m-led { flex: none; }
+    /* the picture in a recessed window, as the site's figures sit */
+    .window { grid-column: 5 / span 8; align-self: center; aspect-ratio: 1512 / 950; border-radius: 10px; overflow: hidden; background: #0c0e12;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.55) inset, 0 0 0 1px var(--line), 0 1px 0 rgb(255 255 255 / 0.05); }
+    .window img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    /* the site's card: the tagline as the front page says it */
+    .card--site .words { grid-column: 1 / span 12; justify-content: space-between; }
+    .card--site .name { font-size: 40px; }
+    .tag { margin: 0; font: 600 64px/1.08 var(--font-display); letter-spacing: -0.015em; }
+    .tag span { display: block; }
+    .tag span:last-child { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main id="card"></main>
+  <script>
+    const CARDS = {
+      'groom-lake': { name: 'Groom Lake', title: 'Refurbishing a Flagship', image: 'images/groom-lake-hero-poster.webp?v=3' },
+      blackbird: { name: 'Blackbird', title: 'Putting AI in the Field', image: 'images/blackbird-film-poster.webp' },
+      'mazlan-builder': { name: 'Mazlan Builder', title: 'Safely Speeding up Configuration', image: 'images/mazlan-builder-1200.webp' },   // the chat with its Requirements artifact open (2026-12-10: not the dependency map)
+    };
+    const id = new URLSearchParams(location.search).get('card') || 'site';
+    const el = document.getElementById('card');
+    const c = CARDS[id];
+    if (c) {
+      el.className = 'card matte';
+      el.innerHTML = `<div class="words"><h1 class="name"></h1><p class="title"></p>
+        <p class="by"><span class="m-led is-on"></span>Brian Studwell</p></div>
+        <div class="window"><img alt=""></div>`;
+      el.querySelector('.name').textContent = c.name;
+      el.querySelector('.title').textContent = c.title;
+      el.querySelector('img').src = c.image;
+    } else {
+      el.className = 'card card--site matte';
+      el.innerHTML = `<div class="words"><h1 class="name">Brian Studwell</h1>
+        <p class="tag"><span>Agents do the work.</span><span>People own the outcome.</span><span>I design the space in between.</span></p></div>`;
+    }
+  </script>
+</body>
+</html>

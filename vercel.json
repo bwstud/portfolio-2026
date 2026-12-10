@@ -25,7 +25,16 @@
   "rewrites": [
     {
       "source": "/work/:project",
-      "destination": "/work.html"
+      "destination": "/api/work?project=:project"
+    },
+    {
+      "source": "/work/:project/",
+      "destination": "/api/work?project=:project"
     }
-  ]
+  ],
+  "functions": {
+    "api/work.mjs": {
+      "includeFiles": "work.html"
+    }
+  }
 }

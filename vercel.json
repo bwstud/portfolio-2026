@@ -26,6 +26,10 @@
     {
       "source": "/work/:project",
       "destination": "/api/work?project=:project"
+    },
+    {
+      "source": "/work/:project/",
+      "destination": "/api/work?project=:project"
     }
   ],
   "functions": {

@@ -24,7 +24,7 @@ test('a project gets its own title, description, image and address, each once', 
   const out = withPreview(head, 'blackbird');
   const p = PROJECTS.blackbird;
   assert.equal(p.title, 'Blackbird: Putting AI in the Field · Brian Studwell');
-  assert.ok(out.includes(`<title>${esc(p.title)}</title>`));
+  assert.ok(out.includes('<title>Work · Brian Studwell</title>'));   // the tab keeps the page's own title: the script never resets it
   assert.equal(count(out, `content="${esc(p.title)}"`), 2);   // og:title, twitter:title
   assert.equal(count(out, `content="${esc(p.description)}"`), 3);   // description, og, twitter
   assert.equal(count(out, 'content="https://brianwstudwell.com/images/og/blackbird.png"'), 2);
@@ -51,6 +51,19 @@ test('GET serves the page with the project card, a trailing slash allowed', asyn
   assert.match(res.headers.get('content-type'), /text\/html/);
   const html = await res.text();
   assert.ok(html.includes('content="Blackbird: Putting AI in the Field · Brian Studwell"'));
+});
+
+test('HEAD is answered as GET is (link checkers and some unfurlers probe with it)', async () => {
+  const { HEAD } = await import('../api/work.mjs');
+  assert.equal(typeof HEAD, 'function');
+  const res = await HEAD(new Request('http://localhost/api/work?project=groom-lake', { method: 'HEAD' }));
+  assert.equal(res.status, 200);
+});
+
+test('vercel.json routes a project address with or without a trailing slash', async () => {
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const sources = config.rewrites.filter(r => r.destination === '/api/work?project=:project').map(r => r.source);
+  assert.deepEqual(sources.sort(), ['/work/:project', '/work/:project/']);
 });
 
 test("work.html's real head carries every tag the swap needs", async () => {

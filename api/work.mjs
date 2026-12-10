@@ -37,8 +37,8 @@ function setMeta(html, attr, key, value) {
 export function withPreview(html, id) {
   const p = Object.hasOwn(PROJECTS, id) ? PROJECTS[id] : null;
   if (!p) return html;
-  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(p.title)}</title>`);
-  out = setMeta(out, 'name', 'description', p.description);
+  // <title> stays the page's own: it is the visitor's tab, and the script never resets it as a project is closed
+  let out = setMeta(html, 'name', 'description', p.description);
   for (const [key, value] of [['og:title', p.title], ['og:description', p.description], ['og:url', p.url], ['og:image', p.image], ['og:image:alt', p.alt]])
     out = setMeta(out, 'property', key, value);
   for (const [key, value] of [['twitter:title', p.title], ['twitter:description', p.description], ['twitter:image', p.image]])
@@ -56,3 +56,4 @@ export async function GET(request) {
     },
   });
 }
+export const HEAD = GET;   // link checkers and some unfurlers probe with HEAD; the static rewrite answered it

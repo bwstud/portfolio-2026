@@ -36,8 +36,9 @@ who he is or what the project achieved.
   design system page: `og:title`, `og:description`, `og:image` (absolute URL on brianwstudwell.com), `og:url`,
   `og:type`, `twitter:card` = `summary_large_image`, and `og:image:alt`.
 - **The function** (`api/work.mjs`, no npm packages, like `api/xmas.mjs`): reads the project id, fetches
-  `work.html` from the site itself, replaces the title, description, image, image alt and URL tags with that
-  project's, and returns it with a short CDN cache. An unknown id gets the page unchanged. `vercel.json`'s rewrite
+  `work.html` from the site itself, replaces the description, image, image alt and URL tags (meta and Open Graph/Twitter
+  title) with that project's, and returns it with a short CDN cache. The page's `<title>` stays the Work page's: it is
+  the visitor's tab, and the page's script doesn't reset it when a project closes (final review, 2026-12-10). An unknown id gets the page unchanged. `vercel.json`'s rewrite
   for `/work/:project` points at the function instead of `work.html`.
 - **What each card says** (approved 2026-12-10: a short description, not an outcome):
   - Site: "Brian Studwell" / the tagline "Agents do the work. People own the outcome. I design the space in between."

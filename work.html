@@ -267,9 +267,6 @@
     /* the footer: once the last record's cards are in, its column heads and links slide in from the left like the tags,
        60ms apart down each column, the second column a step behind the first (the script sets --f and adds .is-in) */
     @media (prefers-reduced-motion: no-preference) {
-      .has-reveal .endfoot .foot h2, .has-reveal .endfoot .foot li { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--f, 0) * 60ms) both paused; }
-      .has-reveal .endfoot .foot.is-in h2, .has-reveal .endfoot .foot.is-in li { animation-play-state: running; }
-      .has-reveal .endfoot .foot.is-shown h2, .has-reveal .endfoot .foot.is-shown li { animation: none; }
     }
       .bay__meta > li:nth-child(2) { --k: 1; } .bay__meta > li:nth-child(3) { --k: 2; } .bay__meta > li:nth-child(4) { --k: 3; }
     }
@@ -709,6 +706,7 @@
       <a class="chip" href="bio.html"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Bio</a>
       <a class="chip" href="experiments/"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg>Experiments</a>
       <a class="chip" href="https://www.linkedin.com/in/bwstudwell" target="_blank" rel="noopener"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
+      <a class="chip" href="mailto:bwstudwell@gmail.com"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a>
       <a class="chip" href="llms.txt" download="brian.md" title="Download a Markdown summary to give to your agent"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>brian.md</a>
       <div class="dropdown dropdown--controls">
         <button class="dropdown__toggle chip" aria-expanded="false" aria-controls="controls-menu" aria-label="Controls">
@@ -1203,10 +1201,15 @@
         </template>
         <template class="bay__section" data-title="Learning the System">
           <p class="sheet__ask">How do we help customers learn what questions to ask?</p>
-          <p>There was a very human flaw in the plan. No one had ever worked this way. Customers didn’t necessarily <em>like</em> how configuration was done, but they understood the process. It’s easier for people to have a question and say, “Bill knows this stuff. I’ll go ask him,” than it is to work with the raw material long enough to really understand it. Our audience was serious and risk-averse; chatbots had a bad reputation, and in their world a mistake can mean a long legal dispute, an injury or a death. Even if we gave them the tool, would they know what to ask for?</p>
+          <p>There was a very human flaw in the plan. No one had ever worked this way. Customers didn’t necessarily <em>like</em> how configuration was done, but they understood the process. It’s easier for people to have a question and say, “Bill knows this stuff. I’ll go ask him,” than it is to work with the raw material long enough to really understand it. Our audience was serious and risk-averse; chatbots had a bad reputation, and in their world a mistake can mean a long legal dispute, an injury or a death. Even if we gave them the tool, would they use it? And would they know what to ask for?</p>
           <blockquote class="sheet__pull"><p>“Bill knows this stuff. I’ll go ask him.”</p></blockquote>
           <p>Part of a Technical Account Manager’s job is helping customers understand how their system works, what they actually want, and how to ask for it. We needed to build some of that hand-holding into the agent, so I decided the way into Builder would be understanding a configuration, not changing it. Builder reads a module’s definition as it exists in that customer’s environment and answers questions about its fields, rules, workflow and assignments. Nobody studies the underpinnings of their subscription for fun. But they do ask what happens when a near miss involving a fleet vehicle is submitted; they do ask for diagrams of how the system works, and they do build internal knowledge bases that promptly go out of date.</p>
-          <p>So the first thing people could do in Builder was ask. Who gets assigned the work at every step of this workflow? Who’s allowed to reopen a task? How many fields are in this module right now? Mazlan answers from the customer’s live configuration, not from documentation that may be out of date. Asking was the on-ramp. People learned what Mazlan could see, and checked it against what they already knew, before they ever asked it to change something. As an admin at a global aviation services company told me, “This is brilliant. I’m tired of getting spoon-fed details about our modules. The picture is much clearer.”</p>
+          <p>So the first thing people could do in Builder was ask. Who gets assigned the work at every step of this workflow? Who’s allowed to reopen a task? How many fields are in this module right now? Mazlan answers from the customer’s live configuration, not from documentation that may be out of date. Asking was the on-ramp. People learned what Mazlan could see, and checked it against what they already knew, before they ever asked it to change something, and without waiting on anyone. As an admin at a global aviation services company told me, “This is brilliant. I’m tired of getting spoon-fed details about our modules. The picture is much clearer.”</p>
+          <figure class="sheet__clip">
+            <video src="images/mazlan-builder-ask.mp4" poster="images/mazlan-builder-ask-poster.webp" width="1512" height="950"
+                   muted loop playsinline preload="none"
+                   aria-label="Asking Mazlan Builder about a configuration: from a new chat, the administrator types “Show me how the Nonconformance module is configured today”. Mazlan reads the module and a snapshot fills the panel beside the chat: its reference modules, roles, 1,148 fields across 22 levels, a five-step workflow and its rules. She then asks “Where do notifications currently go?” and Mazlan lists the eight active notification rules by what sets them off, with who receives each, and two things worth knowing before changing them: recipients resolve when a notification is sent, and a rule addressed to an empty field sends nothing and logs no failure. Last she asks “How is the NCR workflow set up?” and Mazlan draws the workflow as a process diagram in the panel; she opens it from the Artefacts page, where it is filed beside the snapshot, and the five steps show full width: Raise with the Inspector, Containment with the Cell Lead, MRB Review with the MRB Chair, Disposition with the Quality Engineer and Close with the Quality Administrator"></video>
+          </figure>
         </template>
         <template class="bay__section" data-title="Blast Radius">
           <p class="sheet__ask">Can AI help us see around the corner?</p>
@@ -1217,8 +1220,9 @@
           <p>First, risks live in the spec, with descriptive language. I didn’t want a pop-up people learn to blow through. Each risk sits in the spec next to the requirement it affects, written as a specific consequence. For example: “Supervisors at 3 sites would stop receiving near-miss notifications,” not “Risk: high.”</p>
           <p>Second, every risk needs a decision, and the decision is recorded in the spec. People can narrow the change request, and Mazlan offers a smaller version, like extending an existing rule instead of adding a second one beside it. They can accept the risk, and that acknowledgment is saved with the spec. Or they can send it to our team for analysis.</p>
           <p>Third, you can correct the facts, but you can’t wave off the risk. Customers often have tacit knowledge that Mazlan doesn’t, like a rule that’s no longer in use. “Oh, the heat illness box? We got rid of that two years ago when we stopped operating in California. They’re the only state that required it.” They can say so, and the correction goes into the spec as an assumption a reviewer can check. What they can’t do is dismiss a high-risk finding. In a regulated system, a warning anyone can quietly ignore is a liability.</p>
+          <figure class="sheet__clip"><video src="images/mazlan-builder-risk.mp4" poster="images/mazlan-builder-risk-poster.webp" width="1512" height="950" muted loop playsinline preload="none" aria-label="Mazlan Builder. Emily Whitfield confirms a spec for routing near-miss notifications to the site safety lead and dropping the Shift field. Mazlan traces what the change reaches and writes three risks into the spec. She takes Mazlan’s smaller version of the first, so supervisors at three sites keep their notifications; accepts the second, a dashboard chart that would stop updating, which is saved with her name; and answers the third, a high risk about the heat illness questions, by typing that the company stopped operating in California. Mazlan records that as an assumption for a reviewer to confirm, and the risk stays open."></video></figure>
         </template>
-        <template class="bay__section" data-title="When Mazlan Is Wrong">
+        <template class="bay__section" data-title="The Trust Sweet Spot">
           <p class="sheet__ask">How much should people trust an agent?</p>
           <p>When I start a project, I’m usually in the headspace of possibility. What if we did this! What if it could do that! That’s an important, creative spirit to bring to the work, but systems fail unexpectedly, and users will always, always surprise you. So as the designs matured, I had to ask: what do we do when Mazlan is wrong? AI is exceedingly competent-seeming. It sounds right most of the time.</p>
           <blockquote class="sheet__pull"><p>Calibrated trust, not more trust.</p></blockquote>
@@ -1239,6 +1243,7 @@
             <li><strong>Gate consequential actions.</strong> The spec isn’t finalized, sent anywhere or acted on without approval, and Builder highlights the risks of each action along the way.</li>
             <li><strong>Own mistakes.</strong> When Mazlan discovers it has erred, it tells the user and submits a report.</li>
           </ul>
+          <figure class="sheet__clip"><video src="images/mazlan-builder-trust.mp4" poster="images/mazlan-builder-trust-poster.webp" width="1512" height="950" muted loop playsinline preload="none" aria-label="Mazlan Builder, in close-up and then full screen. Close-ups: Mazlan’s reasoning steps opened, a clarifying question answered, a choice between two options, the specification drawn up in the panel with its progress steps, and the Apply change approval. Then the whole screen: the change applies, and the log shows the site Wichita matched to one site record. Mazlan’s check on the live module finds a second Wichita site the fields don’t reach. It says so in an alert, apologises and explains that no records were affected, files an incident report to Ideagen, which opens in the panel, and asks for approval to apply the fix."></video></figure>
           <p>One idea didn’t make it. I wanted Mazlan to say when it was unsure, not with a confidence score but in the conversation itself: “I’m not certain about this, but I think…” Scores are easy to ignore or doubt, and a caution in the chat is more likely to be read. It wasn’t feasible at the time.</p>
         </template>
         <template class="bay__section" data-title="Autonomy Thresholds">
@@ -1248,6 +1253,7 @@
           <p>I worked with the Director of Product and our technical stakeholders to decide where that line sits. We sorted changes by what could go wrong: some can degrade the product, some can disrupt work, and some can cause harm. Changing a field name sits at the low end. Adding or removing a workflow step, or changing a role’s permissions, sits at the high end. But even a simple rename can break a rule somewhere non-obvious that uses that name. So a change’s score depends on what it touches, not just what kind of change it is.</p>
           <p>That gives Builder two gates. The first is who’s asking. People with rights work in Make Change. As of this writing that’s only Ideagen engineers. Everyone else works in Request Change, where Mazlan finishes the spec and sends it to an engineer for review, whatever the risk. The second is the risk. Below the threshold, Mazlan proposes the change, stages it, and applies it once someone with rights approves. Above it, the spec always goes to an engineer for review.</p>
           <p>This is a difficult problem because configuration changes of the same kind can have vastly different risk profiles, so we can’t just say that reordering the fields in a group is always low-risk. My thinking was that we needed to protect users from the problems they couldn’t see coming. The purpose of the tool was to speed things up, and it would, but I didn’t think customers, even ones who used the app a lot, would be able to pick up configuration in a weekend. I felt we needed to build a robust automated assessment of potential knock-on effects that ran as part of the spec generation, and make sure that it was easy to update as the spec was revised. This was going to add cost, complexity, and time to the work. I was overruled, and the compromise was to include a rougher estimate of potential hazard based on type of change and first-order relationships (number of rules affected, for instance). As Builder evolves and users are given more agency to change configurations via their agents without us, the risk analysis will have to evolve in turn.</p>
+          <figure class="sheet__clip"><video src="images/mazlan-builder-hazard.mp4" poster="images/mazlan-builder-hazard-poster.webp" width="1512" height="950" muted loop playsinline preload="none" aria-label="Mazlan Builder’s hazard estimate, for two field renames. Renaming Additional notes, which nothing uses, counts 0 rules, 0 notifications and 0 saved searches; the meter stays low, and Builder can apply it once someone with rights approves, so Emily applies it. Renaming Defect Code counts 4 rules, 1 notification and 2 saved searches; the meter fills high, and the spec goes to an Ideagen engineer for review, so Emily sends it."></video></figure>
         </template>
         <template class="bay__section" data-title="Impact">
           <p class="sheet__ask">Hours of expert work, in minutes.</p>
@@ -1311,30 +1317,6 @@
     <span class="m-seam"></span>
     <div class="m-notice__foot"><button class="m-key m-key--lg" type="button" id="wip-close">Go boldly</button></div>
   </dialog>
-  <footer class="endfoot">
-      <div class="foot-col">
-        <div class="foot">
-          <div id="contact"><h2>Contact</h2>
-            <ul>
-              <li><a href="https://www.linkedin.com/in/bwstudwell" target="_blank" rel="noopener"><svg class="foot__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
-              <li><a href="mailto:bwstudwell@gmail.com"><svg class="foot__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
-              <li><a href="llms.txt"><svg class="foot__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>Plain text for agents</a></li>
-            </ul>
-          </div>
-          <div class="foot__featured"><h2>Featured Experiments</h2>
-            <ul>
-              <li><a href="experiments/split-flap-lab/">Split-Flap Lab</a></li>
-              <li><a href="experiments/kaleidoscopes/">Kaleidoscopes</a></li>
-              <li><a href="experiments/bonsai/">Bonsai</a></li>
-              <li><a href="experiments/pottery/">Pottery Wheel</a></li>
-              <li><a href="experiments/design-system/">Matte Design System</a></li>
-              <li><a href="experiments/knot-dojo/">Knot Dojo</a></li>
-              <li><a href="experiments/taxidermy/">Taxidermy</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-  </footer>
   <!-- The page ends on a bison galloping in type (bison.js, the Bison Lab's drawing) -->
   <div class="home page page--foot">
     <figure class="bison-run m-panel m-panel--col matte">
@@ -1573,23 +1555,6 @@
         watch(title, inside => (inside ? go() : showAll()));
       });
 
-      // The footer comes after the last record: its links stagger in once it is in view and that record's cards are
-      // mostly in (FOOT_AFTER after they start); above the window, it is simply there.
-      const foot = document.querySelector('.endfoot .foot'), last = [...document.querySelectorAll('.bay')].pop();
-      if (foot && last) {
-        const FOOT_AFTER = 400;
-        foot.querySelectorAll(':scope > div').forEach((col, c) => col.querySelectorAll('h2, li').forEach((el, n) => el.style.setProperty('--f', n + c)));
-        const play = () => foot.classList.add('is-in');
-        const io = new IntersectionObserver(entries => entries.forEach(e => {
-          if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) return;
-          io.unobserve(foot);
-          if (!e.isIntersecting) return foot.classList.add('is-in', 'is-shown');
-          records.forEach(r => r.settle());
-          if (last.querySelector('.fields').classList.contains('is-in')) play();
-          else last.addEventListener('recordcards', () => setTimeout(play, FOOT_AFTER), { once: true });
-        }), LINE);
-        io.observe(foot);
-      }
     })();
   </script>
   <script src="wall-focus-versions.js"></script>   <!-- the Lift Lab's saved settings for picking a screen up off a wall -->

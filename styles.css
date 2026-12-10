@@ -427,7 +427,7 @@ a { color: inherit; text-decoration: none; }
 .nav .dropdown.is-open .chip { filter: brightness(var(--chip-current)); }
 /* the nav buttons that go to a page of this site carry a small lamp before their label, in Matte's copper (vermilion in light mode): lit on
    the current page's button, dark on the rest. Buttons that leave the site, download or open a menu have none. */
-.nav a.chip:not([target]):not([download])::before,
+.nav a.chip:not([target]):not([download]):not([href^="mailto:"])::before,
 .nav .chip.chip.chip.is-current::before {
   content: "";
   flex: none;
@@ -439,13 +439,13 @@ a { color: inherit; text-decoration: none; }
   box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.1);
   transition: background var(--chip-speed), box-shadow var(--chip-speed);
 }
-.nav a.chip:not([target]):not([download])[aria-current="page"]::before,
+.nav a.chip:not([target]):not([download]):not([href^="mailto:"])[aria-current="page"]::before,
 .nav .chip.chip.chip.is-current::before {
   background: var(--signal, #e08a3c);
   box-shadow: 0 0 2px 1px rgb(0 0 0 / 0.5), 0 0 7px 1px color-mix(in srgb, var(--signal, #e08a3c) 70%, transparent);
 }
-:root[data-theme="light"] .nav a.chip:not([target]):not([download])::before { background: #8f8f92; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.6); }
-:root[data-theme="light"] .nav a.chip:not([target]):not([download])[aria-current="page"]::before,
+:root[data-theme="light"] .nav a.chip:not([target]):not([download]):not([href^="mailto:"])::before { background: #8f8f92; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.6); }
+:root[data-theme="light"] .nav a.chip:not([target]):not([download]):not([href^="mailto:"])[aria-current="page"]::before,
 :root[data-theme="light"] .nav .chip.chip.chip.is-current::before { background: var(--signal, #e05544); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 5px color-mix(in srgb, var(--signal, #e05544) 60%, transparent); }
 .nav .theme-toggle.chip { width: var(--chip-h); padding: 0; }
 .nav .chip svg { width: var(--icon-size); height: var(--icon-size); }
@@ -1077,9 +1077,9 @@ a.card:hover .card__thumb img { transform: scale(1.03); }
   .nav .nav__menu .chip:active, .nav .nav__menu .chip.is-pressed { transform: none; translate: 0 1px; filter: brightness(0.9); transition-duration: 60ms; }
   /* no lamp (they leave the site or download): their icon stands in the lamps' lane, centred under them (the lamp's
      middle is 18px + 2.5px in), and the legend lines up with the rest (at 18 + 7 + 14 = 39px) */
-  .nav .nav__menu .chip:is([target], [download]) { padding-left: calc(20.5px - var(--icon-size) / 2); gap: calc(18.5px - var(--icon-size) / 2); }
-  .nav .nav__menu .chip:not([target], [download]) .chip__icon { display: none; }
-  .nav .nav__menu .chip:is([target], [download]) .chip__icon { display: block; flex: none; width: var(--icon-size); height: var(--icon-size); opacity: 0.55; }
+  .nav .nav__menu .chip:is([target], [download], [href^="mailto:"]) { padding-left: calc(20.5px - var(--icon-size) / 2); gap: calc(18.5px - var(--icon-size) / 2); }
+  .nav .nav__menu .chip:not([target], [download], [href^="mailto:"]) .chip__icon { display: none; }
+  .nav .nav__menu .chip:is([target], [download], [href^="mailto:"]) .chip__icon { display: block; flex: none; width: var(--icon-size); height: var(--icon-size); opacity: 0.55; }
   .nav .nav__menu .chip .nav__menu-away { display: block; width: var(--icon-size); height: var(--icon-size); margin-left: auto; opacity: 0.55; }
   .nav__menu.is-open .chip { opacity: 1; translate: 0 0; transition: opacity 260ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)) calc(90ms + var(--n) * 22ms), translate 260ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)) calc(90ms + var(--n) * 22ms); }
   /* the page under the open menu dims */

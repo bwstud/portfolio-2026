@@ -83,12 +83,12 @@
      Folding, none of them changes its own size or place: they fill the rail as it narrows, as the lit keys do, and the
      room eases over with the rail. Switching them to hug their icons at the rail's right edge made them jump to the far
      side of the still-wide rail and ride it back in. */
-  .nav :is(a.chip:is([target], [download]), .dropdown--controls .chip) { transition: filter var(--chip-speed), transform var(--chip-speed), color 160ms ease-out, gap 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
-  .rail-opening .nav :is(a.chip:is([target], [download]), .dropdown--controls .chip) { transition: gap 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }   /* the labels wait for the room, as on every key */
-  .nav :is(a.chip:is([target], [download]), .dropdown--controls .chip)::before { content: ""; flex: none; width: 5px; margin-right: 2px;
+  .nav :is(a.chip:is([target], [download], [href^="mailto:"]), .dropdown--controls .chip) { transition: filter var(--chip-speed), transform var(--chip-speed), color 160ms ease-out, gap 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+  .rail-opening .nav :is(a.chip:is([target], [download], [href^="mailto:"]), .dropdown--controls .chip) { transition: gap 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }   /* the labels wait for the room, as on every key */
+  .nav :is(a.chip:is([target], [download], [href^="mailto:"]), .dropdown--controls .chip)::before { content: ""; flex: none; width: 5px; margin-right: 2px;
     transition: width 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)), margin 240ms var(--m-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
-  .rail-collapsed .nav :is(a.chip:is([target], [download]), .dropdown--controls .chip) { gap: 0; }
-  .rail-collapsed .nav :is(a.chip:is([target], [download]), .dropdown--controls .chip)::before { width: 6.5px; margin-right: 0; }   /* half the lamp's room (5 + 2 + the 6px gap): the icon in the middle */
+  .rail-collapsed .nav :is(a.chip:is([target], [download], [href^="mailto:"]), .dropdown--controls .chip) { gap: 0; }
+  .rail-collapsed .nav :is(a.chip:is([target], [download], [href^="mailto:"]), .dropdown--controls .chip)::before { width: 6.5px; margin-right: 0; }   /* half the lamp's room (5 + 2 + the 6px gap): the icon in the middle */
   /* A hairline between the rail and the page, from the top of the rail's first button to the bottom of its last. It
      belongs to the page, not the rail, so that it lies under the footer: the halftone's dots close over it. */
   body::before { content: ""; position: fixed; top: var(--space-6); bottom: var(--space-6); width: 1px;
@@ -156,15 +156,9 @@ body { background: var(--ground) var(--page-speckle); }
   margin-top: calc(var(--space-8) + var(--halftone-above) - var(--halftone-reach)); }
 
 @media (max-width: 760px) { .foot > * { grid-column: 1 / -1; } }
-@media (max-width: 760px) { .foot__featured { display: none; } }   /* on phones the footer is just the contact links */
 
-/* The work page's end: the footer on the page's own ground, then a bison galloping in type (bison.js), as tall as the
-   animal needs at the page's width, with room for its entrance's wall of characters around it. */
-/* Its columns are the project record's (.fields): the same container, the same three columns and gap, a rule over them, and the same
-   small mono capitals for their labels. */
-.endfoot { display: block; margin-top: var(--space-8); padding-block: var(--space-4) var(--space-6); }
-.endfoot .foot { padding-top: var(--space-5); border-top: 1px solid var(--line); }
-.endfoot .foot h2 { margin: 0; padding-bottom: var(--space-2); font: 400 var(--step--1)/1.5 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+/* The work page's end: a bison galloping in type (bison.js), as tall as the animal needs at the page's width, with room
+   for its entrance's wall of characters around it. */
 /* the bison sits in the page column in a Matte frame, as the bio page's bead bison does: a body, and a wide window cut
    into it with the animal on the well */
 .page--foot { padding-top: 0; }

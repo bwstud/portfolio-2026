@@ -230,6 +230,7 @@
       <a class="chip" href="../../bio.html"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Bio</a>
       <a class="chip" href="../"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg>Experiments</a>
       <a class="chip" href="https://www.linkedin.com/in/bwstudwell" target="_blank" rel="noopener"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
+      <a class="chip" href="mailto:bwstudwell@gmail.com"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a>
       <a class="chip" href="../../llms.txt" download="brian.md" title="Download a Markdown summary to give to your agent">brian.md<svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></a>
       <div class="dropdown dropdown--controls">
         <button class="dropdown__toggle chip" aria-expanded="false" aria-controls="controls-menu" aria-label="Controls">
@@ -1008,7 +1009,7 @@
 
       <h3 class="ds-h3">Halftone edge <span class="ds-status">Draft</span></h3>
       <ul class="ds-notes">
-        <li>One colour arrives in another through a halftone: dots of the new colour grow until they touch, then holes of the old colour shrink away. It spans the full width of the window. The footer of this page is one, from the page’s ground into Slate.</li>
+        <li>One colour arrives in another through a halftone: dots of the new colour grow until they touch, then holes of the old colour shrink away. It spans the full width of the window.</li>
         <li>Drawn by <code>halftone.js</code> on a canvas, with WebGL when it’s available, from the active version in the <a href="../halftone-lab/">Halftone Lab</a>. It may drift and respond to the cursor. It holds still for reduced motion.</li>
         <li>Two of the earlier work sections, with the transition between them, are under <a href="#legacy">Legacy</a>.</li>
       </ul>
@@ -1288,32 +1289,6 @@
     })();
   </script>
 
-  <div class="endframe">
-    <footer class="project--band endband">
-      <div class="foot-col">
-        <div class="foot">
-          <div id="contact"><h2>Contact</h2>
-            <ul>
-              <li><a href="https://www.linkedin.com/in/bwstudwell" target="_blank" rel="noopener"><svg class="foot__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></li>
-              <li><a href="mailto:bwstudwell@gmail.com"><svg class="foot__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a></li>
-              <li><a href="../../llms.txt">Plain text for agents</a></li>
-            </ul>
-          </div>
-          <div><h2>Featured Experiments</h2>
-            <ul>
-              <li><a href="../split-flap-lab/">Split-Flap Lab</a></li>
-              <li><a href="../kaleidoscopes/">Kaleidoscopes</a></li>
-              <li><a href="../bonsai/">Bonsai</a></li>
-              <li><a href="../pottery/">Pottery Wheel</a></li>
-              <li><a href="./">Matte Design System</a></li>
-              <li><a href="../knot-dojo/">Knot Dojo</a></li>
-              <li><a href="../taxidermy/">Taxidermy</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </footer>
-  </div>
 
   <script src="../../filings-versions.js"></script>
   <script src="../../filings.js"></script>
@@ -1490,10 +1465,9 @@
     $('gain').addEventListener('input', level); $('level').addEventListener('input', level);
     level();
 
-    // ---- halftone: the legacy sections and the footer's edge, the same call the site's pages make ----
+    // ---- halftone: the legacy sections, the same call the site's pages make ----
     const bands = Halftone.mount(document.querySelectorAll('.ds-bands-demo .project--band'), Halftone.activeConfig());
-    const edge = Halftone.mount(document.querySelectorAll('.endband'), Halftone.activeConfig());
-    document.addEventListener('themechange', () => { bands.redraw(); edge.redraw(); });
+    document.addEventListener('themechange', () => bands.redraw());
 
     // ---- split-flap: the active versions, spelling this page's name ----
     {

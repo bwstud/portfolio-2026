@@ -24,9 +24,9 @@ Staff Product Designer, September 2023 to present.
 
 Design lead for enterprise products in Ideagen's EHSQ pillar, built on the DevonWay platform that Ideagen chose as the destination for consolidating its acquired EHSQ products. The platform rose from Specialist (2023) to Leader (2025 and 2026) in Verdantix's Green Quadrant for EHS Software. Partnered with the Platform Product Director and Front-End Architect; reported to the Head of Design and VP of Design. Managed 2 designers while staying hands-on as an individual contributor.
 
-- Led a 3-designer team in a ground-up redesign of EHSQ Enterprise, Ideagen's flagship EHS product (Groom Lake, below). Improvements included agentic record creation, role-tailored workspaces, AI-enabled search and reporting, and rebuilt filtering. Created Praxis, an agent-first design system that became the foundation for Ideagen's company-wide design system, Nexus. Shipped production code alongside the engineers implementing it.
+- Led 2 other designers in a ground-up redesign of EHSQ Enterprise, Ideagen's flagship EHS product (Groom Lake, below). Improvements included agentic record creation, role-tailored workspaces, AI-enabled search and reporting, and rebuilt filtering. Created Praxis, an agent-first design system that became the foundation for Ideagen's company-wide design system, Nexus. Shipped production code alongside the engineers implementing it.
 - Led 0-to-1 design of Mazlan Builder (below), an agentic AI product that turns enterprise configuration from an internal service into a customer capability. Defined the full experience with the Director of Product, from entry points and chat to how users inspect and edit AI-generated artifacts. Cut benchmark configuration tasks from about 3 hours to about 20 minutes and opened configuration to customer administrators. Verdantix's 2026 Green Quadrant for EHS Software found natural-language configuration at only 2 of 23 vendors, Ideagen among them; the capability it describes is Builder.
-- Led design of a unified mobile platform for Ideagen EHS products (Blackbird, below) in partnership with the VP of Product for EHSQ. Introduced agentic triage, personalized workspaces and environmental awareness. Integrated with EHSQ Enterprise so safety and quality work carries from the office to the field, including offline. Prototyped as a native Swift app built with Claude Code.
+- Led design of a unified mobile platform for Ideagen EHS products (Blackbird, below) in partnership with the VP of Product for EHSQ. Introduced agentic triage, personalized workspaces and environmental awareness, designed to carry safety and quality work from the office to the field, including offline. Prototyped as a native Swift app built with Claude Code and piloted with customers: in a 7-person pilot, incident capture fell from 7 minutes to 2.
 - Moved the entire design team of 9 from a Figma-only workflow to Claude Code. Made the case for adoption, set up the team's skills framework and Git workflow, coached designers through the change, and helped architect a shared context layer that lets agents work the way the team does.
 
 ### DevonWay
@@ -57,7 +57,7 @@ Senior UX Specialist, June 2017 to January 2019.
 Product Designer, November 2015 to June 2017.
 
 - Sole designer at a Series A machine-learning legal analytics startup. Worked with data scientists, attorneys and engineers on legal research systems featuring data visualization, natural language processing and case-law-derived analytics.
-- Designed Judge Analytics, named 2016 Product of the Year by the American Association of Law Libraries.
+- Designed Judge Analytics, winner of the American Association of Law Libraries' 2016 New Product Award.
 - Ran user research engagements with top US law firms to inform product strategy and measure usability.
 
 ## Featured work

@@ -133,11 +133,13 @@
       /* Pinned to the window, not stuck: the top bar and the board were two sticky boxes, and on an iPhone Safari moved
          them a frame apart as the page scrolled, so the board shook inside the bar. Fixed, it holds still. Out of the
          flow, so the page's top margin gives back what the board took (--dock-flow: its height less the pull) */
-      .has-board.board-pinned #work { position: fixed; top: var(--dock-top, 0px); left: var(--space-4); margin-top: 0; width: min(100% - 2 * var(--space-4) - var(--chip-h) - 6px, 360px); }
+      .has-board.board-pinned #work { position: fixed; top: var(--dock-top, 0px); left: var(--space-4); margin-top: 0; width: min(100% - 2 * var(--space-4) - var(--board-h, var(--chip-h)) - 6px, 360px); }
       .has-board.board-pinned main { margin-top: var(--dock-flow, 0px); }
       /* the board sits under the top bar's empty middle (the page's .home is a layer below the bar), so the bar lets a
          tap there through to the board; its own keys still take theirs */
       .has-board.board-pinned .nav { pointer-events: none; }
+      /* the Menu key stands as tall as the board beside it, and stays square; the board gives up the extra width */
+      .has-board.board-pinned .nav .nav__menu-toggle { height: var(--board-h, var(--chip-h)); width: var(--board-h, var(--chip-h)); }
       .has-board.board-pinned .nav > * { pointer-events: auto; }
       .has-board:has(.nav.is-menu-open) #work { z-index: 5; transition-delay: 0s; }
     }
@@ -159,6 +161,14 @@
        drop shadow and --m-shine for its lit top edge. The two keys share a 2px wall. */
     .bay__keys .m-key { --m-key-drop: var(--m-lift); --m-key-depth: 2px; }
     .fields .m-panel { --m-drop: var(--m-lift); }
+    /* The rest of the page's Matte parts join them at that height: the nav keys (the Button Lab's paint and lip, with a
+       2px wall like the record's keys and --m-lift's shadow, written out since the nav sits outside .matte), the open
+       board's plate and the bison's panel. */
+    .chip { --chip-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), 0 0 0 1px rgb(7 7 7), 0 2px 0 rgb(12 12 12), 0 1px 2px rgb(0 0 0 / 0.45), 0 6px 12px rgb(0 0 0 / 0.5); }
+    :root[data-theme="light"] .chip { --chip-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1.5px 0 rgb(106 106 108 / 0.15), 0 1px 2px rgb(70 52 28 / 0.12), 0 6px 12px rgb(70 52 28 / 0.16); }
+    .bison-run.m-panel { --m-drop: var(--m-lift); }
+    :root[data-theme="light"] .bison-run.m-panel { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1.5px 0 rgb(106 106 108 / 0.15), var(--m-lift); }
+    :root[data-theme="light"] .board.matte:not(.matte--dark) .sf-board.is-framed { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1.5px 0 rgb(106 106 108 / 0.15), var(--m-lift); }
     .board__dock { position: relative; }
     .board__bar { position: relative; }
     .board__bar .board__keys button { cursor: default; }
@@ -177,9 +187,9 @@
     .board__stage > .board__flap, .board__stage > .board__keys { clip-path: inset(0 0 calc(100% - var(--fold)) 0 round var(--m-radius)); }
     .board__stage .sf-board.is-framed { box-shadow: none !important; }
     .board__stage::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--fold); z-index: 2; border-radius: var(--m-radius); pointer-events: none;
-      box-shadow: 0 1px 0 var(--m-shine) inset, 0 -1px 0 rgb(0 0 0 / calc(0.6 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge), var(--m-drop); }
+      box-shadow: 0 1px 0 var(--m-shine) inset, 0 -1px 0 rgb(0 0 0 / calc(0.6 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge), var(--m-lift); }
     :root[data-theme="light"] .board.matte:not(.matte--dark) .board__stage::after {
-      box-shadow: var(--chip-shadow-l, inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1.5px 0 rgb(106 106 108 / 0.15), 0 2.5px 10px rgb(0 0 0 / 0.11)); }
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1.5px 0 rgb(106 106 108 / 0.15), var(--m-lift); }
     /* The row in view travels with the fold. Inside the plate, the rows (and their lamps) are raised by --row-y, that
        row's distance below the first, so it lies on the docked one. Opening, they come down and the row slides to its
        place; closing, it slides back up into the top slot as the plate folds up under it. They pass under the plate's
@@ -627,7 +637,15 @@
        no more modules, and a tagline stays the size and the two lines it has at that width, ending where the board does. */
     .board { max-width: var(--wide); }
     .bay { --title-px: max(var(--step-3), calc(var(--title-size) * min(1cqi, var(--wide) / 100))); }   /* worked out where it is used, in the record's children (cqi is the record's width there) */
+    /* on phones the titles are set big, at 12.5% of the window: Groom Lake's and Blackbird's break onto two lines,
+       Mazlan Builder's (its "Configuration" is the long word) onto three, from 320 to 599px wide */
+    @media (max-width: 599px) {
+      .bay { --title-px: 12.5vw; }
+      :root .bay > h2 { margin-bottom: var(--space-7); }   /* more air between the big tagline and the name and its key */
+      .bay__open svg { rotate: 90deg; }   /* on a phone the project opens below, so Open project's arrow points down */
+    }
     .bay h2 { font: 800 var(--title-px)/1 "Söhne Breit", sans-serif; letter-spacing: -.02em; text-wrap: balance; max-width: var(--wide); margin: 0 0 var(--space-5); }
+    .bay__meta { color: color-mix(in srgb, var(--muted) 60%, var(--ground)); }   /* the tags two steps quieter than the project's name */
     .bay__meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }   /* one tag a line */
     .bay__media { display: grid; place-items: center start; min-width: 0; margin: 0; }   /* a picture narrower than its columns keeps to their left edge */
     .bay__media img { border-radius: var(--radius-sm); max-height: 26rem; width: auto; max-width: 100%; height: auto; }
@@ -1952,11 +1970,19 @@
           rootStyle.setProperty('--dock-top', inset + 'px');
           rootStyle.setProperty('--dock-h', barTop + 'px');
           rootStyle.setProperty('--dock-flow', barH - parseFloat(rootStyle.getPropertyValue('--dock-pull')) + 'px');
+          // the Menu key beside it takes the board's height; the board narrows for the wider key, which changes its height a
+          // little, so the key follows the plate as it settles
+          const plate = document.querySelector('.board__bar .sf-board');
+          rootStyle.setProperty('--board-h', plate.getBoundingClientRect().height + 'px');
+          if (!plate.menuWatch) (plate.menuWatch = new ResizeObserver(() => {
+            if (document.documentElement.classList.contains('board-pinned')) rootStyle.setProperty('--board-h', plate.getBoundingClientRect().height + 'px');
+          })).observe(plate);
           document.documentElement.classList.add('board-pinned');
         } else {
           document.documentElement.classList.remove('board-pinned');
           rootStyle.removeProperty('--dock-pull');
           rootStyle.removeProperty('--dock-flow');
+          rootStyle.removeProperty('--board-h');
           rootStyle.setProperty('--dock-top', barTop + 'px');
           rootStyle.setProperty('--dock-h', barTop + document.getElementById('work').offsetHeight + 'px');
         }

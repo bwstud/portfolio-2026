@@ -5,7 +5,7 @@
    An unknown project gets the page as it is. Tests: tests/work-preview.test.mjs */
 import { readFile } from 'node:fs/promises';
 
-const SITE = 'https://brianwstudwell.com';
+const SITE = 'https://www.brianwstudwell.com';
 
 export const PROJECTS = {
   'groom-lake': {
@@ -15,7 +15,7 @@ export const PROJECTS = {
   },
   blackbird: {
     title: 'Blackbird: Putting AI in the Field · Brian Studwell',
-    description: 'Three mobile safety apps unified into one, with an agent that shows its work.',
+    description: 'A plan and native prototype to unify three mobile safety apps, with an agent that shows its work.',
     alt: 'Blackbird: Putting AI in the Field, a case study by Brian Studwell',
   },
   'mazlan-builder': {

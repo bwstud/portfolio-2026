@@ -13,6 +13,8 @@ out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
     pg = b.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=1)
+    # a card's own picture can sit in tools/og (it isn't deployed, so the server won't serve it): read it from disk
+    pg.route('**/tools/og/*', lambda route: route.fulfill(path=str(Path(__file__).parent / route.request.url.split('/tools/og/')[1].split('?')[0])))
     for card in cards:
         pg.goto(f'{base}/llms.txt?card={card}')
         pg.set_content(page, wait_until='networkidle')

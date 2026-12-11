@@ -32,7 +32,7 @@ tr { break-inside: avoid; }
 a { color: inherit; }
 </style></head><body>${body}</body></html>`;
 const tmp = out.replace(/\.pdf$/, '') + '.tmp.html'; fs.writeFileSync(tmp, html);
-const b = await chromium.launch(); const p = await b.newPage();
+const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
 await p.goto(pathToFileURL(path.resolve(tmp)).href, { waitUntil: 'networkidle' });
 await p.evaluate(() => document.fonts.ready);
 await p.pdf({ path: out, format: 'Letter', printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>',

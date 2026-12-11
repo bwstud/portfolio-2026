@@ -139,6 +139,7 @@
          tap there through to the board; its own keys still take theirs */
       .has-board.board-pinned .nav { pointer-events: none; }
       /* the Menu key stands as tall as the board beside it, and stays square; the board gives up the extra width */
+      .has-board.board-pinned .board { --m-radius: var(--chip-radius, 6px); }   /* and the board takes the key's corners */
       .has-board.board-pinned .nav .nav__menu-toggle { height: var(--board-h, var(--chip-h)); width: var(--board-h, var(--chip-h)); }
       .has-board.board-pinned .nav > * { pointer-events: auto; }
       .has-board:has(.nav.is-menu-open) #work { z-index: 5; transition-delay: 0s; }
@@ -642,7 +643,7 @@
     @media (max-width: 599px) {
       .bay { --title-px: 12.5vw; }
       :root .bay > h2 { margin-bottom: var(--space-7); }   /* more air between the big tagline and the name and its key */
-      .bay__open svg { rotate: 90deg; }   /* on a phone the project opens below, so Open project's arrow points down */
+      .bay__open svg { rotate: -90deg; }   /* on a phone Open project's arrow points up */
     }
     .bay h2 { font: 800 var(--title-px)/1 "Söhne Breit", sans-serif; letter-spacing: -.02em; text-wrap: balance; max-width: var(--wide); margin: 0 0 var(--space-5); }
     .bay__meta { color: color-mix(in srgb, var(--muted) 60%, var(--ground)); }   /* the tags two steps quieter than the project's name */

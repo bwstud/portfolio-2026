@@ -17,15 +17,15 @@
   <meta property="og:site_name" content="Brian Studwell">
   <meta property="og:title" content="Work · Brian Studwell">
   <meta property="og:description" content="Agents do the work. People own the outcome. Brian Studwell designs the space in between.">
-  <meta property="og:url" content="https://brianwstudwell.com/work.html">
-  <meta property="og:image" content="https://brianwstudwell.com/images/og/site.png">
+  <meta property="og:url" content="https://www.brianwstudwell.com/work.html">
+  <meta property="og:image" content="https://www.brianwstudwell.com/images/og/site.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Brian Studwell. Agents do the work. People own the outcome. I design the space in between.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Work · Brian Studwell">
   <meta name="twitter:description" content="Agents do the work. People own the outcome. Brian Studwell designs the space in between.">
-  <meta name="twitter:image" content="https://brianwstudwell.com/images/og/site.png">
+  <meta name="twitter:image" content="https://www.brianwstudwell.com/images/og/site.png">
   <!-- the page starts dark; the meta tells the browser before any CSS loads, so its own surfaces
        (first-paint background, scrollbars, form controls) match. The script applies a saved choice. -->
   <meta name="color-scheme" content="dark">
@@ -446,7 +446,10 @@
     .sheet section p { margin: 0; max-width: 38em; font-size: var(--step-1); line-height: 1.45; text-wrap: pretty; }
     .sheet section :is(ul, ol) { font-size: var(--step-1); }   /* lists at the size of the paragraphs: set on the list, not its items, so its 38em measure is the paragraphs' too */
     .sheet section p + p { margin-top: var(--space-2); }   /* a second result, as on the record */
-    .sheet .sheet__prose p + p { margin-top: var(--space-4); }   /* written paragraphs, a step further apart */
+    .sheet .sheet__prose p + p { margin-top: var(--space-4); }
+    /* the sheet's last line: who to write to, and the résumé */
+    .sheet .sheet__signoff { margin-top: var(--space-8); color: var(--muted); }
+    .sheet .sheet__signoff a { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }   /* written paragraphs, a step further apart */
     .sheet__prose > .sheet__film { margin-bottom: var(--space-7); }
     /* a pull quote: the line a section turns on, in the display face, with a rule beside it */
     .sheet .sheet__pull { margin: var(--space-6) 0; padding-left: var(--space-5); border-left: 2px solid var(--fg); }
@@ -2371,11 +2374,18 @@
           if (first && first.matches('figure')) first.after(h); else section.prepend(h);
           section.id = 'sheet-' + i; return section;
         }));
+        // the sheet signs off at the end of its last section (not after it: the contents count the sections)
+        const signoff = make('p', 'sheet__signoff');
+        signoff.innerHTML = 'Hiring? <a href="mailto:bwstudwell@gmail.com">Email</a> • <a href="brian-studwell-resume.pdf" download="Brian Studwell Resume.pdf">Resume</a>';
+        body.lastElementChild?.append(signoff);
         // the project's film, if it has one, opens the details: right of the name and title, at the head of the first section
         const filmed = bay.querySelector('[data-film]');
         if (filmed) {
           const figure = make('figure', 'sheet__film'), video = document.createElement('video');
-          video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
+          video.muted = true; video.loop = true; video.playsInline = true;
+          // it streams as it plays rather than fetching the whole film on open (the Builder film is 8 MB); with reduced motion it
+          // waits, still, until its scrubber's key is pressed
+          video.preload = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'metadata';
           video.setAttribute('aria-label', filmed.dataset.filmLabel || 'A short film of the ' + name + ' work');   // each record says what its own film shows
           if (filmed.dataset.filmPoster) video.poster = filmed.dataset.filmPoster;
           video.src = filmed.dataset.film;

@@ -10,7 +10,8 @@
 - Open to work: Staff or Principal product design roles.
 - Work arrangement: remote or hybrid. For hybrid roles, he can travel to an office in a major Northeast city (New York, Toronto, Boston, Washington DC, or others) either once a month for a week, or twice a month for 2 to 3 days.
 - Availability: expected to start at the end of January 2027, and willing to discuss starting sooner.
-- Résumé (PDF): /brian-studwell-resume.pdf
+- Website: https://www.brianwstudwell.com/
+- Résumé (PDF): https://www.brianwstudwell.com/brian-studwell-resume.pdf
 
 ## Who he is
 
@@ -117,10 +118,12 @@ Thinks in systems, keeps the plates spinning, and cares about the people who rel
 
 ## Links
 
-- [Front page](/): an interactive Chladni plate, sand drawn into figures by sound
-- [Work](/work.html): the three projects above, with a split-flap board
-- [Lab](/experiments/): 27 interactive experiments
-- [Design system](/experiments/design-system/): tokens and live components for this site
-- [Groom Lake prototype](https://groom-lake-opal.vercel.app/login.html)
-- [Résumé (PDF)](/brian-studwell-resume.pdf)
+- [Front page](https://www.brianwstudwell.com/): an interactive Chladni plate, sand drawn into figures by sound
+- [Work](https://www.brianwstudwell.com/work.html): the three projects above, with a split-flap board
+  - [Groom Lake: Refurbishing a Flagship](https://www.brianwstudwell.com/work/groom-lake)
+  - [Blackbird: Putting AI in the Field](https://www.brianwstudwell.com/work/blackbird)
+  - [Mazlan Builder: Safely Speeding up Configuration](https://www.brianwstudwell.com/work/mazlan-builder)
+- [Lab](https://www.brianwstudwell.com/experiments/): 27 interactive experiments
+- [Design system](https://www.brianwstudwell.com/experiments/design-system/): tokens and live components for this site
+- [Résumé (PDF)](https://www.brianwstudwell.com/brian-studwell-resume.pdf)
 - [LinkedIn](https://www.linkedin.com/in/bwstudwell)

@@ -18,12 +18,14 @@
     .words { grid-column: 1 / span 4; display: flex; flex-direction: column; min-width: 0; }
     .name { margin: 0; font: 600 54px/1.02 var(--font-display); letter-spacing: -0.01em; }
     .title { margin: 18px 0 0; font: 400 26px/1.25 var(--font-sans); color: var(--muted); }
-    .by { margin-top: auto; display: flex; align-items: center; gap: 12px; font: 400 15px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .by { margin-top: auto; display: flex; align-items: center; gap: 12px; font: 400 17px/1 var(--font-mono); letter-spacing: 0.02em; color: var(--muted); }   /* sentence case, as on the site's card */
     .by .m-led { flex: none; }
     /* the picture in a recessed window, as the site's figures sit */
     .window { grid-column: 5 / span 8; align-self: center; aspect-ratio: 1512 / 950; border-radius: 10px; overflow: hidden; background: #0c0e12;
       box-shadow: 0 2px 6px rgb(0 0 0 / 0.55) inset, 0 0 0 1px var(--line), 0 1px 0 rgb(255 255 255 / 0.05); }
     .window img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    /* a card can lose the top of its picture (cropTop, a share of its height): the window is that much shorter */
+    .window[data-crop] img { object-position: 50% 100%; }
     /* the site's card: the tagline as the front page says it */
     .card--site .words { grid-column: 1 / span 12; justify-content: space-between; }
     .card--site .name { font-size: 40px; }
@@ -36,9 +38,9 @@
   <main id="card"></main>
   <script>
     const CARDS = {
-      'groom-lake': { name: 'Groom Lake', title: 'Refurbishing a Flagship', image: 'images/groom-lake-hero-poster.webp?v=3' },
+      'groom-lake': { name: 'Groom Lake', title: 'Refurbishing a Flagship', image: 'images/groom-lake-hero-poster.webp?v=3', cropTop: 0.095 },   // the chat's header, cut at the frame's left edge ("ine break exposure"), cropped off
       blackbird: { name: 'Blackbird', title: 'Putting AI in the Field', image: 'images/blackbird-film-poster.webp' },
-      'mazlan-builder': { name: 'Mazlan Builder', title: 'Safely Speeding up Configuration', image: 'images/mazlan-builder-1200.webp' },   // the chat with its Requirements artifact open (2026-12-10: not the dependency map)
+      'mazlan-builder': { name: 'Mazlan Builder', title: 'Safely Speeding up Configuration', image: 'tools/og/mazlan-builder-frame.png' },   // the hazard estimate, Priya Raman (an Ideagen engineer) sending a spec for review; the poster of images/mazlan-builder-hazard.mp4 with its pointer painted out. 2026-12-11: not the chat with Requirements, which showed "Emily Whitfield · Ideagen" and "787"
     };
     const id = new URLSearchParams(location.search).get('card') || 'site';
     const el = document.getElementById('card');
@@ -51,6 +53,7 @@
       el.querySelector('.name').textContent = c.name;
       el.querySelector('.title').textContent = c.title;
       el.querySelector('img').src = c.image;
+      if (c.cropTop) { const w = el.querySelector('.window'); w.dataset.crop = ''; w.style.aspectRatio = `1512 / ${950 * (1 - c.cropTop)}`; }
     } else {
       el.className = 'card card--site matte';
       el.innerHTML = `<div class="words"><h1 class="name">Brian Studwell</h1>

@@ -162,22 +162,41 @@
     .board__dock { position: relative; }
     .board__bar { position: relative; }
     .board__bar .board__keys button { cursor: default; }
-    /* In order: opening, the plate unfolds and the rows below the first fade in as it reaches them; closing, those rows
-       fade out first and only then does the plate fold back up to the one row. */
-    .board__stage { position: absolute; inset: 0 0 auto; z-index: 1; visibility: hidden; pointer-events: none;
-      clip-path: inset(0 0 calc(100% - var(--bar-h, 0px)) 0 round var(--m-radius));
-      transition: clip-path 180ms cubic-bezier(0.23, 1, 0.32, 1) 130ms, visibility 0s linear 310ms; }
-    /* open, the clip stands well clear of the plate, so its drop shadow (26px down, 46px blur: about 72px below, 46px to
-       the sides) fades out whole; a clip inside that cut it off in a hard-edged band under the board */
-    .board__dock.is-open .board__stage { visibility: visible; pointer-events: auto; clip-path: inset(-40px -64px -120px round var(--m-radius));
-      transition: clip-path 260ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s; }
+    /* In order: opening, the plate unfolds and the other rows fade in as it reaches them; closing, they fade out first
+       and only then does the plate fold back up to the one row.
+       The fold is the plate's own edge moving: --fold is how tall the plate stands, from the docked row (--bar-h) to the
+       whole board (--plate-h). The board's contents are cut to a rounded plate that tall, and its rim and shadow are
+       drawn on a layer that tall above them (::after; an outer shadow never paints under its own box), so the corners
+       stay round and the shadow travels with the bottom edge. The board itself keeps its size: the flaps would redraw on
+       every change of it. */
+    @property --fold { syntax: "<length>"; inherits: true; initial-value: 0px; }
+    .board__stage { position: absolute; inset: 0 0 auto; z-index: 1; visibility: hidden; pointer-events: none; --fold: var(--bar-h, 0px);
+      transition: --fold 180ms cubic-bezier(0.23, 1, 0.32, 1) 130ms, visibility 0s linear 310ms; }
+    .board__dock.is-open .board__stage { visibility: visible; pointer-events: auto; --fold: var(--plate-h, 100%);
+      transition: --fold 260ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s; }
+    .board__stage > .board__flap, .board__stage > .board__keys { clip-path: inset(0 0 calc(100% - var(--fold)) 0 round var(--m-radius)); }
+    .board__stage .sf-board.is-framed { box-shadow: none !important; }
+    .board__stage::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--fold); z-index: 2; border-radius: var(--m-radius); pointer-events: none;
+      box-shadow: 0 1px 0 var(--m-shine) inset, 0 -1px 0 rgb(0 0 0 / calc(0.6 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge), var(--m-drop); }
+    :root[data-theme="light"] .board.matte:not(.matte--dark) .board__stage::after {
+      box-shadow: var(--chip-shadow-l, inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1.5px 0 rgb(106 106 108 / 0.15), 0 2.5px 10px rgb(0 0 0 / 0.11)); }
+    /* The row in view travels with the fold. Inside the plate, the rows (and their lamps) are raised by --row-y, that
+       row's distance below the first, so it lies on the docked one. Opening, they come down and the row slides to its
+       place; closing, it slides back up into the top slot as the plate folds up under it. They pass under the plate's
+       edges, never over its frame. */
+    .board__stage .sf-row, .board__stage .board__keys > * { transform: translateY(calc(-1 * var(--row-y, 0px)));
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1) 130ms, opacity 160ms ease-out; }
+    .board__dock.is-open .board__stage .sf-row, .board__dock.is-open .board__stage .board__keys > * { transform: none;
+      transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease-out 90ms; }
+    .board__stage.is-settling .sf-row, .board__stage.is-settling .board__keys > * { transition: none; }
     /* The open board's row in view is lit; the docked row under it isn't. Closing, the board stays up while it folds
        (310ms), so its light goes at once, as the pointer's does, and the fold shows what the docked row will. */
     :root:root .board.matte .board__dock:not(.is-open) .board__stage .board__flap .sf canvas { filter: grayscale(1); transition: filter 90ms cubic-bezier(0.23, 1, 0.32, 1); }
-    .board__stage .sf-row ~ .sf-row { opacity: 0; transition: opacity 160ms ease-out; }
-    .board__dock.is-open .board__stage .sf-row ~ .sf-row { opacity: 1; transition: opacity 200ms ease-out 90ms; }
+    .board__stage .sf-row:not(.is-chosen) { opacity: 0; }
+    .board__dock.is-open .board__stage .sf-row:not(.is-chosen) { opacity: 1; }
     @media (prefers-reduced-motion: reduce) {
-      .board__stage, .board__dock.is-open .board__stage, .board__stage .sf-row ~ .sf-row, .board__dock.is-open .board__stage .sf-row ~ .sf-row { transition: none; }
+      .board__stage, .board__dock.is-open .board__stage, .board__stage .sf-row, .board__dock.is-open .board__stage .sf-row,
+      .board__stage .board__keys > *, .board__dock.is-open .board__stage .board__keys > * { transition: none; }
     }
     /* --board-clear: the air between the docked board and a record's tagline. The gap on load, and where a jump to a
        record leaves it. */
@@ -785,13 +804,13 @@
         <h2 id="groom-lake-h">Refurbishing a Flagship</h2>
         <div>
           <p class="bay__name">Groom Lake</p>
-          <ul class="bay__meta mono"><li>Platform Redesign</li><li>Agentic Design Systems</li><li>Pervasive AI</li></ul>
+          <ul class="bay__meta mono"><li>Platform Redesign</li><li>Agentic Design Systems</li><li>Embedded AI</li></ul>
           <dl class="bay__brief">
             <div><dt class="mono">Problem</dt><dd>Legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.</dd></div>
-            <div><dt class="mono">Theory</dt><dd>We weren’t losing deals on capability. We were losing them in the demo. If the product looked and felt as capable as it was, and put AI where it saved real work, it would win those deals back without making loyal users relearn it.</dd></div>
+            <div><dt class="mono">Theory</dt><dd>We weren’t losing deals on capability. We were losing in the demo. If we made the product look and feel as impressive as it was under the hood, buyers would come back. If we applied AI where it saved real work, we would outpace the competition.</dd></div>
           </dl>
           <dl class="bay__specs">
-            <div><dt class="mono">Role</dt><dd>Staff Product Designer (design lead)</dd></div>
+            <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
             <div><dt class="mono">Team</dt><dd>Led 2 designers; partnered with 3 PMs, a researcher and 5 front-end engineers</dd></div>
             <div><dt class="mono">Time</dt><dd>July–October 2026</dd></div>
           </dl>
@@ -814,7 +833,7 @@
              (data-film above) opens the first, untitled one -->
         <!-- the facts the sheet shows under the title -->
         <template class="bay__facts">
-          <div><dt>Role</dt><dd>Staff Product Designer (design lead)</dd></div>
+          <div><dt>Role</dt><dd>Lead Designer</dd></div>
           <div><dt>Team</dt><dd>Led 2 designers; partnered with 3 PMs, a researcher and 5 front-end engineers</dd></div>
           <div><dt>When</dt><dd>July–October 2026</dd></div>
           <div><dt>Scope</dt><dd>Redesigned Ideagen EHSQ Enterprise, the flagship web app, and created its design system</dd></div>
@@ -952,7 +971,7 @@
             <div><dt class="mono">Theory</dt><dd>A phone can do what a desk can’t: be there when something happens. One app built around capturing the moment, with an agent that shows its work, would get better data from frontline workers than three apps ever had.</dd></div>
           </dl>
           <dl class="bay__specs">
-            <div><dt class="mono">Role</dt><dd>Staff Product Designer (design lead)</dd></div>
+            <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
             <div><dt class="mono">Team</dt><dd>2 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
             <div><dt class="mono">Time</dt><dd>August–November 2026</dd></div>
           </dl>
@@ -974,7 +993,7 @@
              the ring's corner, as on a wall whose screens can be picked up. Phones per section,
              in the ground's own mode as the sections alternate (coloured first: dark, then light; the Intro has no phones) -->
         <template class="bay__facts">
-          <div><dt>Role</dt><dd>Staff Product Designer (design lead), working with the VP of Product for EHSQ</dd></div>
+          <div><dt>Role</dt><dd>Lead Designer, working with the VP of Product for EHSQ</dd></div>
           <div><dt>Team</dt><dd>2 designers, 6 PMs, Director of Mobile Engineering, SMEs</dd></div>
           <div><dt>When</dt><dd>August–November 2026</dd></div>
           <div><dt>Scope</dt><dd>Unified the mobile apps for EHSQ Enterprise, Workforce Safety and ProcessMAP</dd></div>
@@ -1157,7 +1176,7 @@
             <div><dt class="mono">Theory</dt><dd>Configuration wasn’t slow because changes were hard. It was slow because only a handful of experts could read the system. An agent can read it for everyone, so the work could move to the people who wanted the change. If customers could describe a change in their own words, and nothing changed without a spec a person approved, we could hand them self-service without handing them risk.</dd></div>
           </dl>
           <dl class="bay__specs">
-            <div><dt class="mono">Role</dt><dd>Staff Product Designer (design lead)</dd></div>
+            <div><dt class="mono">Role</dt><dd>Lead Designer</dd></div>
             <div><dt class="mono">Team</dt><dd>Director of Product, Director of Solutions Engineering, Application Engineers, SMEs</dd></div>
             <div><dt class="mono">Time</dt><dd>February–June 2026</dd></div>
           </dl>
@@ -1175,7 +1194,7 @@
         </dl>
         <!-- the project sheet, section by section, as for Groom Lake: pressing the picture opens it -->
         <template class="bay__facts">
-          <div><dt>Role</dt><dd>Staff Product Designer (design lead), sole designer on the project</dd></div>
+          <div><dt>Role</dt><dd>Lead Designer, sole designer on the project</dd></div>
           <div><dt>Team</dt><dd>Director of Product, Director of Solutions Engineering, Application Engineers, SMEs</dd></div>
           <div><dt>When</dt><dd>February–June 2026</dd></div>
           <div><dt>Scope</dt><dd>Agentic configuration for Ideagen EHSQ Enterprise, for customer administrators and Ideagen staff</dd></div>
@@ -1834,9 +1853,21 @@
       document.getElementById('bar-key').appendChild(barKey);
       barKey.setAttribute('aria-label', 'Projects: ' + rows[barAt].name + ', status ' + rows[barAt].status.toLowerCase());
       let held = false;
-      const open = () => { if (held) return; dock.classList.add('is-open'); barKey.setAttribute('aria-expanded', 'true'); };
+      // how far the row in view sits below the first: the closed board is raised by this, so that row lies on the docked one
+      const stage = dock.querySelector('.board__stage');
+      function rowY() {
+        const els = boardRows(), at = els[Math.max(0, current)];
+        stage.style.setProperty('--row-y', at && els[0] ? at.getBoundingClientRect().top - els[0].getBoundingClientRect().top + 'px' : '0px');
+      }
+      const open = () => {
+        if (held || dock.classList.contains('is-open')) return;
+        // the closed board settles on the row in view at once (unseen), so the unfold starts from the docked row
+        stage.classList.add('is-settling'); rowY(); stage.offsetHeight; stage.classList.remove('is-settling');
+        dock.classList.add('is-open'); barKey.setAttribute('aria-expanded', 'true');
+      };
       function shut(hold) {
         if (hold) held = true;
+        if (dock.classList.contains('is-open')) rowY();   // the row in view may have changed while it was open
         dock.classList.remove('is-open'); barKey.setAttribute('aria-expanded', 'false');
         hoverRow(-1);   // the light under the pointer goes as it starts to close
         lift(null);
@@ -1908,6 +1939,7 @@
         barKeys.style.setProperty('--lamp-x', keys.style.getPropertyValue('--lamp-x'));
         if (barRow) barKeys.style.setProperty('--lamp-y', (barRow.getBoundingClientRect().top + barRow.getBoundingClientRect().bottom) / 2 - barKeys.getBoundingClientRect().top + 'px');
         dock.style.setProperty('--bar-h', document.querySelector('.board__bar').offsetHeight + 'px');
+        dock.style.setProperty('--plate-h', document.querySelector('#flap .sf-board').offsetHeight + 'px');   // the open board's plate, which the fold opens to
         // under 1100px the top bar is sticky too: the strip docks just under it. On phones the docked board sits in the
         // bar itself, beside the Menu key and level with it: pulled up into the bar (--dock-pull, past the bar and the
         // header under it) and held there as the page scrolls; the fade under it then ends with the bar. With the

@@ -10,8 +10,8 @@ mkdir -p "$here/src"
 # shot          master  from    to      length  x     y    w     h
 shots=(
   "ask-type     ask     0.40    3.40    2.20    540   200  820   365"
-  "ask-read     ask     3.30    5.70    2.40    0     0    1600  1000"
-  "ask-snap     ask     5.40    6.90    1.40    320   290  600   520"
+  "ask-read     ask     3.60    6.40    2.40    0     0    1600  1000"
+  "ask-snap     ask     6.30    7.80    1.40    320   290  600   520"
   "change-ask   change  0.40    2.50    1.80    320   60   600   480"
   "change-pick  change  2.50    4.25    1.40    320   550  600   400"
   "change-reqs  change  4.30    8.40    2.80    0     0    1600  1000"

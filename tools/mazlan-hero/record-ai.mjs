@@ -41,7 +41,7 @@ const FLOWS = {
   // Learning the system: Emily asks how a module is set up today; Mazlan reads it, says what it's doing, and the
   // module snapshot fills the panel beside the chat
   ask: {
-    url: 'builder.html', theme: 'light',
+    url: 'builder.html', theme: 'light', role: 'request',
     async setup(s) { await s.page.waitForFunction(READY, null, { timeout: 30000 }); },
     steps: [
       { at: 0.6, type: ['#chatInput', OPENER, 26] },
@@ -53,7 +53,7 @@ const FLOWS = {
   // A change in plain words, and choices: the request, Mazlan's reading of what it drags with it, its question with a
   // suggested answer, and the requirements filling in beside the chat as Emily answers
   change: {
-    url: 'builder.html', theme: 'dark',
+    url: 'builder.html', theme: 'dark', role: 'request',
     async setup(s) { await story(s, 0); },
     steps: [
       { at: 0.6, clickText: ['.followup', 'Extend critical safety'] },
@@ -69,7 +69,7 @@ const FLOWS = {
   },
   // The spec: the form as it will look, the risk question answered, then the specification itself, read down
   spec: {
-    url: 'builder.html', theme: 'light',
+    url: 'builder.html', theme: 'light', role: 'request',
     async setup(s) { await story(s, 4); },
     steps: [
       { at: 0.8, clickText: ['.rp-pill', 'Yes'] },
@@ -134,6 +134,9 @@ async function record(name, flow, browser) {
 
   await page.goto(BASE + flow.url, { waitUntil: 'load' });
   await wait(2500);   // fonts and the page's own entrance, in real time
+  // Builder's flows are Emily's, at the customer, so they play in Request Change (the prototype's default is Make Change,
+  // where Ideagen engineers work). The role switch is hidden, so it's pressed in the page.
+  if (flow.role) { await page.evaluate(r => document.querySelector(`.role-btn[data-role="${r}"]`).click(), flow.role); await wait(1200); }
   await flow.setup(s);
   await page.mouse.move(VW - 2, VH - 2);
   await wait(600);
@@ -196,6 +199,6 @@ async function record(name, flow, browser) {
 }
 
 fs.mkdirSync(outdir, { recursive: true });
-const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--hide-scrollbars'] });
 for (const [name, flow] of Object.entries(FLOWS)) if (!only.length || only.includes(name)) await record(name, flow, browser);
 await browser.close();

@@ -69,12 +69,12 @@ The three projects on the Work page, all at Ideagen, on its environment, health,
 
 - Role: Lead Designer.
 - Team: led 2 designers; partnered with 3 PMs, a researcher and 5 front-end engineers.
-- Time: July to October 2026. Status: live.
+- Time: July to October 2026. Status: live with select customers.
 - Scope: redesigned Ideagen EHSQ Enterprise, the flagship web app, and created its design system.
 - Problem: legacy enterprise UI was losing sales, hurting adoption, and made no room for AI enhancements.
 - Theory: deals weren't being lost on capability but in the demo. If the product looked and felt as capable as it was, and put AI where it saved real work, it would win those deals back without making loyal users relearn it.
 - What he did: led a down-to-the-studs redesign, creating an agent-first design system (Praxis), modernizing core features and developing agentic experiences. Taught his team to work in code and shipped to production during implementation.
-- Outcomes: deals lost with UX flagged as a reason fell from 41% of losses to 17%; System Usability Scale up 18 points, from 52 to 70; time to get a record into the system fell from 7 minutes to 3; Praxis was adopted immediately by four other products and later became the foundation of Nexus, Ideagen's official product design system. Twenty-six customer organizations joined the opt-in beta, and in its first six weeks 82% of users stayed on the new UI for at least a week. Filters cut the time to reach a target result from 27 seconds to 14. An accessibility red team from outside the project flagged nine minor items.
+- Outcomes: deals lost with UX flagged as a reason fell from 41% of losses to 17%; System Usability Scale up 18 points, from 52 to 70; time to get a record into the system fell from 7 minutes to 3 in the beta; Praxis was adopted immediately by four other products and later became the foundation of Nexus, Ideagen's official product design system. Twenty-six customer organizations joined the opt-in beta, and in its first six weeks 82% of users stayed on the new UI for at least a week. Filters cut the time to reach a target result from 27 seconds to 14. An accessibility red team from outside the project flagged nine minor items.
 - Focus: platform redesign, agentic design systems, embedded AI.
 
 ### Blackbird: Putting AI in the Field
@@ -86,7 +86,7 @@ The three projects on the Work page, all at Ideagen, on its environment, health,
 - Problem: Ideagen had three mobile apps for EHS, built separately and never designed to fit together. None were a complete solution, and none were ready for AI.
 - Theory: a phone can do what a desk can't: be there when something happens. One app built around capturing the moment, with an agent that shows its work, would get better data from frontline workers than three apps ever had.
 - What he did: partnered with Product on a strategy for combining three products into a new, best-in-class EHS offering; led the design; built a functional native iOS prototype in Swift (with Claude Code); extended the Praxis design system to iOS.
-- Outcomes: mapped 133 Jobs to be Done across three products; built 30+ user journeys to win sign-off from all three product teams; in a pilot, workers recorded incidents in 2 minutes instead of 7, completed 52% more optional fields, and rated ease of use 8.5/10, up from 5.7.
+- Outcomes: mapped 133 Jobs to be Done across three products; built 30+ user journeys to win sign-off from all three product teams; in a 7-person pilot, workers recorded incidents in 2 minutes instead of 7, completed 52% more optional fields, and rated ease of use 8.5/10, up from 5.7.
 - Focus: mobile agent experience, product strategy, offline patterns.
 
 ### Mazlan Builder: Safely Speeding up Configuration

@@ -34,7 +34,7 @@
   <div id="layers"></div>
 </div>
 <script>
-const D = 30;   // seconds; it starts and ends on the empty stage, so it loops without a seam
+const D = 28.8;   // seconds; it starts and ends on the empty stage, so it loops without a seam
 window.D = D;   // render.mjs reads the length from here
 
 // the curves: entries settle long and soft, exits leave gently, camera moves are even on both ends
@@ -77,24 +77,24 @@ burst(12.2, 0.45, 'light', [
   ['spec-sum', 1300, [960, 600, 1], [990, 600, 1.03]],
 ]);
 
-// 4 · The spec, read down (14.0–16.6, light): the one long breath
-cut('spec-read', 760, 'light', 14.0, 16.6, [960, 620, 1], [960, 580, 1.04]);
+// 4 · The spec, read down (14.0–17.6, light): the one long breath, to the requirements and the two risks Mazlan's
+// check wrote beside them, each decided
+cut('spec-read', 760, 'light', 14.0, 17.6, [960, 620, 1], [960, 580, 1.04]);
 
-// 5 · The engineer (16.6–30, dark): Priya picks the request up and Mazlan traces what it reaches; the dependency map,
-// with its two flagged dependents; the change made in Build; the change set applied; Mazlan's own test catching a
+// 5 · The engineer (17.6–28.8, dark): Priya picks the request up and Mazlan traces what it reaches; the change made in
+// Build; the change set applied; Mazlan's own test catching a
 // vacant role; the suite passing; and the change in Test, waiting on Emily. Then the stage empties for the loop.
-cut('eng-trace', 1700, 'dark', 16.6, 18.4, [960, 600, 1], [960, 600, 1.04]);
-cut('eng-map', 1200, 'dark', 18.4, 20.6, [960, 600, 1], [860, 610, 1.1]);
-cut('eng-make', 1000, 'dark', 20.6, 22.0, [960, 620, 1], [960, 590, 1.03]);
-cut('eng-apply', 1200, 'dark', 22.0, 23.4, [960, 600, 1], [960, 600, 1.04]);
-cut('eng-fail', 1300, 'dark', 23.4, 25.4, [960, 600, 1], [990, 596, 1.06]);
-cut('eng-fix', 1500, 'dark', 25.4, 26.8, [960, 600, 1], [930, 600, 1.04]);
+cut('eng-trace', 1700, 'dark', 17.6, 19.4, [960, 600, 1], [960, 600, 1.04]);
+cut('eng-make', 1000, 'dark', 19.4, 20.8, [960, 620, 1], [960, 590, 1.03]);
+cut('eng-apply', 1200, 'dark', 20.8, 22.2, [960, 600, 1], [960, 600, 1.04]);
+cut('eng-fail', 1300, 'dark', 22.2, 24.2, [960, 600, 1], [990, 596, 1.06]);
+cut('eng-fix', 1500, 'dark', 24.2, 25.6, [960, 600, 1], [930, 600, 1.04]);
 // the end: the path to production, Build and Test done, UAT waiting on Emily; leaning in on it, then leaving
-layer('eng-end', 1700, 'dark', [[26.8, 960, 600, 1, 1], [29.0, 1150, 595, 1.22, 1, 'inout'], [29.8, 1165, 594, 1.24, 0, 'in']]);
+layer('eng-end', 1700, 'dark', [[25.6, 960, 600, 1, 1], [27.8, 1150, 595, 1.22, 1, 'inout'], [28.6, 1165, 594, 1.24, 0, 'in']]);
 
 // the stage is light, by hard cuts, for the light passages; the film ends on the dark stage, so the first one fades
 // up from it as the first shot comes in, and the loop has no flash
-const lightAt = t => (t < 6.2 ? E.out(clamp((t - 0.2) / 0.7)) : t >= 12.2 && t < 16.6 ? 1 : 0);
+const lightAt = t => (t < 6.2 ? E.out(clamp((t - 0.2) / 0.7)) : t >= 12.2 && t < 17.6 ? 1 : 0);
 
 // build the layers
 const box = document.getElementById('layers');

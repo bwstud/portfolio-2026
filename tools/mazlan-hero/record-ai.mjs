@@ -8,7 +8,7 @@
 // up in real time (load, play the story up to the moment), then a list of steps runs on the recording's clock: a step
 // waits for its time (`at`, seconds after the previous step) and, if given, a condition in the page (`when`), then
 // acts. Clicks are real mouse events at the element's centre, so hover and press states show. A `scroll` step glides a
-// panel down (or up) by so many pixels over so many seconds, the way a hand on a wheel would.
+// panel down (or up) by so many pixels, or until a heading with the given text is near its top, over so many seconds, the way a hand on a wheel would.
 // Needs Playwright: PW_PATH=<…/node_modules/playwright/index.mjs> if it isn't installed here.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -41,7 +41,7 @@ const FLOWS = {
   // Learning the system: Emily asks how a module is set up today; Mazlan reads it, says what it's doing, and the
   // module snapshot fills the panel beside the chat
   ask: {
-    url: 'builder.html', theme: 'light',
+    url: 'builder.html', theme: 'light', role: 'request',
     async setup(s) { await s.page.waitForFunction(READY, null, { timeout: 30000 }); },
     steps: [
       { at: 0.6, type: ['#chatInput', OPENER, 26] },
@@ -53,7 +53,7 @@ const FLOWS = {
   // A change in plain words, and choices: the request, Mazlan's reading of what it drags with it, its question with a
   // suggested answer, and the requirements filling in beside the chat as Emily answers
   change: {
-    url: 'builder.html', theme: 'dark',
+    url: 'builder.html', theme: 'dark', role: 'request',
     async setup(s) { await story(s, 0); },
     steps: [
       { at: 0.6, clickText: ['.followup', 'Extend critical safety'] },
@@ -67,16 +67,38 @@ const FLOWS = {
       { at: 2.0, end: true },
     ],
   },
-  // The spec: the form as it will look, the risk question answered, then the specification itself, read down
+  // The spec: the form as it will look, the new question answered, then the specification itself, read down, with
+  // the risks Mazlan's check wrote into it beside the requirements they affect, each decided (off camera, Emily
+  // confirms the spec and takes Mazlan's suggested answer to each risk)
   spec: {
-    url: 'builder.html', theme: 'light',
-    async setup(s) { await story(s, 4); },
+    url: 'builder.html', theme: 'light', role: 'request',
+    async setup(s) {
+      await story(s, 4);
+      const pick = async (sel, text) => s.page.evaluate(([sel, text]) =>
+        [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.textContent.includes(text)).at(-1).click(), [sel, text]);
+      const dock = text => s.page.waitForFunction(t => [...document.querySelectorAll('.widget-option, .confirm-btn')]
+        .some(e => e.offsetParent && e.textContent.includes(t)), text, { timeout: 40000 });
+      await dock('Yes, proceed'); await pick('.confirm-btn', 'Yes, proceed');
+      await dock('Also notify the Toulouse'); await s.wait(800);
+      await pick('.widget-option', 'Also notify the Toulouse'); await s.wait(400); await s.page.click('.send-btn');
+      await dock('Accept the risk'); await s.wait(800);
+      await pick('.widget-option', 'Accept the risk'); await s.wait(400); await s.page.click('.send-btn');
+      await s.wait(9000);
+      // the panel back where the film picks it up: the full spec folded, the form preview showing, at the top, and
+      // the workflow stepper (which sits over the panel once the build is under way) out of it, as the shots frame it
+      await s.page.addStyleTag({ content: '.artifact-stepper-host { display: none !important; }' });
+      await pick('#artifactPanel button', 'Hide full specification'); await s.wait(400);
+      await pick('.spec-viewtab', 'Preview'); await s.wait(600);
+      await s.page.evaluate(() => { const b = document.querySelector('#artifactBody'); if (b) b.scrollTop = 0; });
+      await s.wait(600);
+    },
     steps: [
       { at: 0.8, clickText: ['.rp-pill', 'Yes'] },
       { at: 1.2, clickText: ['.spec-viewtab', 'Spec'] },
       { at: 1.4, clickText: ['#artifactPanel button', 'Show full specification'] },
-      { at: 0.8, scroll: ['#artifactBody', 1400, 4.5] },
-      { at: 1.0, end: true },
+      { at: 0.8, scroll: ['#artifactBody', 'Requirements', 1.8] },
+      { at: 0.7, scroll: ['#artifactBody', ['.spec-risk[data-level="high"]', 70], 1.3] },
+      { at: 1.8, end: true },
     ],
   },
   // The engineer: Priya picks up the request with its spec attached; Mazlan traces what the change reaches and draws
@@ -134,6 +156,9 @@ async function record(name, flow, browser) {
 
   await page.goto(BASE + flow.url, { waitUntil: 'load' });
   await wait(2500);   // fonts and the page's own entrance, in real time
+  // Builder's flows are Emily's, at the customer, so they play in Request Change (the prototype's default is Make Change,
+  // where Ideagen engineers work). The role switch is hidden, so it's pressed in the page.
+  if (flow.role) { await page.evaluate(r => document.querySelector(`.role-btn[data-role="${r}"]`).click(), flow.role); await wait(1200); }
   await flow.setup(s);
   await page.mouse.move(VW - 2, VH - 2);
   await wait(600);
@@ -168,7 +193,13 @@ async function record(name, flow, browser) {
             if (!n) n = [...e.querySelectorAll('*')].find(can);
             if (!n) return null; n.dataset.glide = '1'; return n.scrollTop; }, st.scroll[0]);
           if (top == null) throw new Error(`${name}: nothing to scroll at ${st.scroll[0]}`);
-          gliding = { top, dy: st.scroll[1], len: st.scroll[2], from: t };
+          // a distance in px; a heading's text, to glide until that heading sits near the top of the scroller; or
+          // [selector, margin], to glide until that element sits so many px below the top
+          const dy = typeof st.scroll[1] === 'number' ? st.scroll[1] : await page.evaluate(to => {
+            const n = document.querySelector('[data-glide]');
+            const h = Array.isArray(to) ? n.querySelector(to[0]) : [...n.querySelectorAll('h1, h2, h3')].find(e => e.textContent.trim() === to);
+            return h.getBoundingClientRect().top - n.getBoundingClientRect().top - (Array.isArray(to) ? to[1] : 20); }, st.scroll[1]);
+          gliding = { top, dy, len: st.scroll[2], from: t };
         }
         k++; since = t;
       }
@@ -196,6 +227,6 @@ async function record(name, flow, browser) {
 }
 
 fs.mkdirSync(outdir, { recursive: true });
-const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--hide-scrollbars'] });
 for (const [name, flow] of Object.entries(FLOWS)) if (!only.length || only.includes(name)) await record(name, flow, browser);
 await browser.close();

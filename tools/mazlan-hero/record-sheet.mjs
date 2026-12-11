@@ -143,18 +143,18 @@ const FLOWS = {
       { at: 0.0, skip: false },
       { at: 0.0, when: logShows('WIC-01') },
       { at: 2.6, skip: true },
-      { at: 0.0, when: `[...document.querySelectorAll('.msg-status.success')].some(e => e.textContent.includes('Change applied'))` },
+      { at: 0.0, when: `[...document.querySelectorAll('.msg-status.success')].some(e => e.textContent.includes('Change made in Build'))` },
       { at: 0.2, skip: false },
       { at: 0.0, when: shown('.msg-alert') },
       { at: 0.0, pin: ['#chatStream', '.msg-agent:has(.msg-alert)'] },
-      { at: 1.0, clickText: ['.reasoning-toggle', 'Checked the change on the live module'] },
+      { at: 1.0, clickText: ['.reasoning-toggle', 'Checked the change in Build'] },
       { at: 0.0, when: shown('.report-card') },
       { at: 0.0, when: dockAsks('Apply the fix') },
       { at: 4.5, end: true },
     ],
   },
   risk: {
-    base: RISK_BASE, url: 'builder.html', theme: 'light', pointer: [760, 640],
+    base: RISK_BASE, url: 'builder.html', theme: 'light', pointer: [760, 640], role: 'request',
     async setup(s) {
       await s.page.waitForFunction(READY, null, { timeout: 30000 });
       await s.page.evaluate(t => window.MazlanBuilder.sendMessage(t), NEAR_MISS);
@@ -180,7 +180,7 @@ const FLOWS = {
     ],
   },
   ask: {
-    url: 'builder.html', theme: 'light', pointer: [1000, 640],
+    url: 'builder.html', theme: 'light', pointer: [1000, 640], role: 'request',
     async setup(s) {
       await s.page.waitForFunction(READY, null, { timeout: 30000 });
       // her workflow question gets the prototype's diagram reply: Mazlan draws the workflow and files it
@@ -210,7 +210,7 @@ const FLOWS = {
     ],
   },
   spec: {
-    url: 'builder.html', theme: 'light', pointer: [1120, 700],
+    url: 'builder.html', theme: 'light', pointer: [1120, 700], role: 'request',
     async setup(s) {
       await s.page.waitForFunction(READY, null, { timeout: 30000 });
       await s.page.evaluate(t => window.MazlanBuilder.sendMessage(t), OPENER); await s.wait(9000);
@@ -271,6 +271,9 @@ async function record(name, flow, browser) {
 
   await page.goto((flow.base || BASE) + flow.url, { waitUntil: 'load' });
   await wait(2500);   // fonts and the page's own entrance, in real time
+  // Who's signed in: customers (Emily, Aerostar Structures) work in Request Change; Ideagen engineers (Priya) in Make
+  // Change, the prototype's default. The role switch is hidden, so it's pressed in the page.
+  if (flow.role) { await page.evaluate(r => document.querySelector(`.role-btn[data-role="${r}"]`).click(), flow.role); await wait(1200); }
   await flow.setup(s);
   // the drawn pointer: a plain arrow, above everything, moved by the recording
   let ptr = flow.pointer.slice();
@@ -412,6 +415,6 @@ async function record(name, flow, browser) {
 }
 
 fs.mkdirSync(outdir, { recursive: true });
-const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--hide-scrollbars'] });
 for (const [name, flow] of Object.entries(FLOWS)) if (!only.length || only.includes(name)) await record(name, flow, browser);
 await browser.close();

@@ -2,10 +2,10 @@
 # The Mazlan Builder intro film as the site plays it: the composed film (compose.html) at 1600 x 1000, and its poster.
 #   ./assemble.sh <film master.mp4>
 # The master, a high-quality render of compose.html: node render.mjs <master.mp4> 60 1 10
-# Writes images/mazlan-builder-film.mp4 (no audio) and its poster (the frame at 19.6s: the dependency map).
+# Writes images/mazlan-builder-film.mp4 (no audio) and its poster (the frame at 15.0s: the spec read down to its requirements, with the two risks decided beside them).
 set -e
 master=${1:?film master}
-POSTER_AT=19.6
+POSTER_AT=15.0
 root=${0:A:h:h:h}
 tmp=$(mktemp -d)
 ffmpeg -y -loglevel error -i "$master" -vf "fps=60,scale=1600:1000:flags=lanczos,setsar=1" \

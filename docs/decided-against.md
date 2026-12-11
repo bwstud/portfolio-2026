@@ -4,6 +4,15 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## Taking the upsell card out of the Mazlan Builder film
+
+- **Date:** 2026-12-11
+- **The idea:** round 4 of the committee review flagged the Premium "Let Builder make this change" (Agentic
+  Configuration) card in the Mazlan Builder intro film (the spec-gate shot, about 0:13.5) as an upsell, and proposed
+  cutting it.
+- **Outcome:** kept. Not tried.
+- **Why (Brian's):** "The upsell card can stay in the film. It only flashes for a moment."
+
 ## The work-in-progress notice
 
 - **Date:** 2026-12-10

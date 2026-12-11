@@ -8,7 +8,7 @@
 // up in real time (load, play the story up to the moment), then a list of steps runs on the recording's clock: a step
 // waits for its time (`at`, seconds after the previous step) and, if given, a condition in the page (`when`), then
 // acts. Clicks are real mouse events at the element's centre, so hover and press states show. A `scroll` step glides a
-// panel down (or up) by so many pixels over so many seconds, the way a hand on a wheel would.
+// panel down (or up) by so many pixels, or until a heading with the given text is near its top, over so many seconds, the way a hand on a wheel would.
 // Needs Playwright: PW_PATH=<…/node_modules/playwright/index.mjs> if it isn't installed here.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -67,16 +67,38 @@ const FLOWS = {
       { at: 2.0, end: true },
     ],
   },
-  // The spec: the form as it will look, the risk question answered, then the specification itself, read down
+  // The spec: the form as it will look, the new question answered, then the specification itself, read down, with
+  // the risks Mazlan's check wrote into it beside the requirements they affect, each decided (off camera, Emily
+  // confirms the spec and takes Mazlan's suggested answer to each risk)
   spec: {
     url: 'builder.html', theme: 'light', role: 'request',
-    async setup(s) { await story(s, 4); },
+    async setup(s) {
+      await story(s, 4);
+      const pick = async (sel, text) => s.page.evaluate(([sel, text]) =>
+        [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.textContent.includes(text)).at(-1).click(), [sel, text]);
+      const dock = text => s.page.waitForFunction(t => [...document.querySelectorAll('.widget-option, .confirm-btn')]
+        .some(e => e.offsetParent && e.textContent.includes(t)), text, { timeout: 40000 });
+      await dock('Yes, proceed'); await pick('.confirm-btn', 'Yes, proceed');
+      await dock('Also notify the Toulouse'); await s.wait(800);
+      await pick('.widget-option', 'Also notify the Toulouse'); await s.wait(400); await s.page.click('.send-btn');
+      await dock('Accept the risk'); await s.wait(800);
+      await pick('.widget-option', 'Accept the risk'); await s.wait(400); await s.page.click('.send-btn');
+      await s.wait(9000);
+      // the panel back where the film picks it up: the full spec folded, the form preview showing, at the top, and
+      // the workflow stepper (which sits over the panel once the build is under way) out of it, as the shots frame it
+      await s.page.addStyleTag({ content: '.artifact-stepper-host { display: none !important; }' });
+      await pick('#artifactPanel button', 'Hide full specification'); await s.wait(400);
+      await pick('.spec-viewtab', 'Preview'); await s.wait(600);
+      await s.page.evaluate(() => { const b = document.querySelector('#artifactBody'); if (b) b.scrollTop = 0; });
+      await s.wait(600);
+    },
     steps: [
       { at: 0.8, clickText: ['.rp-pill', 'Yes'] },
       { at: 1.2, clickText: ['.spec-viewtab', 'Spec'] },
       { at: 1.4, clickText: ['#artifactPanel button', 'Show full specification'] },
-      { at: 0.8, scroll: ['#artifactBody', 1400, 4.5] },
-      { at: 1.0, end: true },
+      { at: 0.8, scroll: ['#artifactBody', 'Requirements', 1.8] },
+      { at: 0.7, scroll: ['#artifactBody', ['.spec-risk[data-level="high"]', 70], 1.3] },
+      { at: 1.8, end: true },
     ],
   },
   // The engineer: Priya picks up the request with its spec attached; Mazlan traces what the change reaches and draws
@@ -171,7 +193,13 @@ async function record(name, flow, browser) {
             if (!n) n = [...e.querySelectorAll('*')].find(can);
             if (!n) return null; n.dataset.glide = '1'; return n.scrollTop; }, st.scroll[0]);
           if (top == null) throw new Error(`${name}: nothing to scroll at ${st.scroll[0]}`);
-          gliding = { top, dy: st.scroll[1], len: st.scroll[2], from: t };
+          // a distance in px; a heading's text, to glide until that heading sits near the top of the scroller; or
+          // [selector, margin], to glide until that element sits so many px below the top
+          const dy = typeof st.scroll[1] === 'number' ? st.scroll[1] : await page.evaluate(to => {
+            const n = document.querySelector('[data-glide]');
+            const h = Array.isArray(to) ? n.querySelector(to[0]) : [...n.querySelectorAll('h1, h2, h3')].find(e => e.textContent.trim() === to);
+            return h.getBoundingClientRect().top - n.getBoundingClientRect().top - (Array.isArray(to) ? to[1] : 20); }, st.scroll[1]);
+          gliding = { top, dy, len: st.scroll[2], from: t };
         }
         k++; since = t;
       }

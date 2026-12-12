@@ -365,6 +365,7 @@
     @starting-style { .sheet[open]::backdrop { background: rgb(0 0 0 / 0); } }
     .sheet:focus-visible, .sheet__scroll:focus-visible { outline: none; }   /* the sheet takes focus as it opens; the site's focus ring is for controls, not for the whole sheet's edge */
     html:has(.sheet[open]) { overflow: hidden; }   /* the page behind holds still */
+    html { scrollbar-gutter: stable; }   /* ... and keeps the scrollbar's room, so where a scrollbar takes space (Windows) the page doesn't shift as the sheet opens and closes */
     @media (min-width: 760px) { .sheet { --sheet-left: var(--sheet-rest, 40px); --sheet-peek: 8px; border-radius: var(--sheet-radius, 16px) 0 0 0; } }
     @media (min-width: 1100px) { .sheet { --sheet-peek: calc(var(--space-5) + var(--rail-to) + var(--space-4) + 1px + var(--sheet-past, 0px) - var(--sheet-left)); } }   /* over to the rail's divider, or a little past it */
     /* On a phone it is a sheet that comes up from the foot of the screen (2026-12-08): a sliver of the page stays above
@@ -431,8 +432,8 @@
         -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
       .sheet.is-reveal::before { content: none; }
     }
-    .sheet__side h2 { font: 800 var(--step-3)/1.1 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: var(--space-3) 0 0; }
-    .sheet__side .mono, .sheet h3 { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .sheet__side h1 { font: 800 var(--step-3)/1.1 "Söhne Breit", sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: var(--space-3) 0 0; }
+    .sheet__side .mono, .sheet h2 { font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
     .sheet__name { margin: 0; }
     /* the project's facts under the title: each a small label over its value */
     .sheet__facts { display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; }
@@ -440,8 +441,8 @@
     .sheet__facts dd { margin: 2px 0 0; line-height: 1.45; text-wrap: pretty; }   /* a value can run to a paragraph, as Summary does */
     .sheet__index { display: none; }
     .sheet__body { display: grid; gap: var(--space-7); margin-top: var(--space-7); }
-    .sheet h3 { font: 400 var(--step-0)/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 var(--space-5); }   /* a section's title, after its number: a mono legend in grey, as the facts' labels are */
-    .sheet h3:has(+ .sheet__ask) { margin-bottom: var(--space-3); }   /* over the section's question, the two read as one heading */
+    .sheet h2 { font: 400 var(--step-0)/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 var(--space-5); }   /* a section's title, after its number: a mono legend in grey, as the facts' labels are */
+    .sheet h2:has(+ .sheet__ask) { margin-bottom: var(--space-3); }   /* over the section's question, the two read as one heading */
     .sheet section { scroll-margin-top: var(--space-7); }
     .sheet section p { margin: 0; max-width: 38em; font-size: var(--step-1); line-height: 1.45; text-wrap: pretty; }
     .sheet section :is(ul, ol) { font-size: var(--step-1); }   /* lists at the size of the paragraphs: set on the list, not its items, so its 38em measure is the paragraphs' too */
@@ -465,9 +466,9 @@
     .sheet .sheet__prose li + li { margin-top: var(--space-2); }
     .sheet .sheet__prose :is(ul, ol, .sheet__table) + p { margin-top: var(--space-4); }
     /* a heading inside a section (Home, Workflow, The Pilot): the text face, a weight up, at the size of the words */
-    .sheet .sheet__prose h4 { max-width: 38em; margin: var(--space-6) 0 var(--space-3); font-size: var(--step-1); font-weight: 600; line-height: 1.3; color: var(--fg); }
-    .sheet .sheet__prose :is(h3, .sheet__ask) + h4 { margin-top: 0; }
-    .sheet .sheet__prose h4 + :is(p, ul, ol) { margin-top: 0; }
+    .sheet .sheet__prose h3 { max-width: 38em; margin: var(--space-6) 0 var(--space-3); font-size: var(--step-1); font-weight: 600; line-height: 1.3; color: var(--fg); }
+    .sheet .sheet__prose :is(h2, .sheet__ask) + h3 { margin-top: 0; }
+    .sheet .sheet__prose h3 + :is(p, ul, ol) { margin-top: 0; }
     /* a table in the words (Blackbird's workflow trade-off): Söhne, hairlines between rows; it scrolls sideways on a phone */
     .sheet .sheet__table { max-width: 100%; margin-top: var(--space-4); overflow-x: auto; scrollbar-width: none; }
     .sheet .sheet__table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--step-0); line-height: 1.35; }
@@ -521,7 +522,7 @@
       background: linear-gradient(to bottom, #7a7d83 0%, #2c2e32 3.5%, #1b1c1f 50%, #101113 100%); box-shadow: inset 0 0 0 calc(var(--u) * 2) rgb(255 255 255 / 0.2); }
     .sheet__phone::before { content: ""; position: absolute; inset: calc(var(--u) * 7); border-radius: calc(var(--u) * 104); background: #030304; }
     .sheet .sheet__phone video { position: absolute; inset: calc(var(--u) * 26); width: calc(100% - var(--u) * 52); height: auto; aspect-ratio: 360 / 782; border-radius: calc(var(--u) * 85); background: #030304; outline: 0; }
-    .sheet .is-result h3 { color: var(--signal); }
+    .sheet .is-result h2 { color: var(--signal); }
     /* The sections change ground one to the next (section-reveal.js, tuned in the Reveal Lab): each is at least a window
        tall, its words in the middle of it, on a ground painted behind the sheet, light and coloured in turn. The ink
        follows the ground: a section's own, and for the side, the ground under the middle of the sheet (data-ground). */
@@ -1059,7 +1060,7 @@
         <template class="bay__section" data-title="Common Ground">
           <p class="sheet__ask">How do you merge three products when each team thinks they’re the star?</p>
           <p>Each team viewed our project through its own main use case, and none wanted to play second fiddle. All three products had paying customers, and all three believed they had important things to protect, and all three were right. Two vignettes show how that came up in our work. On the home screen, the right design could serve everyone. When it came to how workflow was handled, however, it couldn’t. Some users would have to learn something new. I mediated the discussion, made the call, and rallied support for the solution.</p>
-          <h4>Home</h4>
+          <h3>Home</h3>
           <p>Each app’s home screen showed what its product was for:</p>
           <ul>
             <li>EHSQ Enterprise opened on categories of forms to create.</li>
@@ -1097,7 +1098,7 @@
           <p>When workers log in, they see the work most relevant to them, ordered by priority, along with the schedules, reports, and references they need. Creating a record is one tap away.</p>
           <p>The profile lives behind the main menu, but it appears on its own when a worker walks up to a jobsite scanner, with their credentials ready before they reach for them. Every team’s interests were preserved. What changed was how they were expressed in the UI.</p>
           <p>Telling the teams it would work wasn’t enough, though. I built more than 30 representative user journeys from the Jobs to be Done map, so each team could watch its users’ most important jobs work in the new structure. After two rounds of feedback and revision, all three teams signed off.</p>
-          <h4>Workflow</h4>
+          <h3>Workflow</h3>
           <p>All three apps had workflows, meaning how a record moves through its lifecycle. Workflows were central to EHSQ Enterprise, important in ProcessMAP and minor in Workforce Safety. Each app used slightly different patterns its users were used to. No design could avoid making someone relearn, so I steered the discussion away from interface details and toward risk and the business case. Enterprise had the most revenue, and its customers were notoriously resistant to change. ProcessMAP had the most customers, but they were used to frequent updates. Workforce Safety used workflows lightly, so it had the least at stake.</p>
           <p>I decided that Enterprise’s workflow model would be the standard, both how workflows are managed and how they appear in the interface. That put the cost of change on the users best able to absorb it. It also protected the most revenue and the customers most likely to push back. ProcessMAP’s strengths came along as additions, and Workforce Safety kept full support for training, scheduling, and its record types.</p>
           <p>We reached this agreement mostly through analysis and negotiation, not design. I built several demonstration flows to make the trade-offs concrete, but the real work was getting three teams to accept a decision that cost them something. When I positioned the redesign as a functional gain for ProcessMAP users rather than a demotion, their product team started to see the project as a genuine improvement, not a business decision they had to endure. Their incident modeling and full-workflow view would now reach every Enterprise customer, and their visual workflow builder was on the Enterprise roadmap.</p>
@@ -1144,7 +1145,7 @@
           <p class="sheet__ask">How do you test a new product, not an update?</p>
           <p>Blackbird wasn’t a refresh of three apps. It was something new and different, and I realized from the start that it had to be tested with real users on real phones. A Figma prototype couldn’t open the camera, take dictation, or read an NFC tag, and those were the kinds of features I needed to validate.</p>
           <p>So I built a native prototype. Using Claude Code, I wrote a working iOS front end in Swift in 7 weeks, building every flow end to end with realistic mock data on real phones. For the pilot, our engineering team connected it to Mazlan, so testers were working with the live agent, not a script. To make the build possible, I extended the Praxis design system to iOS, designing new components and interactions that match the redesigned web experience. Praxis was built to be easy for AI agents to read, which let Claude Code build accurately from it.</p>
-          <h4>The Pilot</h4>
+          <h3>The Pilot</h3>
           <p>I ran a pilot with 7 workers from customers we partner with on feature development, covering managers, leads and frontline workers. Each one stepped through test cases while I watched. When someone hesitated or got frustrated, I asked them to talk me through what they were thinking.</p>
           <p>Participants recorded a simulated incident in their current web tool, then a similar scenario in Blackbird. In Blackbird, they:</p>
           <ul>
@@ -1154,7 +1155,7 @@
             <li>Rated ease of use 8.5 out of 10 on average, compared with 5.7</li>
           </ul>
           <p>With seven people and a fixed order (web first), these results show a direction, not proof. That said, in our sample, every participant improved on every measure.</p>
-          <h4>Offline</h4>
+          <h3>Offline</h3>
           <p>One theme kept coming up: what happens with no signal? Our customers often work in remote locations or dense industrial sites where coverage is poor. I designed offline patterns that:</p>
           <ul>
             <li>Reassure workers their work is safe, with a clear “saved on this device” state, and a promise to sync that work automatically when reconnected</li>
@@ -1345,7 +1346,7 @@
     <div class="sheet__scroll" tabindex="-1" autofocus>   <!-- the sheet's focus as it opens: its details, so the keys scroll them, and not the Close key, which would show its ring -->
       <div class="sheet__side" data-lenis-prevent>
         <p class="sheet__name mono"></p>
-        <h2 id="sheet-title"></h2>
+        <h1 id="sheet-title"></h1>
         <dl class="sheet__facts"></dl>
         <nav class="sheet__index mono" aria-label="In this project"></nav>
       </div>
@@ -1617,7 +1618,7 @@
   <script src="bison-versions.js"></script>   <!-- the version the Bison Lab has put on the site -->
   <script src="bison.js"></script>
   <!-- smooth scroll (smooth-scroll.js says how): lerp 0.05, the project sheet too (its own instance, siteSmoothIn); the notice keeps its own scrolling -->
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+  <script src="vendor/lenis-1.3.27.min.js"></script>
   <script src="smooth-scroll.js" data-lerp="0.05"></script>
   <script>
     // the bison's drawing loads only as the page's end nears the window
@@ -2369,7 +2370,7 @@
         // or a film shows that first, and the title sits under it, over the words
         const number = i => String(i + 1).padStart(2, '0');
         body.replaceChildren(...parts.map(([heading, section], i) => {
-          const h = make('h3'); h.append(make('span', 'sheet__num', number(i)), ' ' + heading);
+          const h = make('h2'); h.append(make('span', 'sheet__num', number(i)), ' ' + heading);
           const first = section.firstElementChild;
           if (first && first.matches('figure')) first.after(h); else section.prepend(h);
           section.id = 'sheet-' + i; return section;

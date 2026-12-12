@@ -173,6 +173,10 @@ his approval. Change a rule in place when he reverses it, and note the date.
   (inferred, kept by him 2026-12-05): a control you can't work comfortably with a thumb isn't doing its job.
 - **Phones get the real thing.** "I want the split board to show on mobile, instead of the list we see now."
   (2026-12-01) Signature type is made legible, not scaled down.
+- **On a phone a record's title is big enough to break onto two or three lines**, capped so its longest word never runs
+  past the record's edge. "I want it big enough that it forces the titles to wrap onto two lines" "Make the titles
+  bigger" (choosing "Bigger, Mazlan on 3") [confirmed 2026-12-11; the reason is Claude's reading: big titles give a
+  phone page its signature type, and the wrap shows they were set on purpose]
 - **Phone behaviour applies at every width below the rail (1100px).** "The menu needs to change at tablet resolutions,
   too" (2026-12-01)
 - **Hover effects have a touch equivalent.** "Can we show it on tap? And can we show it when a user drags their finger
@@ -273,6 +277,9 @@ his approval. Change a rule in place when he reverses it, and note the date.
   cursor, in loops of about 12 seconds, mixing light and dark. "it looks odd to have a bunch of the screens in the wall
   not moving" (2026-11-25) Clips are smooth (60fps where 24 looked "pretty choppy"), sharp when enlarged, and phones
   look like real devices.
+- **A record's tags sit a step quieter than its name**, even though that puts them near 3:1 contrast. This is
+  deliberate; keep it when an accessibility pass flags it. "Can we make the project attributes (Platform Redesign etc.)
+  a little darker than the project name" then "One step darker" [confirmed 2026-12-11]
 - **The record's main action is a solid vermilion key.** "We need a higher contrast button style for the 'open project'
   buttons" (2026-12-01)
 - **The board.**
@@ -283,8 +290,9 @@ his approval. Change a rule in place when he reverses it, and note the date.
   - Hidden kaomoji are welcome; while one shows, no row is highlighted.
   - Docked, it is one sticky row that follows the project in view and opens on hover. Still on trial; see Open
     questions.
-- **Pages end on a plain footer and then the bison**, in a Matte frame. The halftone bands and the blue band are retired
-  (2026-11-15, 2026-11-21). The bison's motion is calm: "tone down the way the bison is rocking".
+- **The page ends on the bison**, in a Matte frame, with no footer: "Everything in it is accessible from the nav"
+  (2026-12-10; Email moved into the nav then, and Resume joined it 2026-12-11). The halftone bands and the blue band are
+  retired (2026-11-15, 2026-11-21). The bison's motion is calm: "tone down the way the bison is rocking".
 
 ## The project sheet
 

@@ -5,15 +5,17 @@
    Every --vk-* number and colour here is set by vermilion-key.js from the version the Button Lab has put on the
    site (vermilion-key-versions.js), a whole set for the dark finish and another for the light. The key's drop
    shadow is Matte's shared --m-lift, so it sits at the same height and under the same light as the cards and keys
-   beside it. .is-hover and .is-press hold a state still, for the lab. */
-:is(.bay__open, .m-action) { position: relative; flex: none; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--m-radius-key, 6px); }
+   beside it. .is-hover and .is-press hold a state still, for the lab.
+   The legend is large text (18.7px bold, WCAG's 14pt bold): no light legend reaches 4.5:1 on this vermilion (white is
+   3.78:1), so it is set large enough that 3:1 passes. Brian chose this over a dark legend (2026-12-11). */
+:is(.bay__open, .m-action) { position: relative; flex: none; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--m-radius-key, 6px); }
 :is(.bay__open, .m-action):focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 :is(.bay__open, .m-action):focus-visible > span { color: #fff; }
-:is(.bay__open, .m-action) > span { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 18px; box-sizing: border-box; border-radius: inherit;
-  font: 500 var(--m-text-legend-lg, 13px)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(245 243 237 / var(--vk-legend)); background: var(--vk-face);
+:is(.bay__open, .m-action) > span { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px 0 20px; box-sizing: border-box; border-radius: inherit;
+  font: 700 18.7px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(245 243 237 / var(--vk-legend)); background: var(--vk-face);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--vk-shine)), inset 0 -1px 0 rgb(0 0 0 / var(--vk-under)), 0 var(--vk-lip) 0 var(--vk-lip-color), var(--m-lift);
   transition: background-color 120ms ease-out, color var(--m-hover, 120ms), translate var(--m-release, 110ms) var(--m-ease), box-shadow var(--m-release, 110ms) var(--m-ease); }
-:is(.bay__open, .m-action) svg { width: 18px; height: 18px; flex: none; margin-right: -2px; }
+:is(.bay__open, .m-action) svg { width: 20px; height: 20px; flex: none; margin-right: -2px; }
 @media (hover: hover) and (pointer: fine) { :is(.bay__open, .m-action):hover > span { background: var(--vk-face-hover); color: #fff; } }   /* the legend brightens under the pointer, as a Matte key's does */
 :is(.bay__open, .m-action).is-hover > span { background: var(--vk-face-hover); color: #fff; }
 /* pressed, it sinks as a Matte key does: down by its travel, the lip under it shorter by as much */

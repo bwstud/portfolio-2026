@@ -329,7 +329,7 @@
 
   <!-- NumberFlow rolls the Hz readout's digits as the frequency changes -->
   <script type="module">
-    import 'https://cdn.jsdelivr.net/npm/number-flow@0.6.2/+esm';
+    import './vendor/number-flow-0.6.2.mjs';
     const hz = document.getElementById('hz');
     hz.format = { useGrouping: false };
     hz.transformTiming = { duration: 360, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
@@ -1056,6 +1056,21 @@
       if (audio) audio.master.gain.setTargetAtTime(on && !v ? 1 : 0, audio.ctx.currentTime, v ? 0.012 : 0.05);
     };
     $('power').addEventListener('click', () => setOn(!on));
+    // another tab in front: the sound fades out and the page's audio stops; coming back picks it up where it was
+    let away = false;
+    document.addEventListener('visibilitychange', () => {
+      const ctx = audio?.ctx;
+      if (!ctx) return;
+      if (document.hidden) {
+        if (ctx.state !== 'running') return;
+        away = true;
+        audio.master.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+        setTimeout(() => { if (document.hidden) ctx.suspend(); }, 80);   // after the fade, so it stops without a click
+      } else if (away) {
+        away = false;
+        ctx.resume().then(() => audio.master.gain.setTargetAtTime(on && !hushed ? 1 : 0, ctx.currentTime, 0.05));
+      }
+    });
 
     // ---- the volume fader, beside the switch: the plate's tone and the hiss of its sand follow it; the booms of a press on the plate don't. Drag the cap or press
     //      anywhere on the slot, the arrow keys, the wheel, or type the level under it --
@@ -1118,7 +1133,7 @@
     volNum.addEventListener('click', () => { if (fresh) { fresh = false; volNum.select(); } });
     volNum.addEventListener('change', tidyVol);
     volNum.addEventListener('blur', tidyVol);
-    volNum.addEventListener('keydown', (e) => { if (e.key === 'Enter') { tidyVol(); volNum.select(); } });
+    volNum.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { tidyVol(); volNum.select(); } });   // not the Enter that confirms a character in Japanese, Chinese or Korean typing
     // the Tone key, beside Materials: choosing a voice turns the sound on, since the point is to hear it
     if (VOICES) {
       const tonesNav = VOICES.menu(voiceId, (id) => { voiceId = id; if (audio) sound(); if (!on) setOn(true); });

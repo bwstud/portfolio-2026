@@ -618,6 +618,9 @@
       /* when the side runs past the window, its foot fades out, the hint that it scrolls; the script marks it [data-more]
          while there is more below, so the last item is sharp once it is reached */
       .sheet__side[data-more] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-8)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-8)), transparent); }
+      /* and scrolled down, its head fades the same way ([data-above]) */
+      .sheet__side[data-above] { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--space-8)); mask-image: linear-gradient(to bottom, transparent, #000 var(--space-8)); }
+      .sheet__side[data-above][data-more] { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--space-8) calc(100% - var(--space-8)), transparent); mask-image: linear-gradient(to bottom, transparent, #000 var(--space-8) calc(100% - var(--space-8)), transparent); }
       .sheet__index { display: grid; gap: var(--space-2); justify-items: start; padding-top: var(--space-7); }   /* straight under the facts, not at the foot of the column */
       .sheet__index a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); text-decoration: none; transition: color var(--m-light-off); }
       .sheet__index a:hover, .sheet__index a:focus-visible, .sheet__index a[aria-current] { color: var(--fg); }
@@ -766,6 +769,7 @@
       <a class="chip" href="experiments/"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg>Experiments</a>
       <a class="chip" href="https://www.linkedin.com/in/bwstudwell" target="_blank" rel="noopener"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
       <a class="chip" href="mailto:bwstudwell@gmail.com"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Email</a>
+      <a class="chip" href="brian-studwell-resume.pdf" download="Brian Studwell Resume.pdf"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>Resume</a>
       <a class="chip" href="llms.txt" download="brian.md" title="Download a Markdown summary to give to your agent"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>brian.md</a>
       <div class="dropdown dropdown--controls">
         <button class="dropdown__toggle chip" aria-expanded="false" aria-controls="controls-menu" aria-label="Controls">
@@ -1341,7 +1345,7 @@
   <!-- The project sheet: filled from the project whose wall was pressed (the script at the foot of the page) -->
   <dialog class="sheet matte" id="sheet" aria-labelledby="sheet-title">
     <div class="sheet__grab" aria-hidden="true"></div>   <!-- a phone's top bar: drag it down to put the sheet away -->
-    <button class="sheet__close m-key" type="button">Close</button>
+    <button class="sheet__close m-key m-key--lg" type="button">Close</button>
     <div class="sheet__scroll" tabindex="-1" autofocus>   <!-- the sheet's focus as it opens: its details, so the keys scroll them, and not the Close key, which would show its ring -->
       <div class="sheet__side" data-lenis-prevent>
         <p class="sheet__name mono"></p>
@@ -1354,11 +1358,11 @@
   </dialog>
   <script>
     /* The sheet's side scrolls on its own when it is taller than the window: mark it [data-more] while there is more
-       below, so its foot fades (styles above). Rechecked as it scrolls, when its size changes and when a project fills it. */
+       below, so its foot fades, and [data-above] once it has scrolled, so its head does (styles above). Rechecked as it scrolls, when its size changes and when a project fills it. */
     (() => {
       const side = document.querySelector('.sheet__side');
       if (!side) return;
-      const check = () => side.toggleAttribute('data-more', side.scrollHeight - side.scrollTop - side.clientHeight > 4);
+      const check = () => { side.toggleAttribute('data-more', side.scrollHeight - side.scrollTop - side.clientHeight > 4); side.toggleAttribute('data-above', side.scrollTop > 4); };
       side.addEventListener('scroll', check, { passive: true });
       new ResizeObserver(check).observe(side);
       new MutationObserver(check).observe(side, { childList: true, subtree: true });
@@ -2112,6 +2116,13 @@
         sections.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= line) at = i; });
         if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) at = sections.length - 1;
         links.forEach((a, i) => { const on = i === at; a.firstChild.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+        // when the side is too tall for the window, it follows the reader: past the Intro it shows the whole contents,
+        // back at the Intro it shows the facts again. Only as the lit section changes, so a scroll of the side itself stays put
+        const was = index.dataset.lit;
+        index.dataset.lit = at;
+        const side = index.closest('.sheet__side');
+        if (was !== undefined && +was !== at && (at === 0 || +was === 0) && side.scrollHeight > side.clientHeight + 1)
+          side.scrollTo({ top: at === 0 ? 0 : side.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
       scroller.addEventListener('scroll', lightIndex, { passive: true });
       // The before and after at the head of a sheet (styles above, under "Before and after"). The folder holds
@@ -2432,6 +2443,7 @@
           if (e.isIntersecting && sheet.open && !reduce) { if (!e.target.dataset.held && !e.target.ended) e.target.play().catch(() => {}); } else e.target.pause();   // held: paused at its scrubber, so it stays paused; ended: played once, it rests at its end
         }), { root: scroller, threshold: 0.4 });
         body.querySelectorAll('.sheet__clip video').forEach(v => { if (reduce) { if (v.closest('.sheet__phones')) v.controls = true; v.preload = 'metadata'; } clips.observe(v); });   // with reduced motion a clip is still until asked: at its scrubber, or (the phones) the browser's own controls
+        delete index.dataset.lit;   // a new project: its side starts at the top, on the facts
         index.replaceChildren(...parts.map(([heading], i) => {
           const a = make('a');
           a.href = location.pathname + '#sheet-' + i;

@@ -190,9 +190,10 @@ his approval. Change a rule in place when he reverses it, and note the date.
 
 - **The nav is in the same place on every page**, and moving between pages doesn't look like a refresh. "The nav should
   be in a uniform position, no matter where we are." (2026-12-01)
-- **Visitor nav holds visitor destinations only.** Matte, the labs, the theme switch and the cover chooser live in the
+- **Visitor nav holds visitor destinations, plus LinkedIn, Email, Resume and the brian.md download.** Matte, the labs, the theme switch and the cover chooser live in the
   Controls menu, which is hidden from the public and on phones. Navigation lives in the menu, not extra header buttons.
-  "Rely on the nav menu for navigation." (2026-12-01) No GitHub link, no contact or How I work entries.
+  "Rely on the nav menu for navigation." (2026-12-01) No GitHub link or How I work entry. Email joined the nav on
+  2026-12-10 and Resume on 2026-12-11 [confirmed 2026-12-12].
 - **Labels are left-justified with no decoration** (no caret, no download arrow) (2026-11-10, 2026-11-11).
 - **Names.** The section is "Experiments". Each project has its own address (`/work/groom-lake`).
 - **Bio is its own page** (2026-11-12). The How I Work page was removed on 2026-12-08: "Get rid of How I Work

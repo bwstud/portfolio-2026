@@ -21,3 +21,8 @@ itself is never edited: a separate UI-test project here drives the installed app
 4. `./encode.sh <masters dir>` writes images/blackbird-screens/clips/ (H.264 and AV1 at 60fps, first-frame poster),
    and work.html's data-clips lists the names (bb-field.js lays them out in a checkerboard of dark and light
    themes, each interaction once near the centre).
+5. `agentic-intake` (the case study's section 04 clip, dark only, from Home) is recorded with `./recall.sh dark agentic-intake`,
+   then cut by hand before encoding: the idle stretches before and after the dictation and before the photo come out, and
+   the dictation and Mazlan reading the photo play at 2× (ffmpeg trim/setpts/concat on the master). It is encoded H.264 only,
+   at `-crf 30 -preset slow`, with a first-frame webp poster. Since 2026-12-14 the app's intake gives the Immediate Actions
+   before it asks for a photo (Blackbird PR #4); the taps in clips.txt follow that order.

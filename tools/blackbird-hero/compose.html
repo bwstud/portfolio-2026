@@ -8,7 +8,7 @@
   Composed in the browser from live simulator recordings (src/, recorded with tools/blackbird-clips: ai-intake,
   home-setup, scan-machine, evacuation, gate-pass, home). One phone, the Work page's own device, in front of the
   Blackbird field (the same stills, out of focus); a camera that moves in on whatever there is to read. No cursor, no
-  captions. It opens with a phone rising out of the field, follows an incident from a spoken description to a draft
+  captions. It opens with a phone rising out of the field, follows an incident from a spoken description, through the first aid and a photo, to a draft
   record, cuts through three things a phone does in the field, and ends on Mazlan setting up a home for a shutdown;
   then the phone sinks back into the field for the loop.
   Open it to watch it play (?t=12 holds a moment); render.mjs steps it frame by frame; assemble.sh makes the site's file.
@@ -57,29 +57,34 @@ const span = (t, a, b, ease = 'inout') => E[ease](clamp((t - a) / (b - a)));
 // moves from a to b over the shot: [x, y, k] puts the point (x, y) of the screen (0–1 across and down) at the centre of
 // the stage, at k times the phone's size. Shots are hard cuts; the camera keeps moving through each one.
 const S = [];
-const shot = (clip, from, t0, t1, a, b, ease = 'lin') => S.push({ clip, from, t0, t1, a, b, ease });
+// `stop`, if given, holds the recording on that moment once it gets there.
+const shot = (clip, from, t0, t1, a, b, ease = 'lin', stop = Infinity) => S.push({ clip, from, t0, t1, a, b, ease, stop });
 
 // 1 · Home (0–2.4): a phone rises out of the field into focus, on a worker's home in light
 shot('home-light', 0.3, 0.0, 2.4, [0.5, 0.5, 1.0], [0.5, 0.48, 1.04], 'out');
 
-// 2 · An incident, spoken (2.4–9.0): the dictation filling the composer, the report sent and Mazlan working on it,
-// then Mazlan asking to see it
-shot('ai-intake-light', 0.4, 2.4, 6.6, [0.5, 0.21, 1.55], [0.5, 0.22, 1.66]);
-shot('ai-intake-light', 6.5, 6.6, 7.8, [0.5, 0.33, 1.38], [0.5, 0.34, 1.44]);
-shot('ai-intake-light', 12.9, 7.8, 9.0, [0.5, 0.58, 1.72], [0.5, 0.58, 1.8]);
+// 2 · An incident, spoken (2.4–8.6): the dictation filling the composer, the report sent and Mazlan working on it,
+// then the first aid, safety first; only after it, Mazlan asking to see it
+shot('ai-intake-light', 0.4, 2.4, 6.0, [0.5, 0.21, 1.55], [0.5, 0.22, 1.66]);
+shot('ai-intake-light', 7.6, 6.0, 7.0, [0.5, 0.33, 1.38], [0.5, 0.34, 1.44]);
+shot('ai-intake-light', 9.7, 7.0, 8.6, [0.5, 0.62, 1.45], [0.5, 0.62, 1.52]);
+shot('ai-intake-light', 14.2, 8.6, 10.2, [0.5, 0.45, 1.12], [0.5, 0.52, 1.22]);
 
-// 3 · A photo (9.0–12.4): the shutter, the photo in the chat, and the immediate actions, safety first
-shot('ai-intake-light', 19.3, 9.0, 10.1, [0.5, 0.5, 1.0], [0.5, 0.5, 1.03]);
-shot('ai-intake-light', 20.5, 10.1, 12.4, [0.5, 0.45, 1.06], [0.5, 0.42, 1.16]);
+// 3 · A photo (10.2–12.4): the shutter (held: the recorder writes no frames while the viewfinder is still), then the
+// photo in the chat and Mazlan reading it
+shot('ai-intake-light', 19.95, 10.2, 11.1, [0.5, 0.5, 1.0], [0.5, 0.5, 1.03], 'lin', 20.2);
+shot('ai-intake-light', 20.6, 11.1, 12.4, [0.5, 0.6, 1.1], [0.5, 0.6, 1.18]);
 
 // 4 · Mazlan's summary (12.4–17.4): each fact with where it came from and how sure Mazlan is, close enough to read;
 // then the draft record landing in the chat
-shot('ai-intake-light', 24.0, 12.4, 15.6, [0.46, 0.5, 1.75], [0.46, 0.47, 1.85]);
-shot('ai-intake-light', 32.9, 15.6, 17.4, [0.5, 0.7, 1.5], [0.5, 0.7, 1.58]);
+shot('ai-intake-light', 26.8, 12.4, 15.6, [0.46, 0.5, 1.75], [0.46, 0.47, 1.85]);
+shot('ai-intake-light', 40.8, 15.6, 17.4, [0.5, 0.66, 1.5], [0.5, 0.66, 1.58]);
 
-// 5 · In the field, in dark (17.4–21.0): a machine's tag read, an evacuation, a gate pass; about a second each
+// 5 · In the field, in dark (17.4–21.0): a machine's tag read, the evacuation roll call at the muster point, a gate
+// pass; about a second each. The evacuation is framed on the roll call, below the floor plan: the turn-by-turn route
+// to the muster point was cut from the product (see the case study's Reflection), so the film doesn't show it
 shot('scan-machine-dark', 1.4, 17.4, 18.6, [0.5, 0.5, 1.0], [0.5, 0.52, 1.05]);
-shot('evacuation-dark', 6.4, 18.6, 19.8, [0.5, 0.45, 1.2], [0.5, 0.47, 1.25]);
+shot('evacuation-dark', 8.2, 18.6, 19.8, [0.5, 0.67, 2.3], [0.5, 0.665, 2.4]);
 shot('gate-pass-dark', 4.8, 19.8, 21.0, [0.5, 0.3, 1.45], [0.5, 0.29, 1.5]);
 
 // 6 · A home, asked for (21.0–30): the request typed, Mazlan reading the shutdown plan, its proposal and Add to Home,
@@ -137,7 +142,7 @@ window.render = t => {
   phone.style.filter = u < 0.999 ? `blur(${(1 - u) * 9}px) brightness(${0.42 + 0.58 * u})` : 'none';
   // the field drifts, a few pixels a second, so the ground is never dead still
   field.style.transform = `translate(${-t * 4}px, ${Math.sin(t * 0.2) * 8}px)`;
-  return seek(vids[s.clip], s.from + (t - s.t0));
+  return seek(vids[s.clip], Math.min(s.stop, s.from + (t - s.t0)));
 };
 
 const q = new URLSearchParams(location.search);

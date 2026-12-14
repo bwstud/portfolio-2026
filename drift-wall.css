@@ -70,6 +70,7 @@
   opacity: 0.55; transition: opacity 160ms ease-out, background-color 160ms ease-out;
 }
 .wall__pause:hover, .wall__pause:focus-visible, .wall.is-paused .wall__pause { opacity: 1; }
+.wall__pause::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* a 44px target round the 30px key: a finger needn't land on the face */
 .wall__pause:focus-visible { outline: 2px solid var(--signal, #fff); outline-offset: 2px; }
 .wall__pause svg { width: 12px; height: 12px; fill: currentColor; }
 .wall__pause .wall__play, .wall.is-paused .wall__pause .wall__stop { display: none; }

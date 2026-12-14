@@ -17,7 +17,8 @@ if (!pw) throw new Error('playwright not found: set PW_PATH to a node_modules/pl
 const [, , mod, OUT, ...only] = process.argv;
 const spec = (await import(path.resolve(mod))).default;
 const [W, H] = spec.viewport || [1440, 936];   // the tile's 720x468 shape; encode.sh scales it down
-const browser = await pw.chromium.launch({ args: ['--hide-scrollbars'] });
+// PW_CHANNEL=chrome uses installed Chrome, where Playwright's own headless shell isn't installed
+const browser = await pw.chromium.launch({ channel: process.env.PW_CHANNEL || undefined, args: ['--hide-scrollbars'] });
 
 const helpers = page => ({
   wait: ms => page.waitForTimeout(ms),

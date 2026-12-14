@@ -5,7 +5,7 @@
 //   ask (Learning the System): from a new chat, Emily asks how the Nonconformance module is configured today and the
 //     snapshot fills the panel; she asks where its notifications go, and Mazlan's answer is read down; then she asks
 //     how the NCR workflow is set up, Mazlan draws it as a process diagram in the panel, and she opens the diagram
-//     full width on the Artefacts page, where it is filed beside the snapshot.
+//     full width on the Artifacts page, where it is filed beside the snapshot.
 //   risk (Blast Radius): needs the prototype's risk-analysis branch (a worktree of it, ~/Projects/Personal/mazlan-risk,
 //     served on port 8085: MZ_RISK_BASE to change). Emily's near-miss change has been written up off camera. She
 //     confirms the spec and step 4 runs: Mazlan traces what the change reaches (she opens its reasoning) and writes
@@ -16,11 +16,11 @@
 //     each spec and the camera moves in on the hazard estimate as it counts what uses the field (nothing, then 4
 //     rules, a notification and 2 saved searches) and fills the meter; then pulls out to the gate it decided: Apply
 //     change for the first, Send for review for the second. The second chat is cut to from the first.
-//   trust (The Trust Sweet Spot): the Wichita build from the prototype's own script, on the risk-analysis branch
+//   trust (The Trust Sweet Spot): the Ashby build from the prototype's own script, on the risk-analysis branch
 //     (MZ_RISK_BASE, as for risk). Close-ups first, cut from one moment of the session to the next: Mazlan's reasoning
 //     opened, a clarifying question answered, a choice between options, the spec being drawn up in the panel, the
 //     Apply change approval. The camera then pulls out to the whole screen for the rest: the change applies (the
-//     log shows the site matched to one record), Mazlan's check finds the second Wichita site, and it says so, says
+//     log shows the site matched to one record), Mazlan's check finds the second Ashby site, and it says so, says
 //     sorry, and files an incident report, which opens in the panel.
 //   spec (The Spec): Emily has just read the snapshot. She types a change in her own words, Mazlan asks its three
 //     questions (how wide, which types, who gets told), she takes its suggested answer each time, Mazlan drafts the
@@ -81,7 +81,7 @@ const SHAPE_TURNS = (request) => {
       { label: 'No, something needs adjusting', desc: 'I\'ll clarify what\'s off', submit: 'There\'s something to adjust.' } ] } });
 };
 
-const WICHITA = 'Add two fields to Nonconformance for critical safety items at Wichita';
+const ASHBY = 'Add two fields to Nonconformance for critical safety items at Ashby';
 const logShows = words => `[...document.querySelectorAll('.apply-event-text')].some(e => e.textContent.includes(${JSON.stringify(words)}))`;
 const FULL = { cut: true };
 const RENAME_LOW = 'Rename the Additional notes field to Inspector notes';
@@ -112,7 +112,7 @@ const FLOWS = {
     },
     steps: [
       // reasoning
-      { at: 0.0, skip: true, eval: `window.MazlanBuilder.sendMessage(${JSON.stringify(WICHITA)})` },
+      { at: 0.0, skip: true, eval: `window.MazlanBuilder.sendMessage(${JSON.stringify(ASHBY)})` },
       { at: 0.0, when: `[...document.querySelectorAll('.reasoning-summary')].some(e => e.textContent.includes('Parsed request'))` },
       { at: 0.5, skip: false, camera: { sel: '.msg-agent', text: 'Parsed request', scale: 2, top: 0.16, cut: true } },
       { at: 0.9, clickText: ['.reasoning-toggle', 'Parsed request'] },
@@ -141,7 +141,7 @@ const FLOWS = {
       { at: 2.6, skip: true },
       { at: 0.0, when: logShows('in-process nonconformances') },
       { at: 0.0, skip: false },
-      { at: 0.0, when: logShows('WIC-01') },
+      { at: 0.0, when: logShows('ASH-01') },
       { at: 2.6, skip: true },
       { at: 0.0, when: `[...document.querySelectorAll('.msg-status.success')].some(e => e.textContent.includes('Change made in Build'))` },
       { at: 0.2, skip: false },

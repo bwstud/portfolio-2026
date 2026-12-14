@@ -6,6 +6,7 @@ import { withPreview, PROJECTS, GET } from '../api/work.mjs';
 
 const head = `<head>
   <title>Work · Brian Studwell</title>
+  <link rel="canonical" href="https://www.brianwstudwell.com/work.html">
   <meta name="description" content="Agents do the work.">
   <meta property="og:title" content="Work · Brian Studwell">
   <meta property="og:description" content="Agents do the work.">
@@ -24,7 +25,8 @@ test('a project gets its own title, description, image and address, each once', 
   const out = withPreview(head, 'blackbird');
   const p = PROJECTS.blackbird;
   assert.equal(p.title, 'Blackbird: Putting AI in the Field · Brian Studwell');
-  assert.ok(out.includes('<title>Work · Brian Studwell</title>'));   // the tab keeps the page's own title: the script never resets it
+  assert.ok(out.includes('<title>Blackbird · Brian Studwell</title>'));   // the tab names the project, as the script does once the sheet is open
+  assert.ok(out.includes('<link rel="canonical" href="https://www.brianwstudwell.com/work/blackbird">'));
   assert.equal(count(out, `content="${esc(p.title)}"`), 2);   // og:title, twitter:title
   assert.equal(count(out, `content="${esc(p.description)}"`), 3);   // description, og, twitter
   assert.equal(count(out, 'content="https://www.brianwstudwell.com/images/og/blackbird.png"'), 2);
@@ -34,8 +36,15 @@ test('a project gets its own title, description, image and address, each once', 
   assert.ok(out.endsWith('<body>page</body>'));
 });
 
-test('an unknown project leaves the page as it was', () => {
-  assert.equal(withPreview(head, 'nope'), head);
+test('an unknown project keeps the page but is marked noindex', () => {
+  const out = withPreview(head, 'nope');
+  assert.ok(out.includes('<meta name="robots" content="noindex">\n</head>'));
+  assert.equal(out.replace('  <meta name="robots" content="noindex">\n', ''), head);
+});
+
+test('GET answers an unknown project with 404', async () => {
+  const res = await GET(new Request('http://localhost/api/work?project=nonexistent'));
+  assert.equal(res.status, 404);
 });
 
 test("apostrophes and ampersands are escaped", () => {

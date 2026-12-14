@@ -4,6 +4,14 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## Blackbird's split-flap status: PILOT to PAUSED
+
+- **Date:** 2026-12-14
+- **The idea:** round 5 of the committee review proposed changing Blackbird's status on the Work page's split-flap
+  board from PILOT to PAUSED, to match the sheet's account of where the project stands.
+- **Outcome:** kept as PILOT. Not tried.
+- **Why (Brian's):** "Do not change the split board. Keep the word Pilot."
+
 ## Taking the upsell card out of the Mazlan Builder film
 
 - **Date:** 2026-12-11

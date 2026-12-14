@@ -18,6 +18,7 @@
   <meta property="og:title" content="Work · Brian Studwell">
   <meta property="og:description" content="Agents do the work. People own the outcome. Brian Studwell designs the space in between.">
   <meta property="og:url" content="https://www.brianwstudwell.com/work.html">
+  <link rel="canonical" href="https://www.brianwstudwell.com/work.html">
   <meta property="og:image" content="https://www.brianwstudwell.com/images/og/site.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -762,6 +763,7 @@
 </head>
 <body>
   <header class="nav matte">
+    <a class="chip skip" href="work.html#main"><span class="chip__label">Skip to content</span></a>   <!-- the first key a keyboard reaches; out of sight until it does -->
     <div class="nav__start">
       <a class="chip" href="work.html#top" aria-current="page"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Work</a>
     </div>
@@ -806,7 +808,7 @@
     <!-- the name and the tagline are on the cover; here a hidden heading names the page for screen readers -->
     <header class="top"><h1 class="top__name">Recent work</h1></header>
 
-    <main>
+    <main id="main">
       <section id="work" aria-label="Work">
         <ul class="rows">
           <li><a href="work.html#groom-lake"><span>Groom Lake</span><span>Live</span></a></li>
@@ -854,7 +856,7 @@
         </figure>
         <dl class="fields">
           <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I led a down-to-the-studs redesign of our flagship EHSQ platform, creating an agent-first design system, modernizing core features, and developing agentic experiences. I taught my team to work in code and shipped to production during implementation.</dd></div>
-          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Deals lost with UX flagged as a reason fell from 41% of losses to 17%</li><li>System Usability Scale up 18 points, from 52 to 70</li><li>Time to get a record into the system fell from 7 minutes to 3 in the beta</li><li>An agentic design system adopted immediately by four other products</li></ul></dd></div>
+          <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Deals lost with UX flagged as a reason fell from 41% of losses to 3 of 18</li><li>System Usability Scale up 18 points, from 52 to 70</li><li>Time to get a record into the system fell from 7 minutes to 3 in the beta</li><li>An agentic design system adopted immediately by four other products</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section: each template's title names it in the sheet's index; the film
              (data-film above) opens the first, untitled one -->
@@ -866,7 +868,7 @@
           <div><dt>Scope</dt><dd>Redesigned Ideagen EHSQ Enterprise, the flagship web app, and created its design system</dd></div>
           <div><dt>What I made</dt><dd>A coded prototype of the redesigned app, and Praxis, an agent-first design system</dd></div>
           <div><dt>Status</dt><dd>Live with select customers</dd></div>
-          <div><dt>Outcome</dt><dd>Deals lost with UX flagged as a reason fell from 41% of losses to 17%. System Usability Scale up 18 points, from 52 to 70.</dd></div>
+          <div><dt>Outcome</dt><dd>Deals lost with UX flagged as a reason fell from 41% of losses to 3 of 18. System Usability Scale up 18 points, from 52 to 70.</dd></div>
         </template>
         <template class="bay__section" data-title="Intro" data-untitled>
           <p>EHSQ Enterprise is Ideagen’s flagship product for large organizations, delivering safety, quality, and risk solutions across a spectrum of regulated industries. The app allows customers to do things like operate an incident management program, conduct recurring audits of their manufacturing processes, and manage job safety for thousands of workers at hazardous work sites.</p>
@@ -890,7 +892,6 @@
             </div>
             <figcaption>The default landing page of the app, before and after Praxis.</figcaption>
           </figure>
-          <blockquote class="sheet__pull"><p>…the most powerful version of this workspace engine wasn’t the one most people needed.</p></blockquote>
           <p>In the past, we had offered a set of pre-built components that people could use to build a dashboard. Their saved searches could be jammed into various formats and wedged into a layout slot, but the components weren’t responsive and quickly broke. It got the job done, kind of, but was clunky and required real knowledge of the system. I wanted to make composing the right data and actions on a dashboard as easy as asking for it. I designed a feature for generating workspace components based on a user’s intent. Elevated one level, the same system allowed users to generate an entire workspace. I developed a visual grammar for components and a taxonomy of user intents so the agent could compose the most legible form of the data. Like everything else the agent produces, a generated component isn’t a black box. It’s built from ordinary saved searches and filters that people can open, check and edit.</p>
           <figure class="sheet__clip">
             <video src="images/groom-lake-workspaces-build.mp4" poster="images/groom-lake-workspaces-build-poster.webp" width="1512" height="950"
@@ -912,7 +913,6 @@
             <figcaption>The old Create New Menu.</figcaption>
           </figure>
           <p>AI has proven a fantastic triage partner. I designed a new way of creating records in the product, guided by Mazlan, Ideagen’s AI. Users describe the events surrounding them, or the problem they’re trying to solve, and Mazlan directs them to the appropriate workflow. As the user adds information to the conversation, Mazlan transposes it to the corresponding fields in the form. If a user isn’t sure how to proceed, Mazlan knows what the steps are and who the next step is assigned to. If a user already knows what they need to do and wants to just get to work, that path remains available to them. AI assists when called on, and defers otherwise.</p>
-          <blockquote class="sheet__pull"><p>AI assists when called on, and defers otherwise.</p></blockquote>
           <p>In a regulated record, a wrong guess matters, so Mazlan shows its work, using the patterns I’d first designed for Mazlan Builder. It explains why it chose a workflow, tied to what the user told it, and lists the alternatives it set aside. The original workflow picker is one click away. Every field Mazlan fills in is marked, nothing is submitted until the user has reviewed it, and the audit trail records which fields came from AI. The user stays the author of the record. Mazlan does the legwork. In the beta, the time from starting a record to its first save or submit fell from 7 minutes to 3.</p>
           <figure class="sheet__clip">
             <video src="images/groom-lake-agentic.mp4" poster="images/groom-lake-agentic-poster.webp" width="1512" height="950"
@@ -926,7 +926,6 @@
           <p class="sheet__ask">What does a design system look like when its main reader is an agent?</p>
           <p>When I began this project, Ideagen’s old Figma-based design system had been retired, and a new AI-first design system had been announced. That system, however, was little more than a twinkle in someone’s eye. Our timeline was tight: one month to our first leadership review. That was too much ground to cover in Figma. I’d been designing in code with Claude since the start of the year, but the two designers on my team were still spending most of their time in the canvas.</p>
           <p>I showed them what was possible, took their reservations seriously, and coached them through the first steps. Within the first week, they were designing small components and flows in code. By our first leadership review, a month in, they were prompting and refining richly detailed journeys through the new UX.</p>
-          <blockquote class="sheet__pull"><p>Tokens come from src/ at build, meaning agents get the values the browser actually renders.</p></blockquote>
           <p>I designed Praxis to be agent-first from the outset, as a model for where work at Ideagen was heading. I wanted designers, PMs, and anyone else with an idea to point their Claudes at Praxis and let it rip, not spend hours combing through a dense documentation site. PRAXIS-FOR-AGENTS.md is the whole reference in one markdown file, generated from the components themselves so it can’t drift. Tokens come from src/ at build, meaning agents get the values the browser actually renders. The system anticipates and documents circumstances where an agent might fail, and tries to prevent them. Guardrails, rule sets, and post-hoc evaluations help the agent and the user create effective, high quality output.</p>
           <figure class="sheet__clip">
             <img src="images/groom-lake-praxis-for-agents-1200.webp?v=2"
@@ -970,7 +969,7 @@
         </template>
         <template class="bay__section" data-title="Impact">
           <p class="sheet__ask">Fewer deals lost due to an outdated UX. Faster work. Customers opting in and staying.</p>
-          <p>We set out to stop losing deals in the demo, and the early signs are good. Since Sales began demoing the new UI in late August, deals lost with UX flagged as a reason fell from 41% of losses in the six months before to 17%. Enterprise sales cycles are long, so it’s early, but the change in the room was immediate. One of our sales leaders told me, “I actually shared my screen with a prospect today without feeling embarrassed. Super sharp. This is a winner.”</p>
+          <p>We set out to stop losing deals in the demo, and the early signs are good. Since Sales began demoing the new UI in late August, deals lost with UX flagged as a reason fell from 41% of losses in the six months before to 3 of 18 since. Enterprise sales cycles are long, so it’s early, but the change in the room was immediate. One of our sales leaders told me, “I actually shared my screen with a prospect today without feeling embarrassed. Super sharp. This is a winner.”</p>
           <p>Users rate it higher, too. In a study our researcher ran with about 50 participants, the product’s System Usability Scale score rose 18 points, from 52 to 70.</p>
           <p>And customers are choosing it. Twenty-six customer organizations have joined the opt-in beta, and in its first six weeks, 82% of users stayed on the new UI for at least a week. Among those who stayed, 49% used an AI feature in a given week, and the time from starting a record to first save or submit fell from 7 minutes to 3.</p>
           <p>The work also outlasted the redesign. Praxis was adopted by four other products right away and became the foundation for Nexus, Ideagen’s official product design system. Filters, one of the app’s most-used features, now get people to the result they want in 14 seconds instead of 27, and Customer Effort Score went from 2 (difficult) to 4 (easy). And because accessibility was built in from the start, two designers from outside the project red-teamed the prototype and found only nine minor WCAG issues.</p>
@@ -982,7 +981,6 @@
           <p>We were on a deadline, so I did everything I could to make the transition easier. I set up GitHub for the team, got our repos onto company systems, and taught them to think in terms of pushing, pulling and resolving conflicts. I set up one-on-one time where we worked on a chunk of the product together, learning to articulate design intent, notice UX problems in a live site, and think systemically about design changes. By that first leadership review, a month in, they were both on their feet: not yet fluent, but making meaningful contributions. Treating their concerns with genuine care and investing in one-on-one coaching made the jump possible.</p>
           <p>If I could go back, I would start the project two months earlier, give everyone on the design team Claude Code licenses six months before that, and set up paired working sessions so everyone could get in the water at their own speed.</p>
           <p>Other aspects of my work changed over the course of Groom Lake. Claude Code made output incredibly fast, but my brain is still single-threaded, and it takes me much longer to review and process that output than to create it. In the past, I would think something through before touching Figma. Now I found myself feeding ideas to Claude and spending most of my time tuning the work afterward. I was overeager at first, drunk with power, firing off exploratory features and tweaks until I lost track of what I was doing. I’m trying to keep Claude sessions limited to one task, time-box explorations, and only multi-task when necessary. Focus and prioritization will be a greater challenge in this new world, not a smaller one.</p>
-          <blockquote class="sheet__pull"><p>…my brain is still single-threaded.</p></blockquote>
           <p>I also think QA moves further up the process as design starts working in code. Because we were building a design system as we went, screens drifted from it and from each other. Something like a script supervisor, checking consistency screen to screen and element to element against the source of truth, would have been hugely helpful. I built more effective checks into Praxis over time, but its early days were inconsistent.</p>
           <p>That said, I found working directly in the means of production enormously satisfying. As a tool for communicating intent, aligning stakeholders, validating ideas with users, and exploring design directions in the first place, a fully coded prototype, in the browser or on the phone, with real data and real interactions, is far more effective than my best work in Figma ever was.</p>
         </template>
@@ -1013,7 +1011,7 @@
                alt="The Blackbird mobile app's New screen: Mazlan asks “Hi Maya, how can I help?” above a voice-first prompt, with assistants to report an incident, record an observation or mark a hazard">
         </figure>
         <dl class="fields">
-          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I partnered with Product to develop a strategy for combining three products to create a new, best-in-class EHS offering. I led the design, created a functional prototype written in Swift, and extended the Praxis design system to iOS.</dd></div>
+          <div class="matte m-panel m-panel--col"><dt class="mono">What I did</dt><dd>I partnered with Product to develop a strategy for combining three products into one new EHS offering. I led the design, created a functional prototype written in Swift, and extended the Praxis design system to iOS.</dd></div>
           <div class="is-result matte m-panel m-panel--col"><dt class="mono">Outcome</dt><dd><ul class="result-list"><li>Mapped 133 Jobs to be Done across three products</li><li>Built 30+ user journeys to win sign-off from all three product teams</li><li>In a 7-person pilot, workers recorded incidents in 2 minutes instead of 7, with 52% more optional fields completed, and rated ease of use 8.5/10, up from 5.7</li></ul></dd></div>
         </dl>
         <!-- the project sheet, section by section, as for Groom Lake. Open project is a key in
@@ -1057,7 +1055,7 @@
           <p>Better tools for the front line mean better data across the whole system.</p>
           <figure class="sheet__clip">
             <img src="images/blackbird-focus-areas.svg" width="2058" height="2212" loading="lazy" decoding="async"
-                 alt="A map of the new mobile app’s focus areas: EHSQ-E Mobile at the centre, with 20 capabilities around it in six groups. AI and automation: Agentic Intake, Image Analysis. People and competency: Worksite Induction, Training and Certification, Shared Devices. Safety response: Emergency Response, Real-Time Alerts, Equipment and PPE. Sensing and context: Spatial Awareness, Geolocation, IIoT, Ambient Sensing. Platform: Praxis UI, Offline Modes, Complete Workflow. Content and reference: Full Search, Pocket Reference, Live Activities.">
+                 alt="A map of the new mobile app’s focus areas: EHSQ Enterprise Mobile at the centre, with 20 capabilities around it in six groups. AI and automation: Agentic Intake, Image Analysis. People and competency: Worksite Induction, Training and Certification, Shared Devices. Safety response: Emergency Response, Real-Time Alerts, Equipment and PPE. Sensing and context: Spatial Awareness, Geolocation, IIoT, Ambient Sensing. Platform: Praxis UI, Offline Modes, Complete Workflow. Content and reference: Full Search, Pocket Reference, Live Activities.">
             <figcaption>Functional focus areas for Blackbird.</figcaption>
           </figure>
         </template>
@@ -1199,7 +1197,7 @@
           <p class="bay__name">Mazlan Builder</p>
           <ul class="bay__meta mono"><li>AX Patterns</li><li>Autonomy Levels</li><li>Judgment Gates</li></ul>
           <dl class="bay__brief">
-            <div><dt class="mono">Problem</dt><dd>Low-code software is supposed to be easy, but that word “low” was doing a lot of heavy lifting. By man-hours spent, configuration was the largest kind of work we did. As the business expanded, our hands-on service model was becoming untenable.</dd></div>
+            <div><dt class="mono">Problem</dt><dd>Low-code software is supposed to be easy, but that word “low” was doing a lot of heavy lifting. By hours spent, configuration was the largest kind of work we did. As the business expanded, our hands-on service model was becoming untenable.</dd></div>
             <div><dt class="mono">Theory</dt><dd>Configuration wasn’t slow because changes were hard. It was slow because only a handful of experts could read the system. An agent can read it for everyone, so the work could move to the people who wanted the change. If customers could describe a change in their own words, and nothing changed without a spec a person approved, we could hand them self-service without handing them risk.</dd></div>
           </dl>
           <dl class="bay__specs">
@@ -1267,7 +1265,6 @@
         <template class="bay__section" data-title="Learning the System">
           <p class="sheet__ask">How do we help customers learn what questions to ask?</p>
           <p>There was a very human flaw in the plan. No one had ever worked this way. Customers didn’t necessarily <em>like</em> how configuration was done, but they understood the process. It’s easier for people to have a question and say, “Bill knows this stuff. I’ll go ask him,” than it is to work with the raw material long enough to really understand it. Our audience was serious and risk-averse; chatbots had a bad reputation, and in their world a mistake can mean a long legal dispute, an injury or a death. Even if we gave them the tool, would they use it? And would they know what to ask for?</p>
-          <blockquote class="sheet__pull"><p>“Bill knows this stuff. I’ll go ask him.”</p></blockquote>
           <p>Part of a Technical Account Manager’s job is helping customers understand how their system works, what they actually want, and how to ask for it. We needed to build some of that hand-holding into the agent, so I decided the way into Builder would be understanding a configuration, not changing it. Builder reads a module’s definition as it exists in that customer’s environment and answers questions about its fields, rules, workflow and assignments. Nobody studies the underpinnings of their subscription for fun. But they do ask what happens when a near miss involving a fleet vehicle is submitted; they do ask for diagrams of how the system works, and they do build internal knowledge bases that promptly go out of date.</p>
           <p>So the first thing people could do in Builder was ask. Who gets assigned the work at every step of this workflow? Who’s allowed to reopen a task? How many fields are in this module right now? Mazlan answers from the customer’s live configuration, not from documentation that may be out of date. Asking was the on-ramp. People learned what Mazlan could see, and checked it against what they already knew, before they ever asked it to change something, and without waiting on anyone. As an admin at a global aviation services company told me, “This is brilliant. I’m tired of getting spoon-fed details about our modules. The picture is much clearer.”</p>
           <figure class="sheet__clip">
@@ -1290,7 +1287,6 @@
         <template class="bay__section" data-title="The Trust Sweet Spot">
           <p class="sheet__ask">How much should people trust an agent?</p>
           <p>When I start a project, I’m usually in the headspace of possibility. What if we did this! What if it could do that! That’s an important, creative spirit to bring to the work, but systems fail unexpectedly, and users will always, always surprise you. So as the designs matured, I had to ask: what do we do when Mazlan is wrong? AI is exceedingly competent-seeming. It sounds right most of the time.</p>
-          <blockquote class="sheet__pull"><p>Calibrated trust, not more trust.</p></blockquote>
           <p>Distrust wasn’t the only danger. The bigger one was that once people got used to Mazlan, they’d stop checking it. Early research pointed the same way: in a small <a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/">MIT Media Lab study</a>, people who wrote essays with ChatGPT showed weaker brain connectivity than people who wrote without help. Our customers work in environments where things have to work right practically all the time. They’re fastidious, conservative and thorough by nature, and Mazlan should be too.</p>
           <p>I spoke with our AI team, colleagues in product, design and research, and experts on customers’ AI teams, and did desk research. I came away with four themes:</p>
           <ol>
@@ -2333,9 +2329,11 @@
       viewer.addEventListener('close', viewDone);     // closed some other way
       sheet.addEventListener('close', viewDone);      // the sheet put away under it (Back)
       addEventListener('resize', () => { if (viewed && !viewed.leaving) layView(); });
+      const PAGE_TITLE = 'Work · Brian Studwell';
       function fill(bay) {
         const plate = bay.querySelector('.bay__name'), name = (plate.querySelector('.vh') || plate).textContent.trim(), wall = bay.querySelector('[data-wall]'), lead = bay.querySelector('.bay__media > img');
         sheet.querySelector('.sheet__name').textContent = name;
+        document.title = name + ' · Brian Studwell';   // the tab names the open project, as its address does; hide() puts the page's own back
         sheet.querySelector('#sheet-title').textContent = bay.querySelector('h2').textContent;
         const facts = bay.querySelector('template.bay__facts'), factList = sheet.querySelector('.sheet__facts');
         factList.replaceChildren(...(facts ? [facts.content.cloneNode(true)] : []));
@@ -2705,6 +2703,7 @@
         sheet.classList.remove('is-peek', 'is-over-nav', 'is-settled');   // it leaves at the pace it arrived
         if (canCue) { cue.classList.remove('is-on'); try { cue.hidePopover(); } catch (e) { /* not showing */ } }
         if (sheet.open) sheet.close();
+        document.title = PAGE_TITLE;
         fromProject();
         sheet.querySelectorAll('video').forEach(v => v.pause());
         clearTimeout(gone);

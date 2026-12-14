@@ -29,7 +29,7 @@ test('a project gets its own title, description, image and address, each once', 
   assert.ok(out.includes('<link rel="canonical" href="https://www.brianwstudwell.com/work/blackbird">'));
   assert.equal(count(out, `content="${esc(p.title)}"`), 2);   // og:title, twitter:title
   assert.equal(count(out, `content="${esc(p.description)}"`), 3);   // description, og, twitter
-  assert.equal(count(out, 'content="https://www.brianwstudwell.com/images/og/blackbird.png"'), 2);
+  assert.equal(count(out, 'content="https://www.brianwstudwell.com/images/og/blackbird.png?v=2"'), 2);
   assert.ok(out.includes('property="og:url" content="https://www.brianwstudwell.com/work/blackbird"'));
   assert.equal(count(out, '<title>'), 1);
   assert.equal(count(out, 'property="og:title"'), 1);
@@ -83,5 +83,5 @@ test("work.html's real head carries every tag the swap needs", async () => {
   for (const tag of ['description', 'twitter:title', 'twitter:description', 'twitter:image'])
     assert.equal(count(out, `name="${tag}"`), 1, tag);
   assert.ok(out.includes('content="https://www.brianwstudwell.com/work/groom-lake"'));
-  assert.equal(count(out, 'content="https://www.brianwstudwell.com/images/og/groom-lake.png"'), 2);
+  assert.equal(count(out, 'content="https://www.brianwstudwell.com/images/og/groom-lake.png?v=2"'), 2);
 });

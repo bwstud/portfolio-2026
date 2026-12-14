@@ -88,6 +88,14 @@
     if (el.dataset.clips === 'all') for (var k = 1; k <= count; k++) clips[k] = true;
     else (el.dataset.clips || '').split(/[\s,]+/).forEach(function (n) { if (+n) clips[+n] = true; });
     if (!count) return;
+    /* data-skip leaves tiles out (numbers, as in data-clips), e.g. clips due to be re-shot; data-v is a version added to
+       every tile's address, so a browser that cached an earlier take of the same file fetches the new one */
+    var skip = {};
+    (el.dataset.skip || '').split(/[\s,]+/).forEach(function (n) { if (+n) skip[+n] = true; });
+    var ver = el.dataset.v ? '?v=' + encodeURIComponent(el.dataset.v) : '';
+    var nums = [];
+    for (var t = 1; t <= count; t++) if (!skip[t]) nums.push(t);
+    if (!nums.length) return;
     if (el.dataset.tilt) el.style.setProperty('--wall-tilt', parseFloat(el.dataset.tilt) + 'deg');
     if (el.dataset.turn) el.style.setProperty('--wall-turn', parseFloat(el.dataset.turn) + 'deg');
 
@@ -108,8 +116,8 @@
       var col = make('div', 'wall__col');
       var track = make('div', 'wall__track');
       var own = [];
-      for (var n = c; n < count; n += cols) own.push(n + 1);   // dealt out like cards, so similar screens end up apart
-      while (own.length < 7) own = own.concat(own);             // one set must be taller than the wall, or the loop shows a gap
+      for (var n = c; n < nums.length; n += cols) own.push(nums[n]);   // dealt out like cards, so similar screens end up apart
+      while (own.length && own.length < 7) own = own.concat(own);             // one set must be taller than the wall, or the loop shows a gap
       for (var pass = 0; pass < COPIES; pass++) {
         own.forEach(function (n) {
           var tile = make('div', 'wall__tile');
@@ -119,9 +127,9 @@
           img.decoding = 'async';
           img.draggable = false;
           img.width = 720; img.height = 468;
-          img.dataset.src = dir + (clips[n] ? 'clips/' : '') + pad(n) + '.webp';
+          img.dataset.src = dir + (clips[n] ? 'clips/' : '') + pad(n) + '.webp' + ver;
           inner.appendChild(img);
-          if (clips[n]) { tile.dataset.clip = dir + 'clips/' + pad(n) + '.mp4'; movers.push(tile); }
+          if (clips[n]) { tile.dataset.clip = dir + 'clips/' + pad(n); tile.dataset.ver = ver; movers.push(tile); }   // the address without its ending: .mp4, .av1.mp4 or .hd.mp4
           tile.appendChild(inner);
           track.appendChild(tile);
         });
@@ -192,7 +200,7 @@
       v.className = 'wall__clip';
       v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      v.src = AV1 ? tile.dataset.clip.replace(/\.mp4$/, '.av1.mp4') : tile.dataset.clip;
+      v.src = tile.dataset.clip + (AV1 ? '.av1.mp4' : '.mp4') + tile.dataset.ver;
       v.addEventListener('playing', function () { if (tile._on) lit(tile, true); });
       tile.querySelector('.wall__inner').appendChild(v);
       return (tile._video = v);
@@ -347,7 +355,7 @@
       v.className = 'wall__clip wall__clip--hd';
       v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      v.src = h.tile.dataset.clip.replace(/\.mp4$/, '.hd.mp4');
+      v.src = h.tile.dataset.clip + '.hd.mp4' + h.tile.dataset.ver;
       h.inner.appendChild(v);
       h.hd = v;
       var tries = 0;

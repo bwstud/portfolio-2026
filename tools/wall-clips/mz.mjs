@@ -5,12 +5,35 @@
 const OPENER = 'Show me how the Nonconformance module is configured today';
 const ready = p => p.waitForFunction(() => window.MazlanBuilder, null, { timeout: 30000 });
 const dark = p => p.evaluate(() => { document.body.dataset.theme = 'dark'; });
+// Builder's customer flows are Emily's (Emily Whitfield, Aerostar Structures), so they play in Request Change; the
+// prototype's default is Make Change, Priya at Ideagen. The role switch is hidden, so it's pressed in the page.
+const asEmily = async (p, h) => { await ready(p); await p.evaluate(() => document.querySelector('.role-btn[data-role="request"]').click()); await h.wait(1200); };
 async function story(p, h, step) {   // 0 snapshot shown, 1 first question, 2 second, 3 third, 4 specification written
-  await ready(p);
+  await asEmily(p, h);
   await p.evaluate(t => window.MazlanBuilder.sendMessage(t), OPENER); await h.wait(9000);
   if (step < 1) return;
   await p.click('.followup >> nth=1'); await h.wait(9000);
   for (let i = 1; i < step; i++) { await p.click('.send-btn'); await h.wait(i === 3 ? 26000 : 8000); }
+  if (step < 4) return;
+  // Emily confirms the spec and takes Mazlan's suggested answer to each risk its check finds (as the intro film does),
+  // so the spec carries its decided risks and the chat ends where the flow does
+  const pick = (sel, text) => p.evaluate(([sel, text]) =>
+    [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.textContent.includes(text)).at(-1).click(), [sel, text]);
+  const dock = text => p.waitForFunction(t => [...document.querySelectorAll('.widget-option, .confirm-btn')]
+    .some(e => e.offsetParent && e.textContent.includes(t)), text, { timeout: 40000 });
+  await dock('Yes, proceed'); await pick('.confirm-btn', 'Yes, proceed');
+  await dock('Also notify the Toulouse'); await h.wait(800);
+  await pick('.widget-option', 'Also notify the Toulouse'); await h.wait(400); await p.click('.send-btn');
+  await dock('Accept the risk'); await h.wait(800);
+  await pick('.widget-option', 'Accept the risk'); await h.wait(400); await p.click('.send-btn');
+  await h.wait(9000);
+  // the panel as the clips pick it up: the form preview at the top, the full spec folded, and the workflow stepper
+  // (which sits over the panel once the build is under way) out of it, as the film frames it
+  await p.addStyleTag({ content: '.artifact-stepper-host { display: none !important; }' });
+  await pick('#artifactPanel button', 'Hide full specification').catch(() => {}); await h.wait(400);
+  await pick('.spec-viewtab', 'Preview').catch(() => {}); await h.wait(600);
+  await p.evaluate(() => { const b = document.querySelector('#artifactBody'); if (b) b.scrollTop = 0; });
+  await h.wait(600);
 }
 const at = (step, isDark) => async (p, h) => { await story(p, h, step); if (isDark) await dark(p); };
 const home = async (p, h) => { await p.click('.wonb-x', { timeout: 5000 }).catch(() => {}); await h.wait(600); };

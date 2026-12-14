@@ -6,6 +6,7 @@
 import { readFile } from 'node:fs/promises';
 
 const SITE = 'https://www.brianwstudwell.com';
+const OG_VERSION = 2;   // raise it when the cards are re-rendered: unfurlers (LinkedIn above all) cache a card by its address
 
 export const PROJECTS = {
   'groom-lake': {
@@ -27,7 +28,7 @@ export const PROJECTS = {
     alt: 'Mazlan Builder: Safely Speeding up Configuration, a case study by Brian Studwell',
   },
 };
-for (const [id, p] of Object.entries(PROJECTS)) { p.image = `${SITE}/images/og/${id}.png`; p.url = `${SITE}/work/${id}`; }
+for (const [id, p] of Object.entries(PROJECTS)) { p.image = `${SITE}/images/og/${id}.png?v=${OG_VERSION}`; p.url = `${SITE}/work/${id}`; }
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
 

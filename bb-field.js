@@ -37,6 +37,7 @@
   function build(el) {
     var names = (el.dataset.clips || '').split(/\s+/).filter(Boolean);
     if (!names.length) return;
+    var ver = el.dataset.v ? '?v=' + encodeURIComponent(el.dataset.v) : '';   // a version on every address, so a re-recorded clip isn't served from an old cache
     el.classList.add('field');
     var stage = make('div', 'field__stage'), plane = make('div', 'field__plane');
     stage.setAttribute('role', 'img'); stage.setAttribute('aria-label', el.dataset.label || '');
@@ -63,7 +64,7 @@
       if (slots[key]) return slots[key];
       var s = { key: key, src: clip(c, r), el: make('div', 'field__slot'), v: null, up: false, downAt: 0 };
       var phone = make('div', 'field__phone'), bezel = make('div', 'field__bezel'), screen = make('div', 'field__screen'), img = make('img');
-      img.src = s.src + '.webp'; img.alt = ''; img.decoding = 'async';
+      img.src = s.src + '.webp' + ver; img.alt = ''; img.decoding = 'async';
       screen.append(img, make('div', 'field__island'));
       phone.append(bezel, screen);
       s.el.append(make('div', 'field__shadow'), phone);
@@ -104,7 +105,7 @@
         var v = s.v = document.createElement('video');
         v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
         v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-        v.src = s.src + (AV1 ? '.av1.mp4' : '.mp4');
+        v.src = s.src + (AV1 ? '.av1.mp4' : '.mp4') + ver;
         v.addEventListener('playing', function () { v.classList.add('is-playing'); });
         s.screen.insertBefore(v, s.screen.lastChild);
       }

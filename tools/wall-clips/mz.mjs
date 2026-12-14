@@ -43,7 +43,7 @@ async function workflow(p, h) { await h.press('.followup >> nth=0'); await h.wai
 async function answerSites(p, h) {
   await h.press('text=Every manufacturing site', 450); await h.wait(900);
   await h.press('text=Drive it from the Part Master flag instead', 300); await h.wait(900);
-  await h.press('text=Toulouse and Querétaro, alongside Wichita >> nth=-1', 350); await h.wait(600);
+  await h.press('text=Toulouse and Querétaro, alongside Ashby >> nth=-1', 350); await h.wait(600);
   await h.press('.send-btn', 450); await h.wait(6000);
 }
 async function answerTypes(p, h) {

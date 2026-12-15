@@ -126,10 +126,8 @@
        the page's own ground, so the records pass under it. */
     .has-board #work { position: sticky; top: var(--dock-top, 0px); z-index: 30; padding-bottom: 0; }
     /* Below the rail (phones and tablets) the board sits in the top bar, beside the Menu key (the script pulls it up,
-       --dock-pull), so it stops a key's width and the bar's gap short of the right. On phones it is at most 360px wide,
-       so its flaps (which stretch to the width here) keep it inside the bar, and the key stands as tall as it. On
-       tablets it runs the bar's width and stands taller than the bar; the key keeps the nav keys' size, level with
-       the board's middle. The open menu covers it: it drops under the bar while the menu is open, and comes back up
+       --dock-pull), so it stops a key's width and the bar's gap short of the right: it runs to the key at every width,
+       and the key keeps the nav keys' size, level with the board's middle. The open menu covers it: it drops under the bar while the menu is open, and comes back up
        once the menu has folded away (180ms) */
     @media (max-width: 1099px) {
       .has-board #work { margin-top: calc(-1 * var(--dock-pull, 0px)); width: calc(100% - var(--chip-h) - 6px); transition: z-index 0s linear 180ms; }
@@ -146,13 +144,6 @@
       .has-board.board-pinned .nav { align-items: flex-start; padding-top: calc(var(--dock-top, 0px) + (var(--board-h, var(--chip-h)) - var(--chip-h)) / 2); }
       .has-board.board-pinned .nav > * { pointer-events: auto; }
       .has-board:has(.nav.is-menu-open) #work { z-index: 5; transition-delay: 0s; }
-    }
-    @media (max-width: 600px) {
-      .has-board #work { width: min(100% - var(--chip-h) - 6px, 360px); }
-      /* the Menu key stands as tall as the board beside it, and stays square; the board gives up the extra width */
-      .has-board.board-pinned #work { width: min(100% - 2 * var(--space-4) - var(--board-h, var(--chip-h)) - 6px, 360px); }
-      .has-board.board-pinned .nav { padding-top: var(--dock-top, 0px); }
-      .has-board.board-pinned .nav .nav__menu-toggle { height: var(--board-h, var(--chip-h)); width: var(--board-h, var(--chip-h)); }
     }
     /* The board floats over the page: no strip of the page's ground behind it. What the page passes under is a fade at
        the top of the window, the page's ground (speckle and all) whole at the window's top edge and gone a little way

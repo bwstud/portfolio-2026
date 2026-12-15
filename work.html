@@ -483,6 +483,9 @@
     .sheet__clip video, .sheet__clip img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: #0c0e12; }   /* the film, then the words beneath it */
     /* a clip with a before and an after: both films in the one place, and Matte's segmented switch under them shows one at a time */
     .sheet__clip video[hidden] { display: none; }
+    /* each film and clip sits in a window set into the sheet, its rim the drift walls' (drift-wall.css). fill() puts it
+       round the video, at the video's shape, so its place stays open while the video is away filling the window */
+    .sheet .sheet__well { position: relative; overflow: hidden; background: #0c0e12; }
     .sheet .sheet__takes { margin-top: var(--space-3); }
     .sheet .sheet__scrub { margin-top: var(--space-3); }   /* the film's scrubber (matte.css), on the sheet's ground under the picture */
     /* On a phone the scrubber is the Scrubber Lab's Two packs (option 06, chosen 2026-12-08): no slot or counter, just the
@@ -517,7 +520,7 @@
        the screen inside it. Sizes are the device's own, in a 652-wide phone. Its scrubber runs under it, as wide as it is. */
     .sheet .sheet__device { width: min(280px, 100%); container-type: inline-size; }
     /* A phone clip on the film's stage: the frame runs the column's full width at the film's 16:10, the phone stands in it, and the scrubber runs the full width beneath */
-    .sheet .sheet__frame { aspect-ratio: 16 / 10; container-type: size; display: grid; place-items: center; border-radius: var(--radius-sm); background: #0c0e12; outline: 1px solid var(--line); outline-offset: -1px; }
+    .sheet .sheet__frame { aspect-ratio: 16 / 10; container-type: size; display: grid; place-items: center; position: relative; border-radius: var(--radius-sm); background: #0c0e12; }
     .sheet .sheet__frame .sheet__device { width: auto; height: 88cqh; aspect-ratio: 652 / 1355.3; }
     .sheet__phone { --u: calc(100cqw / 652); position: relative; aspect-ratio: 652 / 1355.3; border-radius: calc(var(--u) * 111);
       background: linear-gradient(to bottom, #7a7d83 0%, #2c2e32 3.5%, #1b1c1f 50%, #101113 100%); box-shadow: inset 0 0 0 calc(var(--u) * 2) rgb(255 255 255 / 0.2); }
@@ -564,9 +567,9 @@
     .sheet__film { margin: 0; }
     .sheet__film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: var(--radius-sm); background: #0c0e12; }
     .sheet__screens img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: var(--surface); }
-    /* every picture in the sheet keeps a hairline edge, so a dark one doesn't melt into the dark panel (or a pale one
+    /* every still picture in the sheet keeps a hairline edge, so a dark one doesn't melt into the dark panel (or a pale one
        into the light): the page's own --line, drawn just inside the picture's edge and following its corners */
-    .sheet :is(.sheet__clip video, .sheet__clip img, .sheet__film video, .sheet__lead img, .sheet__screens img) { outline: 1px solid var(--line); outline-offset: -1px; }
+    .sheet :is(.sheet__clip img, .sheet__lead img, .sheet__screens img) { outline: 1px solid var(--line); outline-offset: -1px; }
     /* ---- A closer look. Pressing a picture or a clip in the sheet (or the key that shows in its corner) lifts it out of
        the sheet to fill the window, on the sheet's own ground, and it goes back the way it came: the Close key, Escape,
        or a press anywhere. A modal <dialog> of its own, over the sheet; the script moves the picture itself across, so
@@ -2404,6 +2407,14 @@
           if (filmed.dataset.filmCaption) figure.append(make('figcaption', '', filmed.dataset.filmCaption));   // under the scrubber, which goes in after the video
           if (written.length) body.firstElementChild.prepend(figure); else body.prepend(figure);   // at the head of the first section, over its title
         }
+        // each film and clip goes in its window (.sheet__well); a before and an after share one. The phone clips have their stage.
+        body.querySelectorAll('figure.sheet__film, figure.sheet__clip').forEach(fig => {
+          const videos = [...fig.querySelectorAll(':scope > video')];
+          if (!videos.length) return;
+          const well = make('div', 'sheet__well'), [v] = videos;
+          well.style.aspectRatio = fig.matches('.sheet__film') ? '16 / 10' : `${v.getAttribute('width')} / ${v.getAttribute('height')}`;
+          v.before(well); well.append(...videos);
+        });
         body.querySelectorAll('.sheet__takes').forEach(seg => {   // a before and an after: the switch shows the one chosen, from its start
           const fig = seg.closest('figure'), takes = [...fig.querySelectorAll('video[data-take]')];
           if (window.Matte) Matte.init(fig);   // before the figure gets its full-screen key: the switch's arrow keys and iron, nothing else
@@ -2424,7 +2435,7 @@
           if (!videos.length || fig.querySelector('.sheet__scrub')) return;
           const bar = make('div', 'sheet__scrub matte');
           const last = videos[videos.length - 1];
-          (last.closest('.sheet__frame') || last.closest('.sheet__phone') || last).after(bar);   // under the stage's frame, full width, like the film's
+          (last.closest('.sheet__frame, .sheet__well') || last.closest('.sheet__phone') || last).after(bar);   // under the stage's frame, full width, like the film's
           Matte.scrub(bar, videos.find(v => !v.hidden) || videos[0]);
           bar.querySelector('.m-scrub__play').after(bar.querySelector('.m-scrub__zero'));   // start over beside play (2026-12-08)
           const track = bar.querySelector('.m-scrub__track'), pack = make('span', 'sheet__pack');   // the reels and their tape in one module, for the phone's Two packs

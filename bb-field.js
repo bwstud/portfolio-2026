@@ -6,8 +6,8 @@
        <img …>   the still, shown until the field is built, or without the script
    Each phone shows the first frame of its clip (clips/<name>-dark|-light .webp) and plays the clip only while it is up;
    it pauses as it settles and goes on from there the next time it rises. Light and dark alternate across the plane.
-   Phones rise only while the field is on screen, the tab is showing and it isn't paused. With reduced motion the plane
-   is drawn in focus, at rest. The look and timings are custom properties in bb-field.css. */
+   Phones rise only while the field is on screen and the tab is showing. With reduced motion the plane is
+   drawn in focus, at rest. The look and timings are custom properties in bb-field.css. */
 (function () {
   'use strict';
   var STILL = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -115,7 +115,7 @@
     function drop(s) { if (s.v) { s.v.pause(); s.v.removeAttribute('src'); s.v.load(); s.v.remove(); s.v = null; } }
 
     /* ---- rising and settling ---- */
-    function running() { return !STILL.matches && !document.hidden && !el.classList.contains('is-paused') && !el.classList.contains('is-offscreen'); }
+    function running() { return !STILL.matches && !document.hidden && !el.classList.contains('is-offscreen'); }
     function lift(s) { s.up = true; s.el.classList.add('is-up'); if (running() || s.hover) play(s); }
     function settle(s) {
       s.up = false; s.el.classList.remove('is-up');
@@ -140,7 +140,7 @@
       var now = performance.now(), pick = all.filter(function (s) { return s.free && !s.up && now - s.downAt > REST_MS; });
       if (pick.length) rise(pick[Math.floor(Math.random() * pick.length)]);
     }
-    // paused, hidden or off screen, the risen phones' clips stop where they are (an enlarged one plays on while shown)
+    // hidden or off screen, the risen phones' clips stop where they are (an enlarged one plays on while shown)
     function follow() {
       var live = running();
       Object.keys(slots).forEach(function (k) {
@@ -191,13 +191,6 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && focused) close(); });
     window.addEventListener('resize', function () { close(true); });
-
-    var button = make('button', 'field__pause'); button.type = 'button';
-    button.innerHTML = '<svg class="field__stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="0.6"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.6"/></svg>' +
-      '<svg class="field__play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>';
-    var label = function () { button.setAttribute('aria-label', el.classList.contains('is-paused') ? 'Play the moving screens' : 'Pause the moving screens'); };
-    button.addEventListener('click', function () { el.classList.toggle('is-paused'); label(); follow(); });
-    label(); el.appendChild(button);
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { var off = !en[en.length - 1].isIntersecting; el.classList.toggle('is-offscreen', off); if (off) close(true); follow(); }).observe(el);

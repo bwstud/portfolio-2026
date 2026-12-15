@@ -3,16 +3,25 @@
    Only transforms move. Every length is a share of the wall's height (cqh), so the same picture holds at any size.
    The structure (columns of repeated tiles) follows React Bits' Drift Wall. */
 .wall { position: relative; display: block; width: 100%; aspect-ratio: 16 / 11; }
+/* Set into the page: the walls (this one and Blackbird's field of phones) and the project sheet's videos (.sheet__well
+   round a video, .sheet__frame round a phone clip). The picture runs right to the edge of a window cut into the surface,
+   its floor below it. Light falls from the top, so the upper lip shades what is under it and the lower one catches the
+   light. The rim is drawn over the picture. */
+:is(.wall, .field, .sheet__well, .sheet__frame) {
+  border-radius: var(--radius-sm, 6px); background: var(--recess-floor);
+  --recess-floor: #060607; --recess-line: rgb(255 255 255 / 0.07); --recess-lip: rgb(255 255 255 / 0.11); --recess-edge: rgb(0 0 0 / 0.7);
+  --recess-shade: inset 0 2px 3px rgb(0 0 0 / 0.75), inset 0 10px 22px -4px rgb(0 0 0 / 0.75), inset 0 0 10px rgb(0 0 0 / 0.45);
+  box-shadow: 0 0 0 1px var(--recess-edge), 0 0 0 2px var(--recess-line), 0 2px 0 1px var(--recess-lip);
+}
+:root[data-theme="light"] :is(.wall, .field, .sheet__well, .sheet__frame) {
+  --recess-floor: #d5d4ce; --recess-line: transparent; --recess-lip: rgb(255 255 255 / 0.7); --recess-edge: rgb(0 0 0 / 0.2);
+  --recess-shade: inset 0 2px 3px rgb(0 0 0 / 0.3), inset 0 10px 20px -4px rgb(0 0 0 / 0.3), inset 0 0 8px rgb(0 0 0 / 0.12);
+}
+:is(.wall, .field, .sheet__well, .sheet__frame)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: var(--recess-shade); }
 .wall > img { display: none; }   /* the still image is the fallback when the script doesn't run */
 
 .wall__stage {
-  position: absolute; inset: 0; overflow: hidden; container-type: size;
-  /* the edges fall away into the page: a softer fade than the reference's, which read too dark here; the top and bottom
-     fade to black the same way, over the outer 22% of the height */
-  -webkit-mask-image: radial-gradient(ellipse 78% 82% at 50% 46%, #000 68%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: radial-gradient(ellipse 78% 82% at 50% 46%, #000 68%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-composite: intersect;
+  position: absolute; inset: 0; overflow: hidden; border-radius: inherit; container-type: size;
 }
 .wall__scene {
   --wall-tile-w: 33.3cqh;
@@ -59,23 +68,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .wall__track { animation: wall-drift var(--wall-dur, 90s) linear infinite; animation-delay: var(--wall-delay, 0s); }
   .wall__col:nth-child(even) .wall__track { animation-direction: reverse; }
-  .wall.is-paused .wall__track, .wall.is-offscreen .wall__track { animation-play-state: paused; }
+  .wall.is-offscreen .wall__track { animation-play-state: paused; }
 }
 @keyframes wall-drift { to { transform: translate3d(0, -33.3333%, 0); } }
-
-/* Pause and play: anything that moves by itself for more than five seconds needs a way to stop it. */
-.wall__pause {
-  position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; padding: 0; display: grid; place-items: center;
-  border: 1px solid rgb(255 255 255 / 0.18); border-radius: 50%; background: rgb(8 10 10 / 0.6); color: #fff; cursor: pointer;
-  opacity: 0.55; transition: opacity 160ms ease-out, background-color 160ms ease-out;
-}
-.wall__pause:hover, .wall__pause:focus-visible, .wall.is-paused .wall__pause { opacity: 1; }
-.wall__pause::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* a 44px target round the 30px key: a finger needn't land on the face */
-.wall__pause:focus-visible { outline: 2px solid var(--signal, #fff); outline-offset: 2px; }
-.wall__pause svg { width: 12px; height: 12px; fill: currentColor; }
-.wall__pause .wall__play, .wall.is-paused .wall__pause .wall__stop { display: none; }
-.wall.is-paused .wall__pause .wall__play { display: block; }
-@media (prefers-reduced-motion: reduce) { .wall__pause { display: none; } }   /* nothing moves, so nothing to pause */
 
 /* Screens to pick up (data-focus; drift-wall.js adds .wall--focus). Under the pointer a screen rises off the wall: it
    slides within the wall's plane by the amount that shows as a straight rise (--wall-rise-x and -y, worked out from the
@@ -94,12 +89,11 @@
 }
 .wall.is-holding .wall__track { animation-play-state: paused !important; }
 .wall__tile.is-lifted::after { content: ''; position: absolute; inset: calc(var(--wall-gap) / 2); border-radius: 1.6cqh; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05); }
-.wall__lift { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; border-radius: inherit;
+.wall__lift { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; border-radius: inherit;
   background: rgb(0 0 0 / 0); transition: background-color var(--wall-out-ms, 440ms) cubic-bezier(0.23, 1, 0.32, 1); }
 .wall.is-focused .wall__lift { background: rgb(0 0 0 / var(--wall-dim, 0.62)); cursor: pointer; transition-duration: var(--wall-in-ms, 620ms); }
 .wall__lift > .wall__inner { position: absolute; left: 0; top: 0; inset: auto; will-change: transform;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2cqh 6cqh rgb(0 0 0 / 0.5); }
-.wall--focus .wall__pause { z-index: 2; }
 /* a screen picked up plays its clip's full-size twin (data-hd), faded in over the small one once the two are in step */
 .wall__lift .wall__inner .wall__clip--hd { opacity: 0; transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1); }
 .wall__lift .wall__inner .wall__clip--hd.is-sharp { opacity: 1; }

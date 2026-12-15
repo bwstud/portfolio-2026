@@ -146,6 +146,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dropdowns.fo
   const measure = () => {
     const n = nav.getBoundingClientRect(), k = toggle.getBoundingClientRect();
     panel.style.setProperty('--menu-top', (k.top - n.top - 6) + 'px');
+    panel.style.setProperty('--key-h', k.height + 'px');   // the head is as tall as the key, so the key sits in its middle
     const p = panel.getBoundingClientRect();
     panel.style.setProperty('--kt', (k.top - p.top) + 'px');
     panel.style.setProperty('--kl', (k.left - p.left) + 'px');

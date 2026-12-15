@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/Favicon_Dark.png?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/Favicon_32_Dark.png?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/Favicon_180_Dark.png?v=3">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relief Lab</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../matte.css?v=26">
+  <script src="../../relief-versions.js"></script>
+  <script src="../../relief.js"></script>
+  <style>
+    /* Relief Lab: tune the finger-hold routed into the top of every Matte button (Dish in matte.css, and .glow__dish in
+       vermilion-key.css). The stage is the buttons on the site's own ground in both finishes (keys.html), or a page of the
+       site in a frame. Every setting has a dark value and a light one; Finish picks which the controls set. A saved version
+       marked "on the site" is what the site uses (relief-versions.js, through relief.js). Saving needs the local server
+       (dvs); anywhere else the versions are put away. The lab's own keys change with the rest. */
+    body { margin: 0; min-height: 100vh; background: var(--c-night); color: var(--c-mist); font: 400 var(--step-0)/1.5 var(--font-sans); }
+    .lab { display: grid; grid-template-columns: minmax(0, 1fr) 372px; min-height: 100vh; }
+    .stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+    .stage__head { display: flex; align-items: baseline; gap: 20px; padding: 20px 28px; }
+    .stage__head h1 { margin: 0; font: 600 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; }
+    .stage__view { position: relative; overflow: hidden; }
+    .stage__view iframe { display: block; width: 100%; border: 0; }
+    .stage__view .keys { height: 50%; }
+    .stage__view [hidden] { display: none; }
+    .keys--dark { background: #0d0d0e; }
+    .keys--light { background: var(--c-paper); }
+    /* a page at a desktop width (1440), scaled to fit, so it shows the rail */
+    .stage__view .page { position: absolute; top: 0; left: 0; width: 1440px; background: #0d0d0e; transform-origin: 0 0; }
+    .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 20px 28px; }
+    .transport [hidden] { display: none; }
+    .side { display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #08090b; border-left: 1px solid rgb(255 255 255 / 0.06); overflow-y: auto; max-height: 100vh; box-sizing: border-box; }
+    .side .m-panel { display: flex; }
+    .group { display: grid; gap: 14px; justify-items: stretch; }
+    .group h2 { margin: 0; }
+    .row { display: grid; grid-template-columns: 1fr 68px; align-items: center; gap: 4px 10px; }
+    .row label { grid-area: 1 / 1; align-self: end; }
+    .row .m-fader, .row__swatch { grid-area: 2 / 1; }
+    /* every fader has a number field beside it: type a value in place of dragging; a colour has its hex */
+    .matte .row__num { grid-area: 2 / 2; width: 100%; height: 24px; padding: 0 6px; text-align: right; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+    .matte .row__reset { grid-area: 1 / 2; justify-self: end; align-self: end; height: 16px; margin-right: -5px; padding: 0 5px; border-radius: 3px; color: var(--m-signal); font: 400 var(--step--2)/16px var(--m-font); letter-spacing: 0.1em; text-transform: uppercase; }
+    .matte .row__reset:hover { color: var(--m-print-hi); background: color-mix(in srgb, var(--m-print) 12%, transparent); }
+    .matte .row__reset[hidden] { display: none; }
+    .row.is-changed .row__num { color: var(--m-signal); }
+    .row .m-fader { width: 100%; }
+    .row__swatch { width: 100%; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+    .row__swatch::-webkit-color-swatch-wrapper { padding: 0; }
+    .row__swatch::-webkit-color-swatch { border: 1px solid rgb(255 255 255 / 0.15); border-radius: 4px; }
+    .saved { display: grid; gap: 10px; }
+    .saved__row { display: flex; gap: 8px; align-items: center; }
+    .saved__row .m-input { flex: 1; min-width: 0; }
+    #status { min-height: 1.4em; }
+    .finish { position: sticky; top: -20px; z-index: 2; margin: 0 -20px; padding: 12px 20px; background: #08090b; }   /* which finish the controls below set: it stays in sight as they scroll */
+    .finish .m-seg { display: flex; } .matte .finish .m-seg button { flex: 1; }
+    @media (max-width: 900px) { .lab { grid-template-columns: 1fr; } .stage { position: static; height: 78vh; } .side { max-height: none; border-left: 0; } }
+  </style>
+</head>
+<body class="matte matte--dark">
+  <div class="lab">
+    <section class="stage" aria-label="Preview">
+      <header class="stage__head">
+        <a class="m-legend" href="../../work.html">← Work</a>
+        <h1>Relief Lab</h1>
+      </header>
+      <div class="stage__view" id="view">
+        <iframe class="keys keys--dark" src="keys.html?finish=dark" title="The buttons, dark finish"></iframe>
+        <iframe class="keys keys--light" src="keys.html?finish=light" title="The buttons, light finish"></iframe>
+        <iframe class="page" id="page" title="A page of the site" hidden></iframe>
+      </div>
+      <footer class="transport">
+        <div class="m-seg" id="show" role="radiogroup" aria-label="Show">
+          <button type="button" role="radio" aria-checked="true" data-page="">Keys</button>
+          <button type="button" role="radio" aria-checked="false" data-page="../../">Cover</button>
+          <button type="button" role="radio" aria-checked="false" data-page="../../work.html">Work</button>
+          <button type="button" role="radio" aria-checked="false" data-page="../../bio.html">Bio</button>
+        </div>
+        <div class="m-seg" id="zoom" role="radiogroup" aria-label="Zoom">
+          <button type="button" role="radio" aria-checked="true" data-zoom="1">1×</button>
+          <button type="button" role="radio" aria-checked="false" data-zoom="2">2×</button>
+          <button type="button" role="radio" aria-checked="false" data-zoom="3">3×</button>
+        </div>
+        <span class="m-legend m-legend--dim">Relief</span>
+        <button class="m-switch" id="on" type="button" role="switch" aria-checked="true" aria-label="Relief, off to compare with flat buttons"></button>
+      </footer>
+    </section>
+
+    <aside class="side" aria-label="Settings">
+      <div class="m-panel m-panel--col m-panel--flat" id="saved" hidden><div class="m-cell group saved">
+        <h2 class="m-legend m-legend--lg">Saved versions</h2>
+        <select class="m-input" id="versions" aria-label="Saved version"></select>
+        <div class="saved__row">
+          <button class="m-key" id="use" type="button">Use on the site</button>
+          <button class="m-key" id="remove" type="button">Delete</button>
+        </div>
+        <div class="saved__row">
+          <input class="m-input" id="name" type="text" placeholder="Name for a new version" aria-label="Name for a new version">
+          <button class="m-key" id="save" type="button">Save</button>
+        </div>
+        <button class="m-key m-key--quiet" id="reset" type="button">Reset both finishes to the original</button>
+        <p class="m-legend m-legend--dim" id="status" role="status"></p>
+      </div></div>
+      <div class="finish"><div class="m-seg" id="finish" role="radiogroup" aria-label="Finish the controls set">
+        <button type="button" role="radio" aria-checked="true" data-finish="dark">Dark</button>
+        <button type="button" role="radio" aria-checked="false" data-finish="light">Light</button>
+      </div></div>
+      <div id="groups"></div>
+    </aside>
+  </div>
+
+  <script src="../../filings-versions.js"></script>
+  <script src="../../filings.js"></script>
+  <script src="../../matte.js?v=24"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

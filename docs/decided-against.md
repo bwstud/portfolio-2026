@@ -4,6 +4,20 @@ Ideas Brian considered for the portfolio and chose not to do. Check here before 
 add to it when he turns an idea down. Newest first. Each entry says what the idea was, what was tried, and why it was
 dropped, where a reason was given.
 
+## A finger-hold routed into the buttons
+
+- **Date:** 2026-12-15
+- **The idea (Brian's):** a shallow relief in the top of every Matte button, the red ones included, as though an area had
+  been routed out "to afford a comfortable finger-hold". After the buttons on arrowdynamics.dev.
+- **What was built:** a recess with round ends (a circle on a square key, a long slot on a wide one) inside a 3px flat rim,
+  lit from the top, in both finishes. It was cut into the nav keys, the phone Menu key, the cover's small keys, the Matte
+  keys, pads, push switches and chosen segments, and the vermilion keys in a deeper red. The iron filings stood up out of
+  it. A Relief Lab tuned its shape, shade and light.
+- **Outcome:** not used. It never left its branch, and the buttons keep their flat tops and the magnetic effect. The code is
+  in `experiments/alternatives/relief/` (kept, not deployed): `relief.patch` holds the changes to the site's files, made
+  against 49f2283, beside `relief.js`, `relief-versions.js` and the lab.
+- **Why (Brian's):** "I don't like the combination of this look with the magnetic effect."
+
 ## Blackbird's split-flap status: PILOT to PAUSED
 
 - **Date:** 2026-12-14

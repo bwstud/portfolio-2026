@@ -1,0 +1,486 @@
+diff --git a/.vercelignore b/.vercelignore
+index f0bf92f..850343b 100644
+--- a/.vercelignore
++++ b/.vercelignore
+@@ -21,6 +21,8 @@
+ !vermilion-key.css
+ !vermilion-key.js
+ !vermilion-key-versions.js
++!relief.js
++!relief-versions.js
+ !split-flap.js
+ !split-flap-versions.js
+ !halftone.js
+diff --git a/bio.html b/bio.html
+index 9deee3a..cd0a254 100644
+--- a/bio.html
++++ b/bio.html
+@@ -37,7 +37,9 @@
+   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="stylesheet" href="styles.css">
+-  <link rel="stylesheet" href="matte.css?v=19">   <!-- the Matte system: the nav keys and the menu -->
++  <link rel="stylesheet" href="matte.css?v=26">   <!-- the Matte system: the nav keys and the menu -->
++  <script src="relief-versions.js"></script>   <!-- the finger-hold in the buttons, as tuned in the Relief Lab -->
++  <script src="relief.js"></script>
+   <link rel="stylesheet" href="matte-page.css">                          <!-- the page shared with the work page: rail nav, off-black ground -->
+   <link rel="stylesheet" href="vermilion-key.css">
+   <script src="vermilion-key-versions.js"></script>   <!-- Download resume is the vermilion key, as tuned in the Button Lab -->
+@@ -155,6 +157,7 @@
+           <li><a href="experiments/tone-lab/">Tone Lab</a></li>
+           <li><a href="experiments/plate-lab/">Plate Lab</a></li>
+           <li><a href="experiments/scrubber-lab/">Scrubber Lab</a></li>
++          <li><a href="experiments/relief-lab/">Relief Lab</a></li>
+           <li><a href="experiments/design-system/">Matte</a></li>
+           <li><a href="./">Chladni sand cover</a></li>
+         </ul>
+@@ -181,7 +184,7 @@
+         <button class="m-push" type="button" role="radio" aria-checked="false" aria-label="Photo 4, beach"><span class="m-led"></span></button>
+       </div>
+       <div class="m-seam"></div>
+-      <div class="page__keys"><a class="m-action" href="brian-studwell-resume.pdf" download="Brian Studwell Resume.pdf"><span class="glow"><span class="glow__halo" aria-hidden="true"></span>Download resume<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></span></a></div>   <!-- the page's primary action: the vermilion key, its parts as VermilionKey.make builds them -->
++      <div class="page__keys"><a class="m-action" href="brian-studwell-resume.pdf" download="Brian Studwell Resume.pdf"><span class="glow"><span class="glow__dish" aria-hidden="true"></span><span class="glow__halo" aria-hidden="true"></span>Download resume<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></span></a></div>   <!-- the page's primary action: the vermilion key, its parts as VermilionKey.make builds them -->
+     </figure>
+     <div class="page__body">
+       <h2 class="page__era mono">Who am I?</h2>
+diff --git a/cover/cymascope.html b/cover/cymascope.html
+index c6fec7c..4dc8efb 100644
+--- a/cover/cymascope.html
++++ b/cover/cymascope.html
+@@ -7,7 +7,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../styles.css">
+-  <link rel="stylesheet" href="../matte.css?v=19">   <!-- for the type scale (--step-*) -->
++  <link rel="stylesheet" href="../matte.css?v=26">   <!-- for the type scale (--step-*) -->
+   <style>
+     /* An alternative cover, reached from the Work page's Controls menu. The Cymascope from Experiments fills the page and slowly breathes; the
+        sentence and Recent Work sit on a pane of blurred glass. "Tune" opens the Cymascope's own
+diff --git a/experiments/bison-lab/index.html b/experiments/bison-lab/index.html
+index 27f281d..96cff78 100644
+--- a/experiments/bison-lab/index.html
++++ b/experiments/bison-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <script src="../../bison-versions.js"></script>
+   <style>
+     /* A galloping bison set in type. The animal is a 3D model (3DRT's bison) running its gallop, rendered from the
+diff --git a/experiments/button-lab/index.html b/experiments/button-lab/index.html
+index 980edaa..ae3c786 100644
+--- a/experiments/button-lab/index.html
++++ b/experiments/button-lab/index.html
+@@ -9,7 +9,9 @@
+   <title>Button Lab · Brian Studwell</title>
+   <meta name="robots" content="noindex">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">   <!-- for the type scale (--step-*) -->
++  <link rel="stylesheet" href="../../matte.css?v=26">   <!-- for the type scale (--step-*) -->
++  <script src="../../relief-versions.js"></script>   <!-- the finger-hold in the buttons, as tuned in the Relief Lab -->
++  <script src="../../relief.js"></script>
+   <script src="../../button-versions.js"></script>
+   <script src="../../buttons.js"></script>
+   <link rel="stylesheet" href="../../vermilion-key.css">
+diff --git a/experiments/card-lab/index.html b/experiments/card-lab/index.html
+index 692c040..8996e6d 100644
+--- a/experiments/card-lab/index.html
++++ b/experiments/card-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Card Lab: tune the work page's light-mode cards (What I did, Outcome) and the board's flap windows. The stage is
+        the work page itself in a frame, in light mode, scrolled to the first project's cards with the board above them,
+diff --git a/experiments/design-system/index.html b/experiments/design-system/index.html
+index 5648a80..93ead7e 100644
+--- a/experiments/design-system/index.html
++++ b/experiments/design-system/index.html
+@@ -30,7 +30,9 @@
+   <script src="../../button-versions.js"></script>
+   <script src="../../buttons.js"></script>
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=25">   <!-- the Matte system itself -->
++  <link rel="stylesheet" href="../../matte.css?v=26">   <!-- the Matte system itself -->
++  <script src="../../relief-versions.js"></script>   <!-- the finger-hold in the buttons, as tuned in the Relief Lab -->
++  <script src="../../relief.js"></script>
+   <link rel="stylesheet" href="../../vermilion-key.css">       <!-- the primary action key -->
+   <script src="../../vermilion-key-versions.js"></script>
+   <script src="../../vermilion-key.js"></script>
+@@ -264,6 +266,7 @@
+           <li><a href="../tone-lab/">Tone Lab</a></li>
+           <li><a href="../plate-lab/">Plate Lab</a></li>
+           <li><a href="../scrubber-lab/">Scrubber Lab</a></li>
++          <li><a href="../relief-lab/">Relief Lab</a></li>
+           <li><a href="./" aria-current="page">Matte</a></li>
+           <li><a href="../../">Chladni sand cover</a></li>
+         </ul>
+diff --git a/experiments/diffusion-studio/index.html b/experiments/diffusion-studio/index.html
+index 73c0c4b..606f4d9 100644
+--- a/experiments/diffusion-studio/index.html
++++ b/experiments/diffusion-studio/index.html
+@@ -10,7 +10,7 @@
+   <meta name="description" content="A virtual studio for words seen through frosted glass, paper, fabric, ice and fog: placed behind the material, lit, and coming into focus as they touch it.">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Diffusion Studio: the stage is the pane, seen from the front, with the words somewhere behind it; the panel
+        beside it is the studio. Matte is the instrument; the stage is its own. */
+diff --git a/experiments/dissolve-lab/index.html b/experiments/dissolve-lab/index.html
+index bb20308..69b235c 100644
+--- a/experiments/dissolve-lab/index.html
++++ b/experiments/dissolve-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Dissolve Lab: tune how the cover's control panel dissolves when Recent Work is pressed.
+        The stage is the cover itself in a frame, so the sand, the sentence, the key and the panel can be timed together;
+diff --git a/experiments/domino-run/lab/index.html b/experiments/domino-run/lab/index.html
+index 15e259d..7e26318 100644
+--- a/experiments/domino-run/lab/index.html
++++ b/experiments/domino-run/lab/index.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <link rel="stylesheet" href="../../../matte.css?v=19">   <!-- for the type scale (--step-*) -->
++  <link rel="stylesheet" href="../../../matte.css?v=26">   <!-- for the type scale (--step-*) -->
+   <title>Domino Lab · Brian Studwell</title>
+   <meta http-equiv="refresh" content="0; url=../?room=living-room&amp;lab">
+   <style>html,body{background:#0d0d0d;color:#c8c8c8;font:var(--step--1)/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;margin:0;display:grid;place-items:center;height:100%} html { font-size: 100%; }   /* rem stays 16px, for the type scale */a{color:#b5b5b5}</style>
+diff --git a/experiments/halftone-lab/index.html b/experiments/halftone-lab/index.html
+index acf426c..391b59b 100644
+--- a/experiments/halftone-lab/index.html
++++ b/experiments/halftone-lab/index.html
+@@ -9,7 +9,7 @@
+   <title>Halftone Lab · Brian Studwell</title>
+   <meta name="robots" content="noindex">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">   <!-- for the type scale (--step-*) -->
++  <link rel="stylesheet" href="../../matte.css?v=26">   <!-- for the type scale (--step-*) -->
+   <style>
+     :root { color-scheme: dark; --accent: #bdbdbd; --panel-w: 320px; }
+     html, body { height: 100%; overflow: hidden; }
+diff --git a/experiments/index.html b/experiments/index.html
+index 53c6269..7195021 100644
+--- a/experiments/index.html
++++ b/experiments/index.html
+@@ -31,7 +31,9 @@
+   <script src="../buttons.js"></script>
+   <link rel="preload" href="../fonts/soehne-breit-fett.woff2" as="font" type="font/woff2" crossorigin>   <!-- the title (800): held for, not swapped in (styles.css) -->
+   <link rel="stylesheet" href="../styles.css">
+-  <link rel="stylesheet" href="../matte.css?v=19">   <!-- the Matte system: the nav keys, the menu and the cards' housings -->
++  <link rel="stylesheet" href="../matte.css?v=26">   <!-- the Matte system: the nav keys, the menu and the cards' housings -->
++  <script src="../relief-versions.js"></script>   <!-- the finger-hold in the buttons, as tuned in the Relief Lab -->
++  <script src="../relief.js"></script>
+   <link rel="stylesheet" href="../matte-page.css">           <!-- the page shared with the work page: rail nav, off-black ground, footer band -->
+   <style>
+     /* Experiments: the experiments, as a wall of Matte housings, one per experiment, on the work page's layout. */
+@@ -85,6 +87,7 @@
+           <li><a href="tone-lab/">Tone Lab</a></li>
+           <li><a href="plate-lab/">Plate Lab</a></li>
+           <li><a href="scrubber-lab/">Scrubber Lab</a></li>
++          <li><a href="relief-lab/">Relief Lab</a></li>
+           <li><a href="design-system/">Matte</a></li>
+         </ul>
+       </div>
+diff --git a/experiments/kaleidoscopes/lab/index.html b/experiments/kaleidoscopes/lab/index.html
+index 25f54db..f52ddd1 100644
+--- a/experiments/kaleidoscopes/lab/index.html
++++ b/experiments/kaleidoscopes/lab/index.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <link rel="stylesheet" href="../../../matte.css?v=19">   <!-- for the type scale (--step-*) -->
++  <link rel="stylesheet" href="../../../matte.css?v=26">   <!-- for the type scale (--step-*) -->
+   <title>Kaleidoscope Lab · Brian Studwell</title>
+   <meta name="description" content="Design new kaleidoscopes: choose the mirrors, what they reflect, how it moves, and the glass it's seen through.">
+   <style>
+diff --git a/experiments/lift-lab/index.html b/experiments/lift-lab/index.html
+index 0bdccf8..ecdba6e 100644
+--- a/experiments/lift-lab/index.html
++++ b/experiments/lift-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <link rel="stylesheet" href="../../drift-wall.css">
+   <style>
+     /* Lift Lab: tune how a screen is picked up off a drift wall (data-focus in drift-wall.js). Hovering a screen raises
+diff --git a/experiments/menu-lab/index.html b/experiments/menu-lab/index.html
+index 7f0b4f1..eccc780 100644
+--- a/experiments/menu-lab/index.html
++++ b/experiments/menu-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Menu Lab: three ways the site's menu could work on a phone, side by side, each in a phone-sized stage with a
+        stand-in page so it can be tried as it would be used. Choosing a place in any of them "goes" there: the stage's
+diff --git a/experiments/peek-lab/index.html b/experiments/peek-lab/index.html
+index df9fc10..ad7468d 100644
+--- a/experiments/peek-lab/index.html
++++ b/experiments/peek-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Peek Lab: tune the project sheet on the work page, and above all its peek: how the sheet scoots over when the
+        pointer moves onto the page showing beside it. The stage is the work page itself in a frame, with the first
+diff --git a/experiments/plate-lab/index.html b/experiments/plate-lab/index.html
+index 1052fec..5dc09b7 100644
+--- a/experiments/plate-lab/index.html
++++ b/experiments/plate-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Plate Lab: tune the cover's Chladni plate, the part behind the sentence and the control panel.
+        The stage is the cover itself in a frame, running live: every fader changes the plate as it moves. The settings
+diff --git a/experiments/reveal-lab/index.html b/experiments/reveal-lab/index.html
+index 9a5f1bf..bce5bfc 100644
+--- a/experiments/reveal-lab/index.html
++++ b/experiments/reveal-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Reveal Lab: tune how a project's sections change ground as they scroll (section-reveal.js). The sections alternate
+        between light and coloured, and each change is a soft, shaped gradient pushed up through the view. The stage is a
+diff --git a/experiments/scrubber-lab/index.html b/experiments/scrubber-lab/index.html
+index 99b63c2..2e9e4fe 100644
+--- a/experiments/scrubber-lab/index.html
++++ b/experiments/scrubber-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=20">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Seven ways to turn a reel-to-reel machine into Matte's scrubber (2026-12-06). A comparison page, not a part of the
+        system: every option here drives the one film on the left, so they all move together and can be judged side by
+diff --git a/experiments/tatankagram/index.html b/experiments/tatankagram/index.html
+index 409fc6d..e546885 100644
+--- a/experiments/tatankagram/index.html
++++ b/experiments/tatankagram/index.html
+@@ -11,7 +11,7 @@
+   <meta name="color-scheme" content="dark">
+   <script>if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('is-embed');</script>
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Tatankagram: a bison made of thirty thousand small metal beads. They ride a ring of dust low on the ground, rise
+        into the animal from the hooves up, hold, and are blown off by the wind, left to right, back into the ring.
+diff --git a/experiments/tone-lab/index.html b/experiments/tone-lab/index.html
+index 74da4ab..fd6bfcb 100644
+--- a/experiments/tone-lab/index.html
++++ b/experiments/tone-lab/index.html
+@@ -10,7 +10,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="color-scheme" content="dark">
+   <link rel="stylesheet" href="../../styles.css">
+-  <link rel="stylesheet" href="../../matte.css?v=19">
++  <link rel="stylesheet" href="../../matte.css?v=26">
+   <style>
+     /* Tone Lab: audition voices for the cover's Chladni plate (cover/voices.js). The plate is driven at one frequency,
+        200 to 800 Hz, and the cover plays it as a plain sine. Here the same frequency is played by any of the voices:
+diff --git a/index.html b/index.html
+index fc9426a..5ec8c00 100644
+--- a/index.html
++++ b/index.html
+@@ -27,7 +27,9 @@
+   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text version for agents">
+   <link rel="stylesheet" href="styles.css">
+   <link rel="prefetch" href="work.html">   <!-- so the work page is ready when the sand has gone -->
+-  <link rel="stylesheet" href="matte.css?v=19">   <!-- the Matte system: its tokens, for the Recent Work key -->
++  <link rel="stylesheet" href="matte.css?v=26">   <!-- the Matte system: its tokens, for the Recent Work key -->
++  <script src="relief-versions.js"></script>   <!-- the finger-hold in the buttons, as tuned in the Relief Lab -->
++  <script src="relief.js"></script>
+   <link rel="stylesheet" href="vermilion-key.css">
+   <script src="vermilion-key-versions.js"></script>   <!-- Recent Work is the Work page's Open project key, as tuned in the Button Lab -->
+   <script src="vermilion-key.js"></script>
+@@ -184,6 +186,10 @@
+     .dock .hop:hover { color: #fff; }
+     .dock .hop { position: relative; }
+     .dock .hop::after { content: ""; position: absolute; inset: -8px -4px; }   /* a 44px-tall target round the 28px key; half the 8px gap each side, so neighbours never overlap */
++    .dock .hop { isolation: isolate; }
++    .dock .hop::before { content: ""; position: absolute; inset: var(--dish-land); z-index: -2; border-radius: var(--dish-radius); pointer-events: none;   /* the finger-hold, as on a Matte key (Dish, in matte.css) */
++      background: linear-gradient(180deg, rgb(0 0 0 / calc(var(--dish-top) * var(--dish-depth))), rgb(0 0 0 / calc(var(--dish-floor) * var(--dish-depth))));
++      box-shadow: 0 var(--dish-edge-y) var(--dish-edge-blur) rgb(0 0 0 / calc(var(--dish-edge) * var(--dish-depth))) inset, 0 var(--dish-lip-w) 0 rgb(255 255 255 / calc(var(--dish-lip) * var(--dish-depth))); }
+     .dock .hop[hidden] { display: none; }
+     .dock .hop:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 0 0 1px #070707, 0 1px 0 #0c0c0c, 0 2px 3px rgba(0, 0, 0, 0.5); }
+     .hop[aria-pressed="true"] .hop__pause, .hop:not([aria-pressed="true"]) .hop__play { display: none; }   /* paused, the key shows play */
+@@ -325,7 +331,7 @@
+         </div>
+       </section>
+       <div class="hook__go matte matte--dark">
+-        <a class="hook__cta bay__open" href="work.html"><span class="glow"><span class="glow__halo" aria-hidden="true"></span>Recent Work<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9a1 1 0 0 0 1-1V5.061a1 1 0 0 1 1.811-.75l6.836 6.836a1.207 1.207 0 0 1 0 1.707l-6.836 6.835a1 1 0 0 1-1.811-.75V16a1 1 0 0 0-1-1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M4 9v6"/></svg></span></a>   <!-- the Open project key's parts, as VermilionKey.make builds them -->
++        <a class="hook__cta bay__open" href="work.html"><span class="glow"><span class="glow__dish" aria-hidden="true"></span><span class="glow__halo" aria-hidden="true"></span>Recent Work<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9a1 1 0 0 0 1-1V5.061a1 1 0 0 1 1.811-.75l6.836 6.836a1.207 1.207 0 0 1 0 1.707l-6.836 6.835a1 1 0 0 1-1.811-.75V16a1 1 0 0 0-1-1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M4 9v6"/></svg></span></a>   <!-- the Open project key's parts, as VermilionKey.make builds them -->
+       </div>
+     </div>
+   </main>
+diff --git a/matte.css b/matte.css
+index a889c99..1a7e438 100644
+--- a/matte.css
++++ b/matte.css
+@@ -323,6 +323,43 @@
+ .matte .m-key--accent { background: linear-gradient(180deg, color-mix(in srgb, var(--m-accent) 92%, #fff), color-mix(in srgb, var(--m-accent) 82%, #000)); color: #17110b; }
+ .matte .m-key--accent:hover { color: #000; }
+ 
++/* ---- Dish: a shallow finger-hold routed into the top of a key. The cutter is round, so the recess has round ends: a
++        circle on a square key, a long slot on a wide one. Light falls from the top, so the wall under the upper rim is in
++        shade, the floor climbs back into the light, and the lower rim catches it. It lies over the paint and under the iron
++        filings and the legend. A quiet key has no cap, so nothing is cut in it.
++        Its shape and light are the --dish-* properties, a whole set for each finish. These are the starting values; the
++        version the Relief Lab has put on the site (relief-versions.js, through relief.js) is laid over them. Two more, for a
++        key whose paint needs a different shade from the rest: --m-dish-shade multiplies it, and --m-dish-add adds to it. ---- */
++:root, .matte--dark {
++  --dish-depth: 1; --dish-land: 3px; --dish-radius: 24px;                       /* the whole effect, 0 for flat; the flat rim round the recess; its corners */
++  --dish-top: 0.42; --dish-floor: 0.1;                                          /* the shade at the top of the recess, and at the bottom */
++  --dish-edge: 0.26; --dish-edge-y: 1px; --dish-edge-blur: 2px;                 /* the shadow the upper rim casts into it */
++  --dish-lip: 0.045; --dish-lip-w: 1px;                                         /* the light on the lower rim */
++  --dish-red: #460800; --dish-red-top: 0.34; --dish-red-floor: 0.06; --dish-red-edge: 0.3; --dish-red-lip: 0.16;   /* the same on a vermilion key, shaded in its own red */
++}
++:root[data-theme="light"], .matte--light {
++  --dish-depth: 1; --dish-land: 3px; --dish-radius: 24px;
++  --dish-top: 0.13; --dish-floor: 0.03;                                         /* pale paint needs little shade to show the cut */
++  --dish-edge: 0.08; --dish-edge-y: 1px; --dish-edge-blur: 2px;
++  --dish-lip: 0.2; --dish-lip-w: 1px;
++  --dish-red: #460800; --dish-red-top: 0.34; --dish-red-floor: 0.06; --dish-red-edge: 0.3; --dish-red-lip: 0.16;
++}
++:where(.m-key, .m-seg button) { position: relative; }   /* no weight: a page that places a key itself still can */
++.matte .m-key, .matte .m-seg button { isolation: isolate; }
++.matte .m-key:not(.m-key--quiet)::before, .matte .m-seg button[aria-checked="true"]::before, .nav.matte .chip::after {
++  content: ""; position: absolute; inset: var(--dish-land); z-index: -2; border-radius: var(--dish-radius); pointer-events: none; opacity: 1; mix-blend-mode: normal;
++  background: linear-gradient(180deg, rgb(0 0 0 / calc(var(--dish-top) * var(--dish-depth) * var(--m-dish-shade, 1) + var(--m-dish-add, 0) * min(1, var(--dish-depth)))),
++    rgb(0 0 0 / calc(var(--dish-floor) * var(--dish-depth) * var(--m-dish-shade, 1) + var(--m-dish-add, 0) * min(1, var(--dish-depth)))));
++  box-shadow: 0 var(--dish-edge-y) var(--dish-edge-blur) rgb(0 0 0 / calc(var(--dish-edge) * var(--dish-depth) * var(--m-dish-shade, 1))) inset,
++    0 var(--dish-lip-w) 0 rgb(255 255 255 / calc(var(--dish-lip) * var(--dish-depth))); }
++.matte .m-key--tile::before { border-radius: min(var(--dish-radius), calc(var(--m-radius-key) - 1px)); }   /* tall, with a drawing in it: the corners alone are rounded */
++.matte :is(.m-key--primary, .m-key--accent, .m-key--danger, .m-key--pad[aria-pressed="true"], .m-key--pad.is-on) { --m-dish-shade: 0.4; }   /* a pale or coloured cap shows the same cut in far less shade */
++:root[data-theme="light"] .matte:not(.matte--dark) :is(.m-key--accent, .m-key--danger, .m-key--pad[aria-pressed="true"]),
++.matte--light :is(.m-key--accent, .m-key--danger, .m-key--pad[aria-pressed="true"]) { --m-dish-shade: 1.4; }      /* and in the light finish the coloured caps are the darker ones, */
++:root[data-theme="light"] .matte:not(.matte--dark) .m-key--primary, .matte.matte--light .m-key--primary { --m-dish-shade: 3.3; }   /* the primary darkest of all */
++:root[data-theme="light"] .nav.matte .chip:hover { --m-dish-shade: 0.9; --m-dish-add: 0.1; }   /* a nav key is brightened whole (×1.12 here, ×1.25 on the current page's), which would wash a pale one's dish out: its shade is set to come out of that as dark as its neighbours' */
++:root[data-theme="light"] .nav.matte .chip[aria-current="page"] { --m-dish-shade: 0.8; --m-dish-add: 0.2; }
++
+ /* ---- Push switch: a round latching button in a collar, seen head-on like the knob. Up, the cap fills its collar,
+         lit from above, its shadow falling on the collar floor below it; pressed, it sinks and stays down: a step
+         smaller and darker, its shadow gone and the collar's rim shading its top edge. A lamp in the cap is optional. ---- */
+@@ -330,7 +367,10 @@
+   box-shadow: 0 2px 4px rgb(0 0 0 / calc(0.9 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge) inset, 0 1px 0 rgb(255 255 255 / calc(0.08 * var(--m-gloss))); }
+ .matte .m-push--sm { width: 30px; height: 30px; }
+ .m-push::before { content: ""; position: absolute; inset: 4px; border-radius: 50%;
+-  background: radial-gradient(circle at 50% 22%, var(--m-cap-hi), var(--m-cap) 68%);
++  background:                                                              /* the cap, with the same dish: its floor, then the lit lower rim a pixel below it */
++    radial-gradient(circle closest-side at 50% 50%, rgb(0 0 0 / calc(0.62 * var(--dish-top) * var(--dish-depth) * var(--m-dish-shade, 1))) calc(99% - 1.5 * var(--dish-land)), transparent calc(99% - 1.5 * var(--dish-land) + 0.8px)),
++    radial-gradient(circle closest-side at 50% calc(50% + var(--dish-lip-w)), rgb(255 255 255 / calc(1.55 * var(--dish-lip) * var(--dish-depth))) calc(99% - 1.5 * var(--dish-land)), transparent calc(99% - 1.5 * var(--dish-land) + 0.8px)),
++    radial-gradient(circle at 50% 22%, var(--m-cap-hi), var(--m-cap) 68%);
+   box-shadow: 0 1px 0 rgb(255 255 255 / calc(0.2 * var(--m-gloss))) inset, 0 -2px 2px rgb(0 0 0 / calc(0.5 * var(--m-shade))) inset, 0 0 0 1px var(--m-edge),
+     0 2px 2px rgb(0 0 0 / calc(0.9 * var(--m-shade))), 0 4px 7px rgb(0 0 0 / calc(0.7 * var(--m-shade)));
+   transition: scale var(--m-travel) var(--m-ease-detent), box-shadow var(--m-travel) var(--m-ease), filter var(--m-travel) var(--m-ease); }
+diff --git a/tools/lab-server.mjs b/tools/lab-server.mjs
+index 80690c8..6badfa4 100644
+--- a/tools/lab-server.mjs
++++ b/tools/lab-server.mjs
+@@ -1,6 +1,6 @@
+ /* Local server for the site. It serves exactly what .vercelignore ships, lets the
+    Split-Flap Lab write split-flap-versions.js, the Halftone Lab halftone-versions.js and the
+-   Button Lab button-versions.js, the Dissolve Lab cover/dissolve-versions.js, the Plate Lab cover/plate-versions.js, the Peek Lab sheet-versions.js, the Bison Lab bison-versions.js, the Lift Lab wall-focus-versions.js, the Reveal Lab section-reveal-versions.js, the Card Lab card-versions.js and Tatankagram experiments/tatankagram/versions.js,
++   Button Lab button-versions.js, the Dissolve Lab cover/dissolve-versions.js, the Plate Lab cover/plate-versions.js, the Peek Lab sheet-versions.js, the Bison Lab bison-versions.js, the Lift Lab wall-focus-versions.js, the Reveal Lab section-reveal-versions.js, the Card Lab card-versions.js, the Relief Lab relief-versions.js and Tatankagram experiments/tatankagram/versions.js,
+    lets Domino Run save runs, elements and lab settings into experiments/domino-run/, and lets
+    the Kaleidoscope Lab write experiments/kaleidoscopes/configs.json, and runs api/xmas.mjs
+    (Xmastreemagochi accounts) against a local JSON file instead of Redis. Never deployed. Start it with `dvs`. */
+@@ -41,6 +41,11 @@ const STORES = {
+     global: 'VERMILION_KEY_VERSIONS',
+     header: '/* Written by the Button Lab (Vermilion key). The Work page\'s Open project keys use the version named by "active". */\n',
+   },
++  '/__lab/relief': {
++    file: path.join(ROOT, 'relief-versions.js'),
++    global: 'RELIEF_VERSIONS',
++    header: '/* Written by the Relief Lab. The finger-hold in the site\'s buttons uses the version named by "active". */\n',
++  },
+   '/__lab/sheet': {
+     file: path.join(ROOT, 'sheet-versions.js'),
+     global: 'SHEET_VERSIONS',
+diff --git a/vermilion-key.css b/vermilion-key.css
+index ce9c868..fd5daa5 100644
+--- a/vermilion-key.css
++++ b/vermilion-key.css
+@@ -20,6 +20,13 @@
+ :is(.bay__open, .m-action):active > span, :is(.bay__open, .m-action).is-press > span { background: var(--vk-face-press); translate: 0 var(--vk-travel); transition-duration: var(--m-press, 60ms);
+   box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--vk-shine)), inset 0 -1px 0 rgb(0 0 0 / var(--vk-under)), 0 max(var(--vk-lip) - var(--vk-travel), 0px) 0 var(--vk-lip-color), var(--m-key-drop-down); }
+ 
++/* The finger-hold routed into its top, as on every Matte key (Dish, in matte.css, which sets the --dish-* properties),
++   in shades of its own red. It lies over the face and under the lit edge, the halo and the legend. */
++:is(.bay__open, .m-action) .glow__dish { --red: calc(var(--dish-depth) * 100%); position: absolute; inset: var(--dish-land); z-index: -1; border-radius: var(--dish-radius); pointer-events: none;
++  background: linear-gradient(180deg, color-mix(in srgb, var(--dish-red) calc(var(--dish-red-top) * var(--red)), transparent), color-mix(in srgb, var(--dish-red) calc(var(--dish-red-floor) * var(--red)), transparent));
++  box-shadow: 0 var(--dish-edge-y) var(--dish-edge-blur) color-mix(in srgb, var(--dish-red) calc(var(--dish-red-edge) * var(--red)), transparent) inset,
++    0 var(--dish-lip-w) 0 rgb(255 255 255 / calc(var(--dish-red-lip) * var(--dish-depth))); }
++
+ /* The key's lit edge, after Groom Lake's Mazlan border glow, in Matte's warm light: at rest a quiet line in a
+    pale amber, copper and pale vermilion gradient; under the pointer a spot that follows it (--glow-x/y, kept by
+    vermilion-key.js) shows that line thicker at full strength, with a soft halo, as if the edge were catching a
+diff --git a/vermilion-key.js b/vermilion-key.js
+index 7ab01a9..5d0cc48 100644
+--- a/vermilion-key.js
++++ b/vermilion-key.js
+@@ -52,6 +52,7 @@
+     key.className = 'bay__open m-action'; key.type = 'button';   // .m-action is its Matte name; .bay__open is what the Work page places it by
+     label.className = 'glow'; label.textContent = text;
+     halo.className = 'glow__halo'; halo.setAttribute('aria-hidden', 'true'); label.prepend(halo);
++    label.insertAdjacentHTML('afterbegin', '<span class="glow__dish" aria-hidden="true"></span>');   // the finger-hold in its top, under the halo
+     label.insertAdjacentHTML('beforeend', ARROW);
+     key.append(label);
+     // the lit edge's spot, kept on the pointer (the CSS for .glow)
+diff --git a/work.html b/work.html
+index cddbe67..da79fc5 100644
+--- a/work.html
++++ b/work.html
+@@ -50,7 +50,9 @@
+   <link rel="preload" href="fonts/soehne-buch.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="preload" href="fonts/soehne-mono-buch.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="stylesheet" href="styles.css">
+-  <link rel="stylesheet" href="matte.css?v=25">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
++  <link rel="stylesheet" href="matte.css?v=26">   <!-- the Matte system: the nav keys, the menu and the board's housing -->
++  <script src="relief-versions.js"></script>   <!-- the finger-hold in the buttons, as tuned in the Relief Lab -->
++  <script src="relief.js"></script>
+   <link rel="stylesheet" href="board.css?v=3">   <!-- the project board's finish, shared with the Split-Flap Lab -->
+   <script src="card-versions.js"></script>   <!-- the Card Lab's versions: light-mode cards and flap windows -->
+   <script src="card-tune.js"></script>   <!-- in the head, so a tuned version is there at first paint -->
+@@ -792,6 +794,7 @@
+           <li><a href="experiments/tone-lab/">Tone Lab</a></li>
+           <li><a href="experiments/plate-lab/">Plate Lab</a></li>
+           <li><a href="experiments/scrubber-lab/">Scrubber Lab</a></li>
++          <li><a href="experiments/relief-lab/">Relief Lab</a></li>
+           <li><a href="experiments/design-system/">Matte</a></li>
+           <li><a href="./">Chladni sand cover</a></li>
+           <li><a href="cover/cymascope.html">Cymascope cover</a></li>

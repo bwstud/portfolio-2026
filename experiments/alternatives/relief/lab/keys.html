@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relief Lab: the keys</title>
+  <meta name="robots" content="noindex">
+  <script>if (new URLSearchParams(location.search).get('finish') === 'light') document.documentElement.dataset.theme = 'light';</script>
+  <script src="../../button-versions.js"></script>
+  <script src="../../buttons.js"></script>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../matte.css?v=26">
+  <script src="../../relief-versions.js"></script>
+  <script src="../../relief.js"></script>
+  <link rel="stylesheet" href="../../vermilion-key.css">
+  <script src="../../vermilion-key-versions.js"></script>
+  <script src="../../vermilion-key.js"></script>
+  <link rel="stylesheet" href="../../matte-page.css">
+  <style>
+    /* The Relief Lab's bench: every button that carries the finger-hold, on the page's own ground, in one finish (?finish=light
+       for the light one). The lab shows it twice, in two frames, so each finish is the site's own and not an imitation. */
+    body { display: grid; align-content: center; min-height: 100vh; margin: 0; }
+    body::before { content: none; }   /* the rail's hairline */
+    .bench { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 36px; padding: 32px 36px; zoom: var(--zoom, 1); }
+    .bench .nav { position: static; display: flex; flex-direction: row; flex-wrap: wrap; height: auto; padding: 0; gap: 12px; background: none; backdrop-filter: none; clip-path: none; view-transition-name: none; }
+    .bench .nav .chip { width: 156px; justify-content: flex-start; }
+    .bench .nav .chip.is-square { width: var(--chip-h); padding: 0; justify-content: center; }
+    .bench .m-cell--row { flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main class="bench">
+    <div class="nav matte">
+      <a class="chip" href="#" aria-current="page"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Work</a>
+      <a class="chip" href="#"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Bio</a>
+      <a class="chip" href="#"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></svg>Experiments</a>
+      <button class="chip is-square" type="button" aria-label="Menu"><svg class="chip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <div id="reds" style="display: flex; gap: 16px"></div>
+    <div class="matte"><div class="m-panel"><div class="m-cell m-cell--row">
+      <button class="m-key" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="m-key" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="m-key" type="button">Load</button>
+      <button class="m-key" type="button" data-latch aria-pressed="true"><span class="m-led"></span>Loop</button>
+      <button class="m-key m-key--lg" type="button">Back to top</button>
+    </div></div></div>
+    <div class="matte"><div class="m-panel"><div class="m-cell m-cell--row">
+      <button class="m-key m-key--primary" type="button">Save</button>
+      <button class="m-key m-key--accent" type="button">Rec</button>
+      <button class="m-key m-key--danger" type="button">Erase</button>
+      <div class="m-seg" role="radiogroup" aria-label="Speed"><button type="button" role="radio" aria-checked="true">33</button><button type="button" role="radio" aria-checked="false">45</button><button type="button" role="radio" aria-checked="false">78</button></div>
+    </div></div></div>
+    <div class="matte"><div class="m-panel"><div class="m-cell m-cell--row">
+      <button class="m-key m-key--pad" type="button" data-latch aria-pressed="true" aria-label="Step 1"></button>
+      <button class="m-key m-key--pad" type="button" data-latch aria-pressed="false" aria-label="Step 2"></button>
+      <button class="m-key m-key--pad" type="button" data-latch aria-pressed="false" aria-label="Step 3"></button>
+      <button class="m-push" type="button" data-latch aria-pressed="false" aria-label="Push switch"></button>
+      <button class="m-push" type="button" data-latch aria-pressed="true" aria-label="Push switch, down"></button>
+    </div></div></div>
+  </main>
+  <script src="../../filings-versions.js"></script>
+  <script src="../../filings.js"></script>
+  <script src="../../matte.js?v=24"></script>
+  <script>
+    for (const text of ['Open project', 'Recent Work']) document.getElementById('reds').append(VermilionKey.make(text));
+    document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });   // the nav keys press, and go nowhere
+    Matte.init();
+  </script>
+</body>
+</html>

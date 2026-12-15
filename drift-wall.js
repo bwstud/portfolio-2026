@@ -7,14 +7,14 @@
    The folder holds 01.webp, 02.webp and so on up to data-count (with data-clips="all", they are in clips/). Optional: data-cols (columns, default 6) and
    data-speed (how far a column travels each second, as a percentage of the wall's height; default 2), data-tilt (degrees
    the wall is laid back; default 66) and data-turn (degrees it is turned; default -45, columns running down to the right).
-   The far and near tiles are out of focus. It stops while it is off screen, and has a pause button.
+   The far and near tiles are out of focus. It stops while it is off screen.
 
    Moving screens (optional): data-clips="all" makes every tile a short loop of a real interaction recorded from the
    prototype: clips/01.mp4 up to data-count in the same folder (and clips/01.av1.mp4, the same in AV1), each with
    clips/01.webp, its first frame, as its still. tools/wall-clips/ records and encodes them.
    (A list of numbers, "3 8 14", makes only those tiles move. data-hold keeps them still until it is removed.) Every tile in view plays, up to MAX_PLAYING, the ones
    nearest the middle first; a tile drifting out of view stops and rests on its still. Nothing plays while the wall is
-   paused or off screen, under reduced motion, or with Save-Data on.
+   off screen, under reduced motion, or with Save-Data on.
    Screens to pick up (optional): data-focus lets a visitor lift one screen out of the wall. Hovering a screen raises it
    off the wall; pressing it stops the wall, and the screen rises, turns to face the viewer square on and fills the frame,
    still playing. Pressing it again, pressing beside it or Escape puts it back. Tuned by FOCUS below. With data-hd too,
@@ -24,8 +24,6 @@
 
   var COPIES = 3;      // sets of tiles in a column; the keyframe in the stylesheet slides by one of them
   var UNIT = 24.65;    // a tile and its gap, as a percentage of the wall's height (see --wall-tile-h and --wall-gap)
-  var ICONS = '<svg class="wall__stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="0.5"/><rect x="7" y="1.5" width="3" height="9" rx="0.5"/></svg>' +
-              '<svg class="wall__play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>';
 
   var MAX_PLAYING = 24;   // a wall shows about 18 tiles at once
   var BAND = [0.02, 0.98];   // where a tile's middle must be to play, as shares of the wall's height
@@ -100,7 +98,7 @@
     if (el.dataset.turn) el.style.setProperty('--wall-turn', parseFloat(el.dataset.turn) + 'deg');
 
     var stage = make('div', 'wall__stage');
-    // the stage is the picture, named by data-label; the element itself stays plain so it can hold buttons as well
+    // the stage is the picture, named by data-label; the element itself stays plain, as a lifted screen is put in it too
     if (el.dataset.label) { stage.setAttribute('role', 'img'); stage.setAttribute('aria-label', el.dataset.label); }
     else stage.setAttribute('aria-hidden', 'true');
     var scene = make('div', 'wall__scene');
@@ -142,13 +140,6 @@
       plane.appendChild(col);
     }
 
-    var button = make('button', 'wall__pause');
-    button.type = 'button';
-    button.innerHTML = ICONS;
-    var label = function () { button.setAttribute('aria-label', el.classList.contains('is-paused') ? 'Play the moving screenshots' : 'Pause the moving screenshots'); };
-    button.addEventListener('click', function () { el.classList.toggle('is-paused'); label(); });
-    label();
-
     // The pictures are fetched the first time the wall comes near the screen, so a record that is never opened costs nothing.
     var loaded = false;
     function load() {
@@ -164,7 +155,7 @@
     function ready() { if (el.classList.contains('is-ready')) return; el.classList.add('is-ready'); el.dispatchEvent(new Event('wallready')); }
 
     el.classList.add('wall');
-    el.append(stage, button);
+    el.append(stage);
 
     var screens = movers.length && !SAVE ? focus(el, stage, movers) : null;
     if (el.hasAttribute('data-focus')) pickUp(el, stage, plane, screens);
@@ -179,7 +170,6 @@
         if (screens) screens.check();
       }).observe(el);
     } else load();
-    button.addEventListener('click', function () { if (screens) screens.check(); });
   }
 
   /* The moving screens. Four times a second, find the clip tiles whose middle is in view, nearest the middle first; the
@@ -239,7 +229,7 @@
       keep.forEach(start);
     }
     function check() {
-      var live = !STILL.matches && !document.hidden && !el.classList.contains('is-paused') && !el.classList.contains('is-offscreen') && !el.hasAttribute('data-hold');
+      var live = !STILL.matches && !document.hidden && !el.classList.contains('is-offscreen') && !el.hasAttribute('data-hold');
       if (live && !timer) { tick(); timer = setInterval(tick, 250); }
       if (!live && timer) { clearInterval(timer); timer = null; movers.forEach(function (t) { if (!t._held) stop(t); }); }
     }

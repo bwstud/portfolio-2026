@@ -16,18 +16,10 @@
 }
 .field > img { display: none; }
 
-@property --field-fade { syntax: '<percentage>'; inherits: false; initial-value: 13%; }
 .field__stage {
-  position: absolute; inset: 0; overflow: hidden;
-  --field-fade: 13%; transition: --field-fade var(--close-ms) var(--snap);
+  position: absolute; inset: 0; overflow: hidden; border-radius: inherit;   /* set into the page, its rim with the drift wall's (drift-wall.css) */
   perspective: calc(var(--h, 500px) * 3); perspective-origin: 50% 50%;
-  /* the edges fall away into the page on all four sides, as the ring's did */
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 var(--field-fade), #000 calc(100% - var(--field-fade)), transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 var(--field-fade), #000 calc(100% - var(--field-fade)), transparent 100%);
-  mask-composite: intersect;
 }
-.field.is-focused .field__stage { --field-fade: 0%; transition-duration: var(--open-ms); }   /* an enlarged phone fills the field top to bottom: the fade lets go */
 .field__plane { position: absolute; inset: 0; transform-style: preserve-3d; }
 .field__slot { cursor: pointer; }
 /* Behind an enlarged phone the field darkens: a dark sheet just above the plane, under the phone */
@@ -77,16 +69,3 @@
   .field__phone { filter: none; transition: none; }
   .field__shadow { transition: none; }
 }
-
-/* Pause and play, as on the ring */
-.field__pause {
-  position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 30px; height: 30px; padding: 0; display: grid; place-items: center;
-  border: 1px solid rgb(255 255 255 / 0.18); border-radius: 50%; background: rgb(8 10 10 / 0.6); color: #fff; cursor: pointer;
-  opacity: 0.55; transition: opacity 160ms ease-out, background-color 160ms ease-out;
-}
-.field__pause:hover, .field__pause:focus-visible, .field.is-paused .field__pause { opacity: 1; }
-.field__pause:focus-visible { outline: 2px solid var(--signal, #fff); outline-offset: 2px; }
-.field__pause svg { width: 12px; height: 12px; fill: currentColor; }
-.field__pause .field__play, .field.is-paused .field__pause .field__stop { display: none; }
-.field.is-paused .field__pause .field__play { display: block; }
-@media (prefers-reduced-motion: reduce) { .field__pause { display: none; } }

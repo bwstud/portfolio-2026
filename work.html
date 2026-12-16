@@ -125,23 +125,23 @@
        board unfolds down from the row, over the page, and its rows take you to their records. The strip it sits in is
        the page's own ground, so the records pass under it. */
     .has-board #work { position: sticky; top: var(--dock-top, 0px); z-index: 30; padding-bottom: 0; }
-    /* On phones the board sits in the top bar, beside the Menu key (the script pulls it up, --dock-pull), so it stops a
-       key's width and the bar's gap short of the right; at most 360px wide, so its flaps (which stretch to the width
-       here) keep it inside the bar. The open menu covers it: it drops under the bar while the menu is open, and comes
-       back up once the menu has folded away (180ms) */
-    @media (max-width: 600px) {
-      .has-board #work { margin-top: calc(-1 * var(--dock-pull, 0px)); width: min(100% - var(--chip-h) - 6px, 360px); transition: z-index 0s linear 180ms; }
+    /* Below the rail (phones and tablets) the board sits in the top bar, beside the Menu key (the script pulls it up,
+       --dock-pull), so it stops a key's width and the bar's gap short of the right: it runs to the key at every width,
+       and the key keeps the nav keys' size, level with the board's middle. The open menu covers it: it drops under the bar while the menu is open, and comes back up
+       once the menu has folded away (180ms) */
+    @media (max-width: 1099px) {
+      .has-board #work { margin-top: calc(-1 * var(--dock-pull, 0px)); width: calc(100% - var(--chip-h) - 6px); transition: z-index 0s linear 180ms; }
       /* Pinned to the window, not stuck: the top bar and the board were two sticky boxes, and on an iPhone Safari moved
          them a frame apart as the page scrolled, so the board shook inside the bar. Fixed, it holds still. Out of the
          flow, so the page's top margin gives back what the board took (--dock-flow: its height less the pull) */
-      .has-board.board-pinned #work { position: fixed; top: var(--dock-top, 0px); left: var(--space-4); margin-top: 0; width: min(100% - 2 * var(--space-4) - var(--board-h, var(--chip-h)) - 6px, 360px); }
+      .has-board.board-pinned #work { position: fixed; top: var(--dock-top, 0px); left: var(--space-4); margin-top: 0; width: calc(100% - 2 * var(--space-4) - var(--chip-h) - 6px); }
       .has-board.board-pinned main { margin-top: var(--dock-flow, 0px); }
       /* the board sits under the top bar's empty middle (the page's .home is a layer below the bar), so the bar lets a
          tap there through to the board; its own keys still take theirs */
       .has-board.board-pinned .nav { pointer-events: none; }
-      /* the Menu key stands as tall as the board beside it, and stays square; the board gives up the extra width */
-      .has-board.board-pinned .board { --m-radius: var(--chip-radius, 6px); }   /* and the board takes the key's corners */
-      .has-board.board-pinned .nav .nav__menu-toggle { height: var(--board-h, var(--chip-h)); width: var(--board-h, var(--chip-h)); }
+      .has-board.board-pinned .board { --m-radius: var(--chip-radius, 6px); }   /* the board takes the key's corners */
+      /* the key level with the board's middle, not the bar's: on tablets the board is taller than the bar */
+      .has-board.board-pinned .nav { align-items: flex-start; padding-top: calc(var(--dock-top, 0px) + (var(--board-h, var(--chip-h)) - var(--chip-h)) / 2); }
       .has-board.board-pinned .nav > * { pointer-events: auto; }
       .has-board:has(.nav.is-menu-open) #work { z-index: 5; transition-delay: 0s; }
     }
@@ -1839,19 +1839,30 @@
       const fitStatus = () => { cols.statusCols = narrow.matches ? 0 : statusCols; document.documentElement.classList.toggle('board-narrow', narrow.matches); };
       fitStatus();
       // on phones the windows sit almost touching, a hairline of plate between them, so the letters can be as big as the width allows
-      const tight = () => narrow.matches ? { frameGap: 1, gap: 1, framePad: 8 } : {};
+      // Elsewhere the plate around the windows and the gaps between them shrink with the modules, so a smaller board is
+      // the full one scaled down rather than small modules in a full-size frame (fit: the room there is over the room
+      // the full-size board takes; 1 from there up)
+      let fit = 1;
+      const tight = () => {
+        if (narrow.matches) return { frameGap: 1, gap: 1, framePad: 8 };
+        if (fit >= 1) return {};
+        const s = { ...SplitFlap.DEFAULTS, ...config, ...SplitFlap.activeStyle(mode()) };
+        return { framePad: Math.round(s.framePad * fit), frameGap: Math.round(s.frameGap * fit) };
+      };
 
       // The board runs the full width of the page by gaining columns, not by growing. A module stays the size it has when
       // the lab's columns fill the page's usual column (76rem less its padding); whatever more of them fit in the room
       // there is go in as empty modules between the names and the release numbers.
       const nameCols = cols.nameCols, host = document.querySelector('.board').parentElement;
       function fitCols() {
-        const full = { ...SplitFlap.DEFAULTS, ...config, ...tight() };
-        const gap = full.frame ? full.frameGap : full.gap, plate = full.frame ? full.framePad * 2 : 0;
         const base = nameCols + cols.statusCols + cols.padX * 2;   // on phones, without the release column, the names alone fill the width
         const style = getComputedStyle(host), most = parseFloat(getComputedStyle(document.querySelector('.board')).maxWidth) || Infinity;   // the board's own limit (--wide)
         const room = Math.min(most, host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
-        const usual = Math.min(room, 76 * parseFloat(getComputedStyle(document.documentElement).fontSize) - 2 * Math.max(16, innerWidth * 0.04));
+        const whole = 76 * parseFloat(getComputedStyle(document.documentElement).fontSize) - 2 * Math.max(16, innerWidth * 0.04);
+        const usual = Math.min(room, whole);
+        fit = Math.min(1, usual / whole);
+        const full = { ...SplitFlap.DEFAULTS, ...config, ...SplitFlap.activeStyle(mode()), ...tight() };
+        const gap = full.frame ? full.frameGap : full.gap, plate = full.frame ? full.framePad * 2 : 0;
         const module = (usual - plate - (base - 1) * gap) / base;
         return nameCols + Math.max(0, Math.round((room - plate + gap) / (module + gap)) - base);   // the count that leaves a module nearest that size
       }
@@ -1969,17 +1980,18 @@
         if (barRow) barKeys.style.setProperty('--lamp-y', (barRow.getBoundingClientRect().top + barRow.getBoundingClientRect().bottom) / 2 - barKeys.getBoundingClientRect().top + 'px');
         dock.style.setProperty('--bar-h', document.querySelector('.board__bar').offsetHeight + 'px');
         dock.style.setProperty('--plate-h', document.querySelector('#flap .sf-board').offsetHeight + 'px');   // the open board's plate, which the fold opens to
-        // under 1100px the top bar is sticky too: the strip docks just under it. On phones the docked board sits in the
-        // bar itself, beside the Menu key and level with it: pulled up into the bar (--dock-pull, past the bar and the
-        // header under it) and held there as the page scrolls; the fade under it then ends with the bar. With the
-        // rail, it docks at the window's top.
+        // under 1100px the top bar is sticky too, and the docked board sits in the bar itself, beside the Menu key and
+        // level with it: pulled up into the bar (--dock-pull, past the bar and the header under it) and held there as
+        // the page scrolls; the fade under it then ends with the bar, or with the board where it stands taller. With
+        // the rail, it docks at the window's top.
         const nav = document.querySelector('.nav'), barTop = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
         const rootStyle = document.documentElement.style;
-        if (barTop && matchMedia('(max-width: 600px)').matches) {
-          const barH = document.querySelector('.board__bar').offsetHeight, inset = (barTop - barH) / 2;
+        if (barTop) {
+          // centred in the bar while it fits (phones); a tablet's taller board keeps the phone's inset from the top
+          const barH = document.querySelector('.board__bar').offsetHeight, inset = Math.max((barTop - barH) / 2, 7);
           rootStyle.setProperty('--dock-pull', barTop + (document.querySelector('header.top')?.offsetHeight || 0) - inset + 'px');
           rootStyle.setProperty('--dock-top', inset + 'px');
-          rootStyle.setProperty('--dock-h', barTop + 'px');
+          rootStyle.setProperty('--dock-h', Math.max(barTop, inset + barH) + 'px');
           rootStyle.setProperty('--dock-flow', barH - parseFloat(rootStyle.getPropertyValue('--dock-pull')) + 'px');
           // the Menu key beside it takes the board's height; the board narrows for the wider key, which changes its height a
           // little, so the key follows the plate as it settles
@@ -2023,11 +2035,11 @@
       // a window made wider or narrower: the board is rebuilt with the columns that fit now, showing what it showed
       function refitBoard() {
         if (!(nameCols > 0)) return;
-        const was = cols.statusCols;
+        const was = cols.statusCols, wasTight = JSON.stringify(tight());
         fitStatus();
-        const fit = fitCols();
-        if (fit === cols.nameCols && cols.statusCols === was) return;
-        cols.nameCols = fit;
+        const count = fitCols();
+        if (count === cols.nameCols && cols.statusCols === was && JSON.stringify(tight()) === wasTight) return;
+        cols.nameCols = count;
         shrugging = false;
         flapEl.classList.remove('is-aside');
         flap.update(boardConfig());

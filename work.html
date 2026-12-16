@@ -760,7 +760,8 @@
       .bay > div:first-of-type > * { grid-column: 1 / -1; }
       .bay > .bay__media { order: 1; margin-top: var(--space-6); }
       .bay > div:first-of-type > :is(.bay__brief, .bay__specs, .bay__keys) { order: 2; }
-      .bay > .fields { order: 3; margin-top: var(--space-6); }
+      .bay > .fields { order: 3; margin-top: var(--space-6); border-top: 0; }   /* the specs above end on a hairline already */
+      .bay > .fields::before { display: none; }
     }
   </style>
 </head>

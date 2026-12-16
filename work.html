@@ -239,7 +239,9 @@
        time the first movement, Drop (--record-drop) is how far the words and the picture travel, and Blur (--record-blur)
        is what the fields resolve from. The fields keep a fixed share of the Duration: they start a tenth of the way in,
        together, and take 0.16 of it (200 and 320ms at a Duration of 2000). */
-    .is-arriving .bay:not(:first-of-type), .is-arriving .bay:first-of-type > :not(.bay__media) { opacity: 0; }   /* the first picture comes in with the board (below) */
+    /* the first picture comes in with the board (below). The words' own parts are held too, not just their block: on phones
+       the block is display: contents, with no box to fade, and the name showed for a moment before its entrance */
+    .is-arriving .bay:not(:first-of-type), .is-arriving .bay:first-of-type > :not(.bay__media), .is-arriving .bay:first-of-type > div:first-of-type > * { opacity: 0; }
     @media (prefers-reduced-motion: no-preference) {
       .has-board:not(.is-arriving) .bay { --bay-ms: var(--record-ms, 700ms); --bay-ease: var(--record-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
       .has-board:not(.is-arriving) .bay:first-of-type > div:first-of-type > * { animation: bay-left var(--bay-ms) var(--bay-ease) both; }
@@ -284,7 +286,9 @@
       .has-reveal .bay:not(:first-of-type) .fields.is-shown > div,
       .has-reveal .bay:not(:first-of-type) .fields.is-shown::before { animation: none; }
       /* the name is under the title, so it waits for the title: held until the title is legible (the script adds .is-named) */
-      .has-ink .bay:not(:first-of-type) > div:first-of-type.is-in:not(.is-named, .is-shown) .bay__name { animation-play-state: paused; }
+      .has-ink .bay:not(:first-of-type) .bay__name { animation: bay-left 700ms cubic-bezier(0.23, 1, 0.32, 1) both paused; }   /* its own: the row it shares with Open project stays put (below) */
+      .has-ink .bay:not(:first-of-type) > .is-named .bay__name { animation-play-state: running; }
+      .has-ink .bay:not(:first-of-type) > .is-shown .bay__name { animation: none; }
       @keyframes bay-rule { from { scale: 0 1; } }
     }
     /* Each record's title inks in out of a gooey mass as it comes into the window, the way the project sheet's tagline

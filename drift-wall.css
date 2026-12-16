@@ -11,13 +11,21 @@
   border-radius: var(--radius-sm, 6px); background: var(--recess-floor);
   --recess-floor: #060607; --recess-line: rgb(255 255 255 / 0.07); --recess-lip: rgb(255 255 255 / 0.11); --recess-edge: rgb(0 0 0 / 0.7);
   --recess-shade: inset 0 2px 3px rgb(0 0 0 / 0.75), inset 0 10px 22px -4px rgb(0 0 0 / 0.75), inset 0 0 10px rgb(0 0 0 / 0.45);
+  --recess-shade-over: inset 0 2px 3px 2px rgb(0 0 0 / 0.75), inset 0 10px 22px -2px rgb(0 0 0 / 0.75), inset 0 0 10px 2px rgb(0 0 0 / 0.45);
   box-shadow: 0 0 0 1px var(--recess-edge), 0 0 0 2px var(--recess-line), 0 2px 0 1px var(--recess-lip);
 }
 :root[data-theme="light"] :is(.wall, .field, .sheet__well, .sheet__frame) {
   --recess-floor: #d5d4ce; --recess-line: transparent; --recess-lip: rgb(255 255 255 / 0.7); --recess-edge: rgb(0 0 0 / 0.2);
   --recess-shade: inset 0 2px 3px rgb(0 0 0 / 0.3), inset 0 10px 20px -4px rgb(0 0 0 / 0.3), inset 0 0 8px rgb(0 0 0 / 0.12);
+  --recess-shade-over: inset 0 2px 3px 2px rgb(0 0 0 / 0.3), inset 0 10px 20px -2px rgb(0 0 0 / 0.3), inset 0 0 8px 2px rgb(0 0 0 / 0.12);
 }
-:is(.wall, .field, .sheet__well, .sheet__frame)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: var(--recess-shade); }
+:is(.sheet__well, .sheet__frame)::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: var(--recess-shade); }
+/* On a wall or the field the shade is drawn inside the moving picture's own clipped box, 2px past its edges (the shadows
+   are that much wider to match). Laid over the box as a sibling it was a layer of its own, and on an iPhone Safari rounds
+   each layer's place to the pixel by itself: up to a pixel of bare picture showed above the shade, as if the rim were
+   see-through. The window behind wears the same shade, for a sliver the picture may leave on the other side. */
+:is(.wall__stage, .field__stage)::after { content: ""; position: absolute; inset: -2px; z-index: 1; border-radius: calc(var(--radius-sm, 6px) + 2px); pointer-events: none; box-shadow: var(--recess-shade-over); }
+:is(.wall, .field) { box-shadow: 0 0 0 1px var(--recess-edge), 0 0 0 2px var(--recess-line), 0 2px 0 1px var(--recess-lip), var(--recess-shade); }
 .wall > img { display: none; }   /* the still image is the fallback when the script doesn't run */
 
 .wall__stage {

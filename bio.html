@@ -81,7 +81,7 @@
     @media (min-width: 1100px) { .top { padding-top: var(--space-9); } }   /* the title sits well down from the top edge, below the rail's first button */
 
     /* the photo: under the heading on phones; beside the text from 761px, four columns wide, its top level with the
-       first paragraph, and it stays in view while the text scrolls past */
+       hairline the text starts on, and it stays in view while the text scrolls past */
     /* a Matte body: the photo in a window cut into it, a seam, and the resume key in the foot at the right */
     .page__photo { display: flex; margin: var(--space-8) 0 0; max-width: 420px; }
     @media (max-width: 760px) { .page > .page__photo { justify-self: center; width: 100%; } }   /* under the heading, in the middle of the column once the column is wider than the body */
@@ -102,16 +102,16 @@
     .page__photo .page__keys { margin: 0; padding: var(--space-4) var(--space-4) calc(var(--space-4) + 3px); }   /* + the key's 3px wall */
     @media (min-width: 761px) {
       .page > .page__body { grid-row: 2; }
-      .page > h1 { grid-row: 1; grid-column: 1 / 9; }   /* beside the photo, not across it */
-      .page > .page__photo { grid-row: 1 / span 2; grid-column: 9 / -1;   /* level with the title: its top on the title's capitals */
-        align-self: start; position: sticky; top: var(--space-7); margin-top: 0;
-        /* never taller than the window: the room under the title's line (--space-9 from the top) with --space-7 left
-           below, less everything in the body that isn't the picture (--photo-rest, measured), gives the picture's
-           height; three quarters of that is its width, plus the window's two side margins */
-        --photo-rest: 180px;
-        max-width: max(240px, calc((100dvh - var(--space-9) - var(--space-7) - var(--photo-rest)) * 0.75 + 2 * var(--space-4))); }
+      .page > h1 { grid-row: 1; grid-column: 1 / -1; }
+      .page > .page__photo { grid-row: 2; grid-column: 9 / -1;
+        align-self: start; position: sticky; top: var(--space-7);   /* its top margin is the text's, --space-8 */
+        /* never taller than the window: the room under the title (--space-9 from the top, its capitals, then the
+           body's --space-8) with --space-7 left below, less everything in the body that isn't the picture
+           (--photo-rest, measured), gives the picture's height; three quarters of that is its width, plus the window's
+           two side margins */
+        --photo-rest: 180px; --photo-title: calc(0.72 * max(var(--step-3), 7.5 * min(1cqi, var(--wide) / 100)));
+        max-width: max(240px, calc((100dvh - var(--space-9) - var(--photo-title) - var(--space-8) - var(--space-7) - var(--photo-rest)) * 0.75 + 2 * var(--space-4))); }
     }
-    /* from 1300px: the text one column wider than matte-page.css sets it, and the photo one column further right */
     /* Tatankagram, the bead bison (experiments/tatankagram/, framed): below everything, across all twelve columns, in a
        wide window cut into a Matte body. The beads sit straight on the well */
     .page--foot { padding-top: 0; }
@@ -119,10 +119,17 @@
     .page__anim .page__window { position: relative; }
     .page__restart { position: absolute; left: var(--space-4); bottom: var(--space-4); z-index: 1; }   /* over the picture, in its corner */
     .page__anim iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 82vh; border: 0; background: transparent; pointer-events: none; }
-    @media (min-width: 1300px) { .page > .page__body { grid-column: 1 / span 8; } .page > .page__photo { grid-column: 9 / span 4; } }
-    @media (min-width: 1600px) { .page > .page__body { grid-column: 1 / span 7; } .page > .page__photo { grid-column: 9 / span 4; } }   /* one empty column after the text from here */
-    @media (min-width: 1800px) { .page > .page__body { grid-column: 1 / span 6; } .page > .page__photo { grid-column: 8 / span 4; } }
-    @media (min-width: 2200px) { .page > .page__body { grid-column: 1 / span 5; } .page > .page__photo { grid-column: 7 / span 4; } }
+    /* The photo sits next to the text, not out at the window's edge: it starts on the first column at least 40px past the
+       end of the text. The text is held to 34em, so as the columns widen that column comes sooner. */
+    @media (min-width: 1240px) { .page > .page__body { grid-column: 1 / span 7; } .page > .page__photo { grid-column: 8 / span 4; } }
+    @media (min-width: 1400px) { .page > .page__body { grid-column: 1 / span 6; } .page > .page__photo { grid-column: 7 / span 4; } }
+    @media (min-width: 1640px) { .page > .page__body { grid-column: 1 / span 5; } .page > .page__photo { grid-column: 6 / span 4; } }
+    @media (min-width: 1980px) { .page > .page__body { grid-column: 1 / span 4; } .page > .page__photo { grid-column: 5 / span 4; } }
+    /* the very wide window's bigger text (above) runs further across */
+    @media (min-width: 2200px) and (min-aspect-ratio: 2 / 1) { .page > .page__body { grid-column: 1 / span 7; } .page > .page__photo { grid-column: 8 / span 4; } }
+    @media (min-width: 2480px) and (min-aspect-ratio: 2 / 1) { .page > .page__body { grid-column: 1 / span 6; } .page > .page__photo { grid-column: 7 / span 4; } }
+    @media (min-width: 2920px) and (min-aspect-ratio: 2 / 1) { .page > .page__body { grid-column: 1 / span 5; } .page > .page__photo { grid-column: 6 / span 4; } }
+    @media (min-width: 3600px) and (min-aspect-ratio: 2 / 1) { .page > .page__body { grid-column: 1 / span 4; } .page > .page__photo { grid-column: 5 / span 4; } }
   </style>
 </head>
 <body>
@@ -185,7 +192,7 @@
     </figure>
     <div class="page__body">
       <h2 class="page__era mono">Who am I?</h2>
-      <p>I'm a Staff Product Designer with 11 years of experience. I lead product experience for Ideagen's environment, health, safety and quality software, managing two designers while staying hands-on. I've spent my career where mistakes are expensive (legal research, autonomous driving, workplace safety), and that's where I want to stay: I'm looking for Staff or Principal roles in high-consequence industries. With AI changing what we build, I'm having more fun than ever. I work hard, think deeply, and fidget a lot.</p>
+      <p>I'm a Staff Product Designer with 11 years of experience. I lead product experience for Ideagen's environment, health, safety and quality software, managing two designers while staying hands-on. I've spent my career where mistakes are expensive (legal research, autonomous driving, workplace safety), and that's where I want to stay: I'm looking for Staff or Principal roles in high-consequence industries. I love what I do. And now, in the age of AI, I'm having more fun than ever. I work hard, think deeply, and fidget a lot.</p>
       <h2 class="page__era mono">The Present</h2>
       <p>I currently live in Rochester, NY, with my fiancée and her 13-year-old cat, Lou, who basically runs the show. I've been here for 6 years. It's cold, but it's home.</p>
       <h2 class="page__era mono">2005–2014</h2>

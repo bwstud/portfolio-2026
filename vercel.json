@@ -32,7 +32,7 @@
       ]
     },
     {
-      "source": "/dive/:path*",
+      "source": "/dive/:path(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -68,8 +68,8 @@
       "destination": "/api/dive?path=/dive"
     },
     {
-      "source": "/dive/:path*",
-      "destination": "/api/dive?path=/dive/:path*"
+      "source": "/dive/:path(.*)",
+      "destination": "/api/dive?path=/dive/:path"
     }
   ],
   "functions": {

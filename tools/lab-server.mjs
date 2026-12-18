@@ -390,6 +390,19 @@ async function workRoute(res, pathname) {   // /work/<id>: the page with that pr
   res.writeHead(response.status, { 'Content-Type': response.headers.get('content-type'), 'Cache-Control': 'no-store' });
   res.end(await response.text());
 }
+const diveApi = await import(path.join(ROOT, 'api', 'dive.mjs'));
+async function diveRoute(req, res, pathname) {   // /dive…: the review copy with the Inflight widget (api/dive.mjs), as vercel.json routes it
+  if (/^\/dive\/.*\.(?!html$)[A-Za-z0-9]+$/.test(pathname)) return serveFile(req, res, pathname.slice(5));   // an asset: the site's own file
+  const query = new URL(req.url, 'http://local').search.replace(/^\?/, '&');
+  const response = await diveApi.GET(new Request(`http://local/api/dive?path=${encodeURIComponent(pathname)}${query}`, {
+    headers: { 'sec-fetch-dest': req.headers['sec-fetch-dest'] || '' },
+  }));
+  const headers = { 'X-Robots-Tag': response.headers.get('x-robots-tag'), 'Cache-Control': 'no-store' };
+  if (response.headers.get('location')) headers.Location = response.headers.get('location');
+  if (response.headers.get('content-type')) headers['Content-Type'] = response.headers.get('content-type');
+  res.writeHead(response.status, headers);
+  res.end(await response.text());
+}
 const xmasApi = await import(path.join(ROOT, 'api', 'xmas.mjs'));
 async function xmasRoute(req, res) {
   const handler = xmasApi[req.method];
@@ -419,6 +432,7 @@ const server = createServer(async (req, res) => {
     else if (pathname.startsWith(`${KALEIDO}/`)) await kaleidoApi(req, res, pathname);
     else if (pathname === '/api/xmas') await xmasRoute(req, res);
     else if (/^\/work\/[^/.]+\/?$/.test(pathname)) await workRoute(res, pathname);   // a project's own address, through its card's function, as vercel.json rewrites it
+    else if (pathname === '/dive' || pathname.startsWith('/dive/')) await diveRoute(req, res, pathname);
     else await serveFile(req, res, pathname);
   } catch (e) {
     console.error(e);

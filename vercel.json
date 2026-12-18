@@ -60,6 +60,10 @@
       "destination": "/api/work?project=:project"
     },
     {
+      "source": "/dive/:path(.*\\.(?!html$)[A-Za-z0-9]+)",
+      "destination": "/:path"
+    },
+    {
       "source": "/dive",
       "destination": "/api/dive?path=/dive"
     },
@@ -73,7 +77,7 @@
       "includeFiles": "work.html"
     },
     "api/dive.mjs": {
-      "includeFiles": "{index,work,bio}.html"
+      "includeFiles": "{*.html,cover/**/*.html,experiments/**/*.html}"
     }
   }
 }

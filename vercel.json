@@ -30,6 +30,24 @@
           "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
+    },
+    {
+      "source": "/dive/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/dive",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -40,11 +58,22 @@
     {
       "source": "/work/:project/",
       "destination": "/api/work?project=:project"
+    },
+    {
+      "source": "/dive",
+      "destination": "/api/dive?path=/dive"
+    },
+    {
+      "source": "/dive/:path*",
+      "destination": "/api/dive?path=/dive/:path*"
     }
   ],
   "functions": {
     "api/work.mjs": {
       "includeFiles": "work.html"
+    },
+    "api/dive.mjs": {
+      "includeFiles": "{index,work,bio}.html"
     }
   }
 }
